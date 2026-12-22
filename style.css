@@ -2051,6 +2051,7 @@ body:has(.modal-overlay.open) .book-grid { overflow: hidden; }
      → 右上角關閉 X 被推出視窗。手機上一律用 !important 壓成 16px,蓋過所有更具體的小字級規則
      (例如 .page-edit-row input 13px / .form-group input 13.5px),確保沒有任何欄位會觸發放大。 */
   input, select, textarea { font-size: 16px !important; }
+  .ld-cta-card { padding-left: 20px; padding-right: 20px; }   /* 標題一行放得下 */
 
   /* 抽屜落腳處:身分列 + 工具列(由 JS 搬入次要 header 控制項)*/
   .drawer-only { display: flex; flex-direction: column; }
