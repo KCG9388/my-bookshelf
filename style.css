@@ -255,12 +255,13 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline-offs
 .brand-logo { width: 132px; max-width: 100%; height: auto; display: block; }   /* 水彩字標:側欄內置中、近滿版 */
 
 .hdr-search {
-  position: absolute;       /* 置中於頁首 */
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%);
-  width: 400px;
-  max-width: 34vw;
+  /* 排在分頁與右側按鈕之間、置中於剩下的空間。
+     以前是絕對定位置中於整個頁首,登入後右側多了頭像與名字就會壓到「幾本書」。 */
+  position: relative;
+  flex: 1 1 400px;
+  min-width: 160px;
+  max-width: 400px;
+  margin: 0 auto;
 }
 .hdr-search-icon {
   position: absolute;
@@ -2085,7 +2086,7 @@ body:has(.modal-overlay.open) .book-grid { overflow: hidden; }
   .app-header { flex-wrap: wrap; height: auto; padding: 8px 16px 10px; gap: 8px 20px; }
   /* relative=放大鏡(absolute)的定位基準;inset:auto 把桌面版洩漏的 left/top:50% 歸零,
      否則 relative 會拿它們當偏移、把整個框往右下推 50% 而歪掉 */
-  .hdr-search { position: relative; inset: auto; transform: none; width: 100%; max-width: none; order: 3; }
+  .hdr-search { position: relative; inset: auto; transform: none; flex: 1 1 100%; width: 100%; max-width: none; margin: 0; order: 3; }
   html, body { overflow-x: hidden; }    /* 保險:任何漏網元素只內捲、不推寬整頁 */
   .nav-tabs { flex: 1; min-width: 0; gap: 22px; align-self: center; }  /* 分頁可縮,不再把次要控制項擠到爆寬 */
   .nav-tab { height: 44px; }
