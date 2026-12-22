@@ -1301,7 +1301,7 @@ function refreshLayout() {
   if (currentView === "shelf") { applyShelfRows(bookGrid); renderGrid(); return; }
   // 公開書架(探索→某人書架)也用同一套 .book-grid → 縮放/resize 時也要重算欄寬,
   // 但不重渲染書卡(那是 renderPublicShelf 的事、且需要 books 資料)
-  if (currentView === "explore" && viewingPublicUid) {
+  if (currentView === "explore" && document.getElementById("exploreGrid").offsetParent) {
     applyShelfRows(document.getElementById("exploreGrid"));
   }
 }
@@ -1327,7 +1327,7 @@ function setZoom(w) { applyCardW(w); refreshLayout(); }
     range.value = saved;
     range.addEventListener("input",  () => {                          // 拖曳中:即時縮放(只調欄寬、不重渲染)
       applyCardW(+range.value);
-      applyShelfRows((currentView === "explore" && viewingPublicUid) ? document.getElementById("exploreGrid") : bookGrid);
+      applyShelfRows((currentView === "explore" && document.getElementById("exploreGrid").offsetParent) ? document.getElementById("exploreGrid") : bookGrid);
     });
     range.addEventListener("change", () => refreshLayout());          // 放開:重算填滿
   }
@@ -1633,14 +1633,14 @@ function coverAttrs(u) {
 function setCover(value) {
   document.getElementById("coverUrl").value = value;
   if (!value) {
-    coverPreview.innerHTML = `<span>No Cover</span>`;
+    coverPreview.innerHTML = `<span data-i18n-key="No Cover">${t("No Cover")}</span>`;
     coverPreview.style.background = "";
   } else if (value.startsWith("linear-gradient") || value.startsWith("#")) {
     coverPreview.innerHTML = "";
     coverPreview.style.background = value;
   } else {
     coverPreview.style.background = "";
-    coverPreview.innerHTML = `<img ${coverAttrs(value)} alt="cover" referrerpolicy="no-referrer" onerror="if(window.__coverFallback(this))return; if(window.__retryProxy(this))return; this.parentElement.innerHTML='<span>No Cover</span>'" />`;
+    coverPreview.innerHTML = `<img ${coverAttrs(value)} alt="cover" referrerpolicy="no-referrer" onerror="if(window.__coverFallback(this))return; if(window.__retryProxy(this))return; this.parentElement.innerHTML='<span>${t("No Cover").replace(/"/g,"")}</span>'" />`;
   }
 }
 
@@ -2134,7 +2134,7 @@ function renderTripleRating(reviews, avg, count) {
     const starWidth = rect.width / 5;
     const starIdx   = Math.min(4, Math.floor(x / starWidth));
     const fraction  = (x - starIdx * starWidth) / starWidth;
-    const quarter   = Math.ceil(fraction / 0.25) * 0.25 || 0.25;
+    const quarter   = Math.ceil(+(fraction / 0.25).toFixed(6)) * 0.25 || 0.25;   // toFixed:吃掉浮點誤差,剛好半星不會跳成 3.75
     return Math.min(5, +(starIdx + quarter).toFixed(2));
   }
 
@@ -2429,7 +2429,7 @@ function buildFinishStars() {
     const starWidth = rect.width / 5;
     const starIdx   = Math.min(4, Math.floor(x / starWidth));
     const fraction  = (x - starIdx * starWidth) / starWidth;
-    const quarter   = Math.ceil(fraction / 0.25) * 0.25 || 0.25;
+    const quarter   = Math.ceil(+(fraction / 0.25).toFixed(6)) * 0.25 || 0.25;   // toFixed:吃掉浮點誤差,剛好半星不會跳成 3.75
     return Math.min(5, +(starIdx + quarter).toFixed(2));
   };
   const paint = rating => {
@@ -3489,6 +3489,7 @@ function renderExplore() {
     </div>`;
   }).join("");
 
+  requestAnimationFrame(() => applyShelfRows(grid));   // 依這個 grid 重算欄寬,否則沿用主書架的值、第二排會被裁掉
   grid.querySelectorAll(".book-card").forEach(card =>
     card.addEventListener("click", () => {
       const c = exploreBooks.find(x => x.key === card.dataset.key);
@@ -4313,7 +4314,7 @@ const DICT = {
   "Enter ISBN or book title...": { "zh-TW": "輸入 ISBN 或書名..." }, "Search": { "zh-TW": "搜尋" },
   "Searching...": { "zh-TW": "搜尋中..." }, "No results found. Fill in manually.": { "zh-TW": "找不到結果,請手動填寫。" },
   "Pick the right book:": { "zh-TW": "點選正確的那一本:" }, "Selected": { "zh-TW": "已選" },
-  "Cover": { "zh-TW": "封面" }, "No Cover": { "zh-TW": "無封面" },
+  "Cover": { "zh-TW": "封面" }, "No Cover": { "zh-TW": "無封面" }, "Use this gradient": { "zh-TW": "使用這個漸層" },
   "Change Cover": { "zh-TW": "更換封面" }, "Re-fetch": { "zh-TW": "重新抓取" },
   "Gallery": { "zh-TW": "圖庫" }, "Upload": { "zh-TW": "上傳" }, "Link": { "zh-TW": "連結" }, "Screenshot": { "zh-TW": "截圖" },
   "click to browse": { "zh-TW": "點擊瀏覽" }, "or Ctrl+V to paste an image": { "zh-TW": "或按 Ctrl+V 貼上圖片" },

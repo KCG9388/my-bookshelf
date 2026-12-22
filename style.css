@@ -586,6 +586,10 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline-offs
 
 /* 公開書架 / 探索書籍:底部留一條給右下角縮放條,不蓋到最後一排的狀態列(桌面) */
 @media (min-width: 601px) { #exploreGrid { padding-bottom: 46px; } }
+/* 高螢幕多出來的高度平均分到上中下,不全堆在底部(桌面;有書時才套) */
+@media (min-width: 601px) { .book-grid:has(> .book-card) { align-content: space-evenly; } }
+
+.modal input[type="text"], .modal input[type="search"], .modal input[type="email"] { min-width: 0; }   /* 跟按鈕同一列時可縮,不把按鈕擠出框 */
 
 h1, h2, h3 { text-wrap: balance; }   /* 標題斷行平均,不留一個字在第二行 */
 
