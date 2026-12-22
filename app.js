@@ -204,6 +204,7 @@ function enterApp(user) {
   hiddenCol = db.collection("users").doc(user.uid).collection("hiddenBooks");
   if (window.cstat && cstat.oncePerDay("login")) cstat.track("login_day");
   updateUserUI(user);
+  loadSafetyState(user.uid);   // 封鎖名單 / 檢舉紀錄:越早載入越好,載完會重畫
   startBooksListener();
   ensureProfile(user)
     .then(() => backfillCatalog(user.uid))
@@ -2112,7 +2113,7 @@ function renderTripleRating(reviews, avg, count) {
   else { const mb = allBooks.find(b => (b.catalogKey || catalogKeyFor(b.title, b.author)) === activeCatalogKey); if (mb && mb.rating > 0) myRating = mb.rating; }
   // 他的評分:只在「正在看別人公開書架」時顯示
   let ownerRating = null, ownerName = "";
-  if (detailMode === "catalog" && viewingPublicUid && publicShelfOwner.uid === viewingPublicUid) {
+  if (detailMode === "catalog" && viewingPublicUid && publicShelfOwner.uid === viewingPublicUid && !isMuted(viewingPublicUid)) {
     ownerName = publicShelfOwner.name || t("them");
     const oRev = reviews.find(r => r.uid === viewingPublicUid);
     ownerRating = (oRev && oRev.rating > 0) ? oRev.rating : (publicShelfOwner.rating || 0);
@@ -2283,6 +2284,8 @@ function renderReviews(reviews) {
   const aggCount    = document.getElementById("aggCount");
   const ratingBars  = document.getElementById("ratingBars");
   const reviewsList = document.getElementById("reviewsList");
+  lastReviews = reviews;
+  reviews = reviews.filter(r => !isGone(r.uid || r.id, reviewPath(currentCatalogKey(), r.uid || r.id)));   // 封鎖的人 / 我檢舉過的 → 連平均與則數一起不算
 
   // 評論區置頂規則:有自己的評論→表單隱藏(自己的卡會在列表最上面);沒寫過且已登入→表單置頂引導填寫
   const myUid = currentUser && currentUser.uid;
@@ -2341,8 +2344,9 @@ function renderReviews(reviews) {
         <div class="reviewer-name clickable" data-uid="${escHtml(r.uid || r.id || "")}">${escHtml(nameTag(r.reviewerName || "Anonymous", r.tag))}</div>
         ${isOwn ? `<span class="review-own-tag">${t("Your review")}</span>` : ""}
         ${r.rating ? `<div class="review-stars">${starsHTML(r.rating)}<span class="review-score">${r.rating}</span></div>` : ""}
-        ${r.readPercent != null ? `<div class="review-read-badge">Read ${r.readPercent}%</div>` : ""}
+        ${r.readPercent != null ? `<div class="review-read-badge">${escHtml(t("Read {n}%", { n: r.readPercent }))}</div>` : ""}
         ${isOwn ? `<button class="btn-delete-review" data-id="${r.id}" title="${t("Delete your review")}" aria-label="${t("Delete your review")}">${icon("trash-2")}</button>` : ""}
+        ${moreBtnHtml("review", { uid: r.uid || r.id, displayName: r.reviewerName, tag: r.tag, path: reviewPath(currentCatalogKey(), r.uid || r.id), excerpt: r.text || (r.rating ? `★ ${r.rating}` : "") })}
       </div>
       ${r.text ? `<div class="review-text">${escHtml(r.text)}</div>` : ""}
       <div class="review-date">${date}</div>
@@ -3408,7 +3412,7 @@ function renderPeople() {
   const grid = document.getElementById("peopleGrid");
   const q = (document.getElementById("peopleSearch").value || "").trim().toLowerCase();
   const sorted = [...peopleList].sort((a, b) => b._score - a._score);   // 頁內依完整人氣分排
-  let list = q ? sorted.filter(u => (u.displayName || "").toLowerCase().includes(q)) : sorted;
+  let list = sorted.filter(u => !isMuted(u.uid) && (!q || (u.displayName || "").toLowerCase().includes(q)));
   if (!list.length) {
     grid.innerHTML = `<div class="loading">${t("No curators found")}</div>`;
   } else {
@@ -3600,6 +3604,7 @@ document.getElementById("openPrivacyBtn").addEventListener("click", async () => 
     document.getElementById("prefShelfPublic").checked = !!d.shelfPublic;
     document.getElementById("prefShowReading").checked = !!d.showReading;
   } catch (e) { console.warn(e); }
+  renderBlkList();
   document.getElementById("privacyModal").classList.add("open");
 });
 function closePrivacy() { document.getElementById("privacyModal").classList.remove("open"); }
@@ -3846,17 +3851,26 @@ async function loadPublicShelf(uid) {
     const prof  = await db.collection("users").doc(uid).get();
     const pdata = prof.exists ? prof.data() : {};
     const name  = fmtName(pdata);   // 身分顯示一律帶 #tag(全站一致)
-    const profile = { uid, ...pdata };   // 完整檔案 → banner 頭像 + 唯讀個人檔案視窗
+    const profile = { ...pdata, uid };   // 完整檔案 → banner 頭像 + 唯讀個人檔案視窗
+    if (viewingPublicUid !== uid) return;   // 等資料時已經離開 / 換看別人 → 別蓋掉現在的畫面
     publicShelfOwner = { uid, name, rating: null, profile };   // 供三評分面板的「他的評分」
     setupFollowButton(uid);
-    if (!pdata.shelfPublic) {
+    if (isMuted(uid)) {
+      lastPublicShelf = { state: "muted", name, profile };      // 我封鎖的人:不讀書架,只給解除封鎖
+    } else if (!pdata.shelfPublic) {
       lastPublicShelf = { state: "private", name, profile };
     } else {
-      const snap  = await db.collection("users").doc(uid).collection("books").orderBy("createdAt","desc").get();
-      const books = snap.docs.map(d => ({ id: d.id, ...d.data() })).filter(b => !b.hidden);   // 別人看不到被隱藏的書
-      lastPublicShelf = { state: "ok", books, name, profile };
+      let snap = null;
+      // 讀書架被規則拒絕(對方封鎖了我、或剛改成私密)→ 一律當成「沒有公開」,畫面不透露原因
+      try { snap = await db.collection("users").doc(uid).collection("books").orderBy("createdAt","desc").get(); }
+      catch (e) { if (e.code !== "permission-denied") throw e; }
+      if (viewingPublicUid !== uid) return;
+      lastPublicShelf = snap
+        ? { state: "ok", books: snap.docs.map(d => ({ id: d.id, ...d.data() })).filter(b => !b.hidden), name, profile }   // 別人看不到被隱藏的書
+        : { state: "private", name, profile };
     }
   } catch (e) {
+    if (viewingPublicUid !== uid) return;
     lastPublicShelf = { state: "error" };
   }
   renderPublicShelfView();
@@ -3880,6 +3894,7 @@ function renderPublicShelfView() {
   banner.style.display = "flex";   // .public-header 用 flex-direction:column 疊「身分列 + 共同書列」
   // 頭像:點開對方唯讀個人檔案
   paintBannerAvatar(c.profile);
+  paintMoreBtn(document.getElementById("publicMoreBtn"), c.profile);
   // 名字(#tag 灰字)
   const p = c.profile || {};
   if (nameEl) nameEl.innerHTML = escHtml(p.displayName || "Reader")
@@ -3887,7 +3902,10 @@ function renderPublicShelfView() {
   // 預設先藏儀表/共同書(各狀態再決定)
   if (gaugeEl) gaugeEl.style.display = "none";
   if (factsEl) factsEl.style.display = "none";
-  if (c.state === "private") {
+  if (c.state === "muted") {
+    subEl.innerHTML = icon("circle-slash") + t("You blocked this reader");
+    grid.innerHTML = mutedPanelHtml(viewingPublicUid);
+  } else if (c.state === "private") {
     subEl.innerHTML = icon("lock") + t("Library is private");
     grid.innerHTML = `<div class="loading">${t("This user has no public library")}</div>`;
   } else if (c.state === "error") {
@@ -3918,6 +3936,11 @@ function paintBannerAvatar(profile) {
 function openPublicProfile(p) {
   if (!p) return;
   const $ = id => document.getElementById(id);
+  shownProfile = p;
+  const muted = isMuted(p.uid);
+  paintMoreBtn($("ppMoreBtn"), p);
+  $("ppMuted").innerHTML = muted ? mutedPanelHtml(p.uid) : "";
+  $("ppShelfBtn").style.display = muted ? "none" : "";
   const url = p.photoURL || "";
   const nm  = p.displayName || "Reader";
   if (url) $("ppAvatar").innerHTML = `<img src="${escHtml(url)}" alt="" />`;
@@ -3925,10 +3948,10 @@ function openPublicProfile(p) {
   $("ppName").textContent = fmtName(p);
   const stats = [p.followerCount ? `<span class="stat">${icon("users")}${fmtCount(p.followerCount)}</span>` : "",
                  p.reviewCount   ? `<span class="stat">${icon("message-square")}${escHtml(String(p.reviewCount))}</span>` : ""].filter(Boolean).join("");
-  $("ppStats").innerHTML = stats; $("ppStats").style.display = stats ? "" : "none";
-  const bio = (p.bio || "").trim();
+  $("ppStats").innerHTML = stats; $("ppStats").style.display = stats && !muted ? "" : "none";
+  const bio = muted ? "" : (p.bio || "").trim();
   $("ppBio").textContent = bio; $("ppBio").style.display = bio ? "" : "none";
-  if (p.favBook && p.favBook.title) {
+  if (!muted && p.favBook && p.favBook.title) {
     $("ppFav").style.display = "";
     const cov = $("ppFavCover");
     cov.src = p.favBook.cover || ""; cov.style.display = p.favBook.cover ? "" : "none";
@@ -3936,7 +3959,7 @@ function openPublicProfile(p) {
   } else $("ppFav").style.display = "none";
   // Discord 只在對方設為公開時才顯示(discordPublic !== false = 顯示;舊資料無此欄預設顯示)
   const dc = (p.discord || "").trim();
-  if (dc && p.discordPublic !== false) { $("ppDiscord").style.display = ""; $("ppDiscordVal").textContent = dc; }
+  if (dc && !muted && p.discordPublic !== false) { $("ppDiscord").style.display = ""; $("ppDiscordVal").textContent = dc; }
   else $("ppDiscord").style.display = "none";
   // 「查看書架」:從探索卡點進來時帶你去他書架;已在他書架就只關閉
   $("ppShelfBtn").onclick = () => { closePublicProfile(); if (p.uid && p.uid !== viewingPublicUid) loadPublicShelf(p.uid); };
@@ -4114,7 +4137,7 @@ function setupCompatScrollCollapse() {
 async function openSharedReviews(sharedKeys, theirUid, theirName) {
   const modal = document.getElementById("sharedReviewsModal");
   const body  = document.getElementById("sharedReviewsBody");
-  if (!modal || !body || !currentUser || !theirUid) return;
+  if (!modal || !body || !currentUser || !theirUid || isMuted(theirUid)) return;
   document.getElementById("sharedReviewsTitle").textContent = t("Shared books with {name}", { name: theirName });
   body.innerHTML = `<div class="loading">${t("Loading...")}</div>`;
   modal.classList.add("open");   // 返回鍵層由全域 overlay 觀察器自動登記
@@ -4127,7 +4150,7 @@ async function openSharedReviews(sharedKeys, theirUid, theirName) {
         db.collection("catalog").doc(sk.key).collection("reviews").doc(theirUid).get(),
       ]);
       mine   = a.exists ? a.data() : null;
-      theirs = b.exists ? b.data() : null;
+      theirs = b.exists && !rptPaths.has(reviewPath(sk.key, theirUid)) ? b.data() : null;   // 我檢舉過的書評不再顯示
     } catch (e) {}
     return { sk, mine, theirs };
   }));
@@ -4373,7 +4396,7 @@ const DICT = {
   "Privacy": { "zh-TW": "隱私權" }, "Terms": { "zh-TW": "條款" }, "Contact": { "zh-TW": "聯絡我們" },
   // 詳情 / 評論
   "About this book": { "zh-TW": "簡介" },
-  "Read more": { "zh-TW": "顯示更多" }, "Show less": { "zh-TW": "收合" },
+  "Read {n}%": { "zh-TW": "讀到 {n}%" }, "Read more": { "zh-TW": "顯示更多" }, "Show less": { "zh-TW": "收合" },
   "Source: Wikipedia (CC BY-SA)": { "zh-TW": "資料來源:維基百科(CC BY-SA)" },
   "Reviews": { "zh-TW": "評論" }, "Book Club": { "zh-TW": "讀書會" },
   "Book Detail": { "zh-TW": "書籍詳情" }, "Progress": { "zh-TW": "進度" },
@@ -4403,6 +4426,29 @@ const DICT = {
   "Other readers can see your shelf (books, status, progress) and compare reading similarity with you. You'll also appear in Explore.": { "zh-TW": "其他讀者看得到你的書架(書、狀態、進度),可以跟你比閱讀相似度,你也會出現在「探索」裡。" },
   "Only you can see your shelf. You won't appear in Explore, and others can't compare reading similarity with you.": { "zh-TW": "只有你看得到自己的書架。你不會出現在「探索」裡,別人也沒辦法跟你比閱讀相似度。" },
   "Either way: the reviews, replies and discussion comments you write are public, and books you mark as hidden are only ever visible to you. You can change this anytime in Settings.": { "zh-TW": "不管選哪個:你寫的書評、回覆和討論區留言都是公開的;你標成「隱藏」的書永遠只有你看得到。之後隨時可以在設定裡改。" },
+  "More options": { "zh-TW": "更多選項" }, "Report": { "zh-TW": "檢舉" }, "Block this person": { "zh-TW": "封鎖這個人" }, "Block": { "zh-TW": "封鎖" }, "Unblock": { "zh-TW": "解除封鎖" },
+  "You blocked this reader": { "zh-TW": "你已封鎖這個人" },
+  "Their shelf, reviews, comments and activity are hidden from you.": { "zh-TW": "對方的書架、書評、留言和動態都不會出現在你的畫面。" },
+  "Blocked readers": { "zh-TW": "封鎖名單" },
+  "You haven't blocked anyone. To block someone, use the ⋯ menu on their shelf or next to something they wrote.": { "zh-TW": "目前沒有封鎖任何人。想封鎖某個人,可以從對方書架或留言旁邊的 ⋯ 選單操作。" },
+  "Block {name}?": { "zh-TW": "封鎖 {name}?" }, "Once blocked:": { "zh-TW": "封鎖後:" },
+  "You won't see their reviews, comments or activity anymore.": { "zh-TW": "你不會再看到對方的書評、留言和動態。" },
+  "While signed in, they can't see your shelf, follow you, or reply to your reviews.": { "zh-TW": "對方登入時看不到你的書架、不能追蹤你、不能回覆你的書評。" },
+  "They won't be notified. You can unblock them anytime in Settings.": { "zh-TW": "對方不會收到通知。你可以隨時在設定裡解除。" },
+  "Can't block right now — please try again later.": { "zh-TW": "目前無法封鎖,請稍後再試。" },
+  "Can't unblock right now — please try again later.": { "zh-TW": "目前無法解除封鎖,請稍後再試。" },
+  "This reply can't be posted right now.": { "zh-TW": "目前無法送出這則回覆。" },
+  "You're reporting": { "zh-TW": "你要檢舉的是" },
+  "{name}'s review": { "zh-TW": "{name} 的書評" }, "{name}'s reply": { "zh-TW": "{name} 的回覆" }, "{name}'s comment": { "zh-TW": "{name} 的討論留言" }, "{name}'s profile": { "zh-TW": "{name} 的個人檔案" },
+  "What's wrong with it?": { "zh-TW": "有什麼問題?" },
+  "Spam or advertising": { "zh-TW": "垃圾訊息或廣告" }, "Harassment or personal attack": { "zh-TW": "騷擾或人身攻擊" }, "Hate or discrimination": { "zh-TW": "仇恨或歧視" },
+  "Sexual or inappropriate content": { "zh-TW": "色情或不當內容" }, "Shares someone's personal information": { "zh-TW": "公開他人個資" }, "Copyright infringement": { "zh-TW": "侵害著作權" }, "Something else": { "zh-TW": "其他" },
+  "Anything else we should know? (optional)": { "zh-TW": "補充說明(選填)" }, "Send report": { "zh-TW": "送出檢舉" },
+  "Got it — we'll take care of it.": { "zh-TW": "已收到,我們會處理。" },
+  "Got it — we'll take care of it. This is now hidden from your view.": { "zh-TW": "已收到,我們會處理。這則內容已經從你的畫面收起。" },
+  "You already reported this. We'll take care of it.": { "zh-TW": "你已經檢舉過了,我們會處理。" },
+  "You've sent several reports already. Please come back later.": { "zh-TW": "你已經送出好幾則檢舉了,請稍後再來。" },
+  "Also block this person": { "zh-TW": "同時封鎖這個人" }, "Done": { "zh-TW": "完成" },
   "Confirm": { "zh-TW": "確定" }, "Couldn't save — please try again.": { "zh-TW": "沒存成功,請再試一次。" },
   "Make my library public": { "zh-TW": "公開我的書庫" },
   "Your shelf is public": { "zh-TW": "你的書架目前是公開的" },
@@ -4632,7 +4678,7 @@ function translateStatic(lang) {
   });
   document.querySelectorAll("button, label, span, option, li, h1, h2, h3, p, div, a").forEach(el => {
     if (el.children.length) return;
-    if (el.closest("[data-i18n-html], #bookGrid, #exploreGrid, #reviewsList, #galleryGrid, #previewTable, #importLog, .filter-chips, #yearFilter, #genreFilter, #formatSelect")) return;
+    if (el.closest("[data-i18n-html], [data-user-text], #bookGrid, #exploreGrid, #reviewsList, #galleryGrid, #previewTable, #importLog, .filter-chips, #yearFilter, #genreFilter, #formatSelect")) return;
     const key = el.dataset.i18nKey || el.textContent.trim();
     if (!key || (!DICT[key] && !el.dataset.i18nKey)) return;
     el.dataset.i18nKey = key;
@@ -4671,6 +4717,7 @@ function setLang(lang) {
   // 重新渲染含動態文字的可見區塊
   try {
     if (window.__fbSetPlaceholders) window.__fbSetPlaceholders();   // 回饋框 placeholder 跟著語言
+    if (window.__safetyRelang) window.__safetyRelang();             // 封鎖 / 檢舉視窗裡帶名字的句子
     const openBook = detailMode === "shelf" && detailModal.classList.contains("open") && allBooks.find(b => b.id === currentDetailId);
     if (openBook) {   // 詳情頁開著 → 進度文字跟著語言
       document.getElementById("detailProgressText").textContent = progressText(openBook);
@@ -4709,15 +4756,17 @@ async function toggleFollow(targetUid) {
   const inc = d => profRef.update({ followerCount: firebase.firestore.FieldValue.increment(d) }).catch(() => {});
   const snap = await meRef.get();
   if (snap.exists) {
+    // 對方可能已經把我移出粉絲名單(封鎖過我)→ 那時已經扣過數,不能再扣一次
+    const counted = await themRef.get().then(s => s.exists, () => false);
     await meRef.delete();
     await themRef.delete().catch(() => {});
-    inc(-1);   // 取消追蹤 → 對方 followerCount −1(窄規則允許;種子底數之上即時遞減)
+    if (counted) inc(-1);   // 取消追蹤 → 對方 followerCount −1(窄規則允許;種子底數之上即時遞減)
     return false;
   }
   const ts = firebase.firestore.FieldValue.serverTimestamp();
   await meRef.set({ createdAt: ts });
-  await themRef.set({ createdAt: ts, displayName: currentUser.displayName || "", tag: myTag(), photoURL: myPhoto() }).catch(() => {});
-  inc(1);      // 追蹤 → 對方 followerCount +1
+  const listed = await themRef.set({ createdAt: ts, displayName: currentUser.displayName || "", tag: myTag(), photoURL: myPhoto() }).then(() => true, () => false);
+  if (listed) inc(1);      // 有進到對方粉絲名單才 +1,名單與數字才對得起來
   return true;
 }
 
@@ -4730,7 +4779,7 @@ function paintFollowBtn(following) {
 // 進入某人公開書架時設定追蹤鈕(本人/未登入則隱藏)
 async function setupFollowButton(uid) {
   const btn = document.getElementById("publicFollowBtn");
-  if (!currentUser || uid === currentUser.uid) { btn.style.display = "none"; return; }
+  if (!currentUser || uid === currentUser.uid || isMuted(uid)) { btn.style.display = "none"; return; }
   btn.style.display = "";
   btn.dataset.target = uid;
   paintFollowBtn(await isFollowing(uid));
@@ -4796,13 +4845,17 @@ async function getFollowingSet() {
   } catch (e) { return new Set(); }
 }
 
+let feedPaintSeq = 0;
 async function renderFeed() {
   const list = document.getElementById("feedList");
-  let items = feedCache;
+  const seq = ++feedPaintSeq;   // 等資料時又重畫過(例如剛封鎖了誰)→ 舊的那次不要蓋上去
+  // 封鎖的人不顯示;我檢舉過的書評,在動態牆上的同一則也收起
+  let items = feedCache.filter(a => !isGone(a.uid, a.type === "review" ? reviewPath(a.bookKey, a.uid) : ""));
   if (feedSubtab === "following") {
     const set = await getFollowingSet();
     if (currentUser) set.add(currentUser.uid);   // 動態牆也含自己
-    items = feedCache.filter(a => set.has(a.uid));
+    items = items.filter(a => set.has(a.uid));
+    if (seq !== feedPaintSeq) return;
   }
   if (!items.length) {
     list.innerHTML = `<div class="feed-empty">${t(feedSubtab === "following" ? "No activity from people you follow yet" : "No activity yet")}</div>`;
@@ -4820,6 +4873,7 @@ async function renderFeed() {
         feedCoverCache[k] = (s.exists && s.data().cover) || "";
       } catch (e) { feedCoverCache[k] = ""; }
     }));
+    if (seq !== feedPaintSeq) return;
   }
   list.innerHTML = items.map(a => {
     const initials = (a.displayName || "?").slice(0, 2).toUpperCase();
@@ -4893,7 +4947,10 @@ async function expandReplies(reviewUid, container) {
       });
       input.value = "";
       await renderReplies(reviewUid);
-    } catch (e) { alert(t("Failed") + ": " + e.message); }
+    } catch (e) {
+      // 被這則書評的作者封鎖時規則會拒絕;只說送不出去,不透露原因
+      alert(e.code === "permission-denied" ? t("This reply can't be posted right now.") : t("Failed") + ": " + e.message);
+    }
     sendBtn.disabled = false;
   }
   if (sendBtn) sendBtn.addEventListener("click", send);
@@ -4907,6 +4964,7 @@ async function renderReplies(reviewUid) {
   let docs;
   try { docs = (await repCol.orderBy("createdAt", "asc").get()).docs; }
   catch (e) { el.innerHTML = `<div class="replies-empty">${t("Failed to load")}</div>`; return; }
+  docs = docs.filter(d => !isGone(d.data().uid, repCol.path + "/" + d.id));
   if (!docs.length) { el.innerHTML = `<div class="replies-empty">${t("No replies yet")}</div>`; return; }
   el.innerHTML = docs.map(d => {
     const r = d.data();
@@ -4917,6 +4975,7 @@ async function renderReplies(reviewUid) {
       <span class="reply-text">${escHtml(r.text)}</span>
       <span class="reply-date">${date}</span>
       ${mine ? `<button class="reply-del" data-id="${d.id}" title="${t("Delete")}" aria-label="${t("Delete")}">${icon("trash-2")}</button>` : ""}
+      ${moreBtnHtml("reply", { uid: r.uid, displayName: r.displayName, tag: r.tag, path: repCol.path + "/" + d.id, excerpt: r.text })}
     </div>`;
   }).join("");
   el.querySelectorAll(".reply-del").forEach(b => b.addEventListener("click", async () => {
@@ -4941,6 +5000,7 @@ function discSectionOrder(label) {
 let discSections    = [];      // [{label, posts, order}] 已排序
 let discReadUpToIdx = 0;       // 讀者目前讀到第幾段(含)展開,之後摺疊
 let discCurrentKey  = null;
+let discPosts       = [];      // 這本書全部留言(未過濾)→ 封鎖 / 檢舉後就地重畫用
 
 async function loadDiscussion(catalogKey) {
   const list = document.getElementById("discussionList");
@@ -4949,12 +5009,22 @@ async function loadDiscussion(catalogKey) {
   if (!catalogKey) { list.innerHTML = ""; if (progRow) progRow.style.display = "none"; return; }
   if (catalogKey !== discCurrentKey) { discReadUpToIdx = 0; discCurrentKey = catalogKey; }  // 換書重置進度
   list.innerHTML = `<div class="discussion-empty">${t("Loading...")}</div>`;
-  let docs;
-  try { docs = (await db.collection("catalog").doc(catalogKey).collection("discussion").orderBy("createdAt", "asc").get()).docs; }
-  catch (e) { list.innerHTML = `<div class="discussion-empty">${t("Failed to load")}</div>`; if (progRow) progRow.style.display = "none"; return; }
+  try { discPosts = (await db.collection("catalog").doc(catalogKey).collection("discussion").orderBy("createdAt", "asc").get()).docs.map(d => ({ id: d.id, ...d.data() })); }
+  catch (e) { discPosts = []; list.innerHTML = `<div class="discussion-empty">${t("Failed to load")}</div>`; if (progRow) progRow.style.display = "none"; return; }
+  paintDiscussion(catalogKey);
+}
+
+function discPath(catalogKey, id) { return `catalog/${catalogKey}/discussion/${id}`; }
+
+// 用 discPosts 畫出討論區。keepProgress:就地重畫(少了幾則)時,讀者的進度照章節對回去,不能照順位 → 免得後面的章節被打開而爆雷
+function paintDiscussion(catalogKey, keepProgress) {
+  const list = document.getElementById("discussionList");
+  const progRow = document.getElementById("discProgressRow");
+  const readUpTo = keepProgress ? discSections[discReadUpToIdx] : null;
+  const docs = discPosts.filter(m => !isGone(m.uid, discPath(catalogKey, m.id)));   // 封鎖的人 / 我檢舉過的不進分組、章節建議與則數
 
   // 既有標籤 → datalist 建議(降低填法不一)
-  const labelsUsed = [...new Set(docs.map(d => (d.data().section || "").trim()).filter(Boolean))]
+  const labelsUsed = [...new Set(docs.map(m => (m.section || "").trim()).filter(Boolean))]
                        .sort((a, b) => discSectionOrder(a) - discSectionOrder(b));
   const dl = document.getElementById("discSectionOptions");
   if (dl) dl.innerHTML = labelsUsed.map(l => `<option value="${escHtml(l)}">`).join("");
@@ -4967,15 +5037,18 @@ async function loadDiscussion(catalogKey) {
 
   // 依章節標籤分組
   const groups = new Map();
-  docs.forEach(d => {
-    const m = d.data();
+  docs.forEach(m => {
     const label = (m.section || "").trim();
     if (!groups.has(label)) groups.set(label, []);
-    groups.get(label).push({ id: d.id, ...m });
+    groups.get(label).push(m);
   });
   discSections = [...groups.entries()]
     .map(([label, posts]) => ({ label, posts, order: discSectionOrder(label) }))
     .sort((a, b) => a.order - b.order || a.label.localeCompare(b.label));
+  if (readUpTo) {
+    const same = discSections.findIndex(s => s.label === readUpTo.label);
+    discReadUpToIdx = same >= 0 ? same : discSections.filter(s => s.order <= readUpTo.order).length - 1;
+  }
 
   // 進度下拉(只有多於一段才需要)
   if (progRow) {
@@ -4995,7 +5068,7 @@ async function loadDiscussion(catalogKey) {
   renderDiscussionGroups(catalogKey);
 }
 
-function discItemHtml(m) {
+function discItemHtml(m, catalogKey) {
   const initials = (m.displayName || "?").slice(0, 2).toUpperCase();
   const date = m.createdAt && m.createdAt.toDate ? m.createdAt.toDate().toLocaleDateString() : "";
   const mine = currentUser && m.uid === currentUser.uid;
@@ -5005,7 +5078,7 @@ function discItemHtml(m) {
   return `<div class="disc-item">
     ${avatar}
     <div class="disc-body">
-      <div class="disc-head"><span class="disc-name clickable" data-uid="${escHtml(m.uid)}">${escHtml(nameTag(m.displayName, m.tag))}</span><span class="disc-date">${date}</span>${mine ? `<button class="disc-del" data-id="${m.id}" title="${t("Delete")}" aria-label="${t("Delete")}">${icon("trash-2")}</button>` : ""}</div>
+      <div class="disc-head"><span class="disc-name clickable" data-uid="${escHtml(m.uid)}">${escHtml(nameTag(m.displayName, m.tag))}</span><span class="disc-date">${date}</span>${mine ? `<button class="disc-del" data-id="${m.id}" title="${t("Delete")}" aria-label="${t("Delete")}">${icon("trash-2")}</button>` : ""}${moreBtnHtml("discussion", { uid: m.uid, displayName: m.displayName, tag: m.tag, path: discPath(catalogKey, m.id), excerpt: m.text })}</div>
       <div class="disc-text">${escHtml(m.text)}</div>
     </div>
   </div>`;
@@ -5018,7 +5091,7 @@ function renderDiscussionGroups(catalogKey) {
     const open   = i <= discReadUpToIdx;     // 後段預設摺疊
     const header = `${s.label || t("Whole book (general)")} · ${t("{n} comments", { n: s.posts.length })}`;
     const warn   = open ? "" : `<span class="disc-spoiler-warn">${icon("triangle-alert")}${t("may contain spoilers — click to open")}</span>`;
-    const body   = s.posts.map(discItemHtml).join("");
+    const body   = s.posts.map(m => discItemHtml(m, catalogKey)).join("");
     return `<div class="disc-group ${open ? "open" : ""}" data-idx="${i}">
       <div class="disc-group-head"><span class="disc-group-toggle">${icon("chevron-right")}</span><span class="disc-group-label">${escHtml(header)}</span>${warn}</div>
       <div class="disc-group-body">${body}</div>
@@ -5072,8 +5145,297 @@ function resetSafetyState() {
   blkMap = new Map();
   rptPaths = new Set();
   lastReviews = [];
-  document.getElementById("visModal").classList.remove("open");
+  discPosts = [];
+  shownProfile = null;
+  ["visModal", "blkModal", "rptModal", "publicProfileModal", "moreMenu"].forEach(id => document.getElementById(id).classList.remove("open"));
 }
+async function loadSafetyState(uid) {
+  blkMap = new Map();
+  rptPaths = new Set(rptRead(uid));
+  try {
+    const snap = await db.collection("users").doc(uid).collection("blocked").get();
+    if (!currentUser || currentUser.uid !== uid) return;
+    snap.docs.forEach(d => blkMap.set(d.id, { ...d.data(), uid: d.id }));
+  } catch (e) { console.warn("blocked list:", e.code || e); }   // 讀不到(規則還沒發布 / 斷線)→ 當空名單,頁面照常
+  if (blkMap.size) repaintPeopleContent();
+}
+
+// ── 過濾:所有顯示別人內容的地方都走這幾支 ──
+function isMuted(uid) { return !!uid && blkMap.has(uid); }
+function isGone(uid, path) { return isMuted(uid) || rptPaths.has(path); }
+function reviewPath(catalogKey, uid) { return `catalog/${catalogKey}/reviews/${uid}`; }
+
+// 名單有變 → 把正在看的畫面就地重畫。uid 有給:那個人的書架 / 檔案開著時也一起重載
+function repaintPeopleContent(uid) {
+  if (peopleList.length) renderPeople();
+  if (currentView === "feed") renderFeed();
+  if (detailModal.classList.contains("open") && currentCatalogKey()) {
+    repaintReviews();
+    if (discPosts.length && discCurrentKey === currentCatalogKey()) paintDiscussion(discCurrentKey, true);
+  }
+  if (document.getElementById("privacyModal").classList.contains("open")) renderBlkList();
+  if (viewingPublicUid && (viewingPublicUid === uid || (!uid && isMuted(viewingPublicUid)))) loadPublicShelf(viewingPublicUid);
+  if (shownProfile && document.getElementById("publicProfileModal").classList.contains("open")) openPublicProfile(shownProfile);
+}
+// 重畫評論,但展開中的回覆與打到一半的字要留著
+function repaintReviews() {
+  const boxes = () => [...document.querySelectorAll("#reviewsList .review-replies")];
+  const opened = boxes().filter(c => c.dataset.expanded === "1")
+    .map(c => ({ rev: c.dataset.rev, draft: (c.querySelector(".reply-input") || {}).value || "" }));
+  renderReviews(lastReviews);
+  opened.forEach(o => {
+    const c = boxes().find(x => x.dataset.rev === o.rev);
+    if (!c) return;
+    c.querySelector(".review-reply-toggle").style.display = "none";
+    expandReplies(o.rev, c);
+    const input = c.querySelector(".reply-input");
+    if (input) input.value = o.draft;
+  });
+}
+
+// ── 小視窗共用:開 / 關、焦點還原、點背景與 Esc 關閉 ──
+let sheetOpener = null;
+function openSheet(id, focusEl) {
+  sheetOpener = sheetOpener || document.activeElement;
+  document.getElementById(id).classList.add("open");
+  if (focusEl) focusEl.focus();
+}
+function closeSheet(id) {
+  document.getElementById(id).classList.remove("open");
+  const el = sheetOpener; sheetOpener = null;
+  if (el && el.isConnected && el.focus) el.focus();
+}
+["blkModal", "rptModal"].forEach(id => {
+  const m = document.getElementById(id);
+  trapTab(m);
+  m.addEventListener("click", e => { if (e.target === m) closeSheet(id); });
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape" && m.classList.contains("open")) { e.stopImmediatePropagation(); closeSheet(id); }
+  }, true);
+});
+
+// ── ⋯ 選單(檢舉 / 封鎖)──
+// 每顆 ⋯ 把對象寫在 data-*;沒登入、或是自己的內容 → 不出現
+function moreBtnHtml(kind, o) {
+  if (!currentUser || !o.uid || o.uid === currentUser.uid) return "";
+  const label = escHtml(t("More options"));
+  return `<button type="button" class="more-btn" data-more="${kind}" data-uid="${escHtml(o.uid)}" data-name="${escHtml(o.displayName || "Reader")}" data-tag="${escHtml(o.tag || "")}" data-path="${escHtml(o.path)}" data-excerpt="${escHtml(String(o.excerpt || "").slice(0, 200))}" title="${label}" aria-label="${label}" aria-haspopup="menu">${icon("ellipsis")}</button>`;
+}
+// 書架頁首 / 個人檔案彈窗那兩顆是固定的,換人看時改寫對象
+function paintMoreBtn(btn, p) {
+  const show = !!(currentUser && p && p.uid && p.uid !== currentUser.uid);
+  btn.style.display = show ? "" : "none";
+  if (!show) return;
+  Object.assign(btn.dataset, { more: "profile", uid: p.uid, name: p.displayName || "Reader", tag: p.tag || "", path: "users/" + p.uid, excerpt: String(p.bio || "").slice(0, 200) });
+}
+(function setupMoreMenu() {
+  const menu = document.getElementById("moreMenu");
+  const rpt = document.getElementById("moreReport"), mute = document.getElementById("moreMute");
+  let from = null;
+  const close = back => {
+    if (!menu.classList.contains("open")) return;
+    menu.classList.remove("open");
+    if (back && from && from.isConnected) from.focus();
+  };
+  function open(btn) {
+    from = btn;
+    setIconLabel(rpt, "triangle-alert", "Report");
+    setIconLabel(mute, "circle-slash", isMuted(btn.dataset.uid) ? "Unblock" : "Block this person");
+    menu.classList.add("open");
+    const b = btn.getBoundingClientRect(), w = menu.offsetWidth, h = menu.offsetHeight;
+    menu.style.left = Math.max(8, Math.min(b.right - w, innerWidth - w - 8)) + "px";
+    menu.style.top  = (b.bottom + 4 + h > innerHeight - 8 ? Math.max(8, b.top - h - 4) : b.bottom + 4) + "px";
+    rpt.focus();
+  }
+  const target = () => ({ kind: from.dataset.more, uid: from.dataset.uid, displayName: from.dataset.name, tag: from.dataset.tag, path: from.dataset.path, excerpt: from.dataset.excerpt });
+  rpt.addEventListener("click", () => { const o = target(); close(true); openReport(o); });
+  mute.addEventListener("click", () => { const o = target(); close(true); isMuted(o.uid) ? unmute(o.uid) : openBlkConfirm(o); });
+  document.addEventListener("click", e => {
+    const btn = e.target.closest && e.target.closest("[data-more]");
+    if (btn) { e.stopPropagation(); menu.classList.contains("open") && from === btn ? close(true) : open(btn); }
+    else if (!menu.contains(e.target)) close(false);
+  }, true);
+  document.addEventListener("keydown", e => {
+    if (!menu.classList.contains("open")) return;
+    if (e.key === "Escape") { e.stopImmediatePropagation(); close(true); }
+    else if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); (document.activeElement === rpt ? mute : rpt).focus(); }
+    else if (e.key === "Tab") close(true);
+  }, true);
+  window.addEventListener("resize", () => close(false));
+  document.addEventListener("scroll", () => close(false), true);
+})();
+
+// ── 封鎖 ──
+let shownProfile = null;   // 個人檔案彈窗現在顯示誰
+let blkTarget = null;
+function mutedPanelHtml(uid) {
+  return `<div class="mut-panel">
+    <p class="mut-title">${escHtml(t("You blocked this reader"))}</p>
+    <p class="mut-desc">${escHtml(t("Their shelf, reviews, comments and activity are hidden from you."))}</p>
+    <button type="button" class="btn-light mut-undo" data-uid="${escHtml(uid)}">${escHtml(t("Unblock"))}</button>
+  </div>`;
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest && e.target.closest(".mut-undo");
+  if (b) unmute(b.dataset.uid, b);
+});
+function renderBlkList() {
+  const box = document.getElementById("blkList");
+  box.innerHTML = blkMap.size
+    ? [...blkMap.values()].map(p => `<div class="blk-row"><span class="blk-name" data-user-text>${escHtml(nameTag(p.displayName, p.tag))}</span><button type="button" class="btn-light mut-undo" data-uid="${escHtml(p.uid)}">${escHtml(t("Unblock"))}</button></div>`).join("")
+    : `<p class="privacy-desc">${escHtml(t("You haven't blocked anyone. To block someone, use the ⋯ menu on their shelf or next to something they wrote."))}</p>`;
+}
+function openBlkConfirm(p) {
+  if (!currentUser || !p.uid || p.uid === currentUser.uid) return;
+  blkTarget = p;
+  paintBlkTitle();
+  document.getElementById("blkStatus").textContent = "";
+  openSheet("blkModal", document.getElementById("blkCancel"));
+}
+function paintBlkTitle() {
+  if (blkTarget) document.getElementById("blkTitle").textContent = t("Block {name}?", { name: nameTag(blkTarget.displayName, blkTarget.tag) });
+}
+// 名單與「移出我的粉絲、粉絲數 −1」放同一筆交易:寫不進去就整個不動,不會只做一半
+async function muteUser(p) {
+  const me = db.collection("users").doc(currentUser.uid);
+  const folRef = me.collection("followers").doc(p.uid);
+  const photo = String(p.photoURL || "");
+  const rec = {
+    displayName: String(p.displayName || "Reader").slice(0, 80),
+    tag:         String(p.tag || "").slice(0, 8),
+    photoURL:    photo.length <= 500 ? photo : "",   // 自訂頭像是整張圖的字串,規則不收
+  };
+  await db.runTransaction(async tx => {
+    const fol = await tx.get(folRef), mine = await tx.get(me);
+    tx.set(me.collection("blocked").doc(p.uid), { ...rec, createdAt: firebase.firestore.FieldValue.serverTimestamp() });
+    if (fol.exists) {
+      tx.delete(folRef);
+      tx.update(me, { followerCount: Math.max(0, ((mine.data() || {}).followerCount || 0) - 1) });
+    }
+  });
+  blkMap.set(p.uid, { ...rec, uid: p.uid });
+  try { if (await isFollowing(p.uid)) await toggleFollow(p.uid); }   // 只在真的有追蹤時呼叫,免得變成追蹤
+  catch (e) { console.warn("unfollow after block:", e); }
+}
+async function unmute(uid, btn) {
+  if (!currentUser) return;
+  if (btn) btn.disabled = true;
+  try {
+    await db.collection("users").doc(currentUser.uid).collection("blocked").doc(uid).delete();
+    blkMap.delete(uid);
+    repaintPeopleContent(uid);
+  } catch (e) {
+    console.warn("unblock:", e);
+    if (btn) btn.disabled = false;
+    alert(t("Can't unblock right now — please try again later."));
+  }
+}
+(function setupBlkConfirm() {
+  const ok = document.getElementById("blkOk"), status = document.getElementById("blkStatus");
+  document.getElementById("blkCancel").addEventListener("click", () => closeSheet("blkModal"));
+  ok.addEventListener("click", async () => {
+    if (!blkTarget || !currentUser) return;
+    const p = blkTarget;
+    ok.disabled = true; status.className = "fb-status"; status.textContent = "";
+    try {
+      await muteUser(p);
+      closeSheet("blkModal");
+      repaintPeopleContent(p.uid);
+    } catch (e) {
+      console.warn("block:", e);
+      status.textContent = t("Can't block right now — please try again later."); status.classList.add("err");
+    }
+    ok.disabled = false;
+  });
+})();
+
+// ── 檢舉:寫進 feedback(本機常駐程式會推到站長手機,只看得到 text → 重點都放 text)──
+const RPT_REASONS = { spam: "垃圾訊息或廣告", harassment: "騷擾或人身攻擊", hate: "仇恨或歧視", sexual: "色情或不當內容", privacy: "公開他人個資", copyright: "侵害著作權", other: "其他" };
+const RPT_TYPES   = { review: "書評", reply: "回覆", discussion: "討論留言", profile: "個人檔案" };
+const RPT_WHAT    = { review: "{name}'s review", reply: "{name}'s reply", discussion: "{name}'s comment", profile: "{name}'s profile" };
+const RPT_MAX_PER_SESSION = 5;
+let rptTarget = null;
+function rptRead(uid) { try { const a = JSON.parse(localStorage.getItem("rpt_" + uid) || "[]"); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+function rptCount() { try { return parseInt(sessionStorage.getItem("rptSent")) || 0; } catch (e) { return 0; } }
+function rptRemember(path) {
+  rptPaths.add(path);
+  try {
+    localStorage.setItem("rpt_" + currentUser.uid, JSON.stringify([...rptPaths].slice(-500)));
+    sessionStorage.setItem("rptSent", String(rptCount() + 1));
+  } catch (e) {}
+}
+function paintRptWho() {
+  if (!rptTarget) return;
+  document.getElementById("rptWho").textContent = t(RPT_WHAT[rptTarget.kind], { name: nameTag(rptTarget.displayName, rptTarget.tag) });
+}
+function showRptDone(msgKey) {
+  document.getElementById("rptForm").style.display = "none";
+  document.getElementById("rptDone").style.display = "";
+  const msg = document.getElementById("rptDoneMsg");
+  msg.dataset.i18nKey = msgKey; msg.textContent = t(msgKey);
+  document.getElementById("rptAlsoMute").style.display = isMuted(rptTarget.uid) ? "none" : "";
+}
+function openReport(o) {
+  if (!currentUser || !o.uid || o.uid === currentUser.uid) return;
+  rptTarget = o;
+  document.querySelectorAll('input[name="rptReason"]').forEach(r => { r.checked = false; });
+  document.getElementById("rptNote").value = "";
+  document.getElementById("rptSend").disabled = true;
+  document.getElementById("rptStatus").textContent = "";
+  paintRptWho();
+  const quote = document.getElementById("rptQuote");
+  quote.textContent = o.excerpt || ""; quote.style.display = o.excerpt && o.kind !== "profile" ? "" : "none";
+  document.getElementById("rptForm").style.display = "";
+  document.getElementById("rptDone").style.display = "none";
+  if (rptPaths.has(o.path)) showRptDone("You already reported this. We'll take care of it.");
+  openSheet("rptModal", document.getElementById("rptClose"));
+}
+(function setupReport() {
+  const send = document.getElementById("rptSend"), status = document.getElementById("rptStatus");
+  const fail = msg => { status.className = "fb-status err"; status.textContent = msg; };
+  document.querySelectorAll('input[name="rptReason"]').forEach(r => r.addEventListener("change", () => { send.disabled = false; }));
+  document.getElementById("rptClose").addEventListener("click", () => closeSheet("rptModal"));
+  document.getElementById("rptDoneBtn").addEventListener("click", () => closeSheet("rptModal"));
+  document.getElementById("rptAlsoMute").addEventListener("click", () => {
+    const o = rptTarget;
+    document.getElementById("rptModal").classList.remove("open");
+    openBlkConfirm(o);
+  });
+  send.addEventListener("click", async () => {
+    const picked = document.querySelector('input[name="rptReason"]:checked');
+    const o = rptTarget;
+    if (!picked || !o || !currentUser) return;
+    if (rptPaths.has(o.path)) { showRptDone("You already reported this. We'll take care of it."); return; }
+    if (rptCount() >= RPT_MAX_PER_SESSION) { fail(t("You've sent several reports already. Please come back later.")); return; }
+    const wait = fbWaitSec();
+    if (wait) { fail(t("Please wait {s}s before sending again.", { s: wait })); return; }
+    const note = document.getElementById("rptNote").value.trim().slice(0, 500);
+    const excerpt = String(o.excerpt || "").slice(0, 200);
+    send.disabled = true; status.className = "fb-status"; status.textContent = t("Sending…");
+    try {
+      await db.collection("feedback").add({
+        text: [`【檢舉】${RPT_REASONS[picked.value]}`, `對象:${nameTag(o.displayName, o.tag)}(${o.uid})`, `類型:${RPT_TYPES[o.kind]}`,
+               `位置:${o.path}`, `內容:${excerpt || "(無)"}`, `補充:${note || "(無)"}`].join("|").slice(0, 3000),
+        kind: "report", reason: picked.value, targetType: o.kind, targetUid: o.uid, targetPath: o.path, excerpt, note,
+        uid: currentUser.uid,
+        displayName: nameTag(myDisplayName(), myTag()),
+        page: currentView || "", lang: currentLang,
+        createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+      });
+      fbLastSent = Date.now();
+      rptRemember(o.path);
+      status.textContent = "";
+      showRptDone(o.kind === "profile" ? "Got it — we'll take care of it." : "Got it — we'll take care of it. This is now hidden from your view.");
+      document.getElementById("rptDoneBtn").focus();
+      repaintPeopleContent();
+    } catch (e) {
+      console.warn("report:", e);
+      fail(t("Failed to send — please try again."));
+    }
+    send.disabled = false;
+  });
+})();
+window.__safetyRelang = () => { paintBlkTitle(); paintRptWho(); renderBlkList(); if (shownProfile) { const m = document.getElementById("ppMuted"); if (m.innerHTML) m.innerHTML = mutedPanelHtml(shownProfile.uid); } };
 
 // Tab 只在彈窗裡面繞:背後的頁面不能用鍵盤操作到
 function trapTab(modal) {
@@ -5136,7 +5498,7 @@ function maybeAskVisibility() {
   const body = document.body;
   // 受監看的「層」:每個有 isOpen()/close() 的彈窗或抽屜
   const watched = [];
-  document.querySelectorAll(".modal-overlay, .bsr-overlay").forEach(el => {
+  document.querySelectorAll(".modal-overlay, .bsr-overlay, .more-menu").forEach(el => {
     if (el.id === "verifyModal" || el.id === "visModal") return;   // 這兩個不能用上一頁關掉
     watched.push({ el, isOpen: () => el.classList.contains("open"), close: () => el.classList.remove("open") });
   });
@@ -5213,6 +5575,11 @@ function hideExitHint() {
   if (el) el.classList.remove("show");
 }
 
+// 意見回饋與檢舉都寫進 feedback,共用同一個冷卻(回傳還要等幾秒,0 = 可以送)
+let fbLastSent = 0;
+const FB_COOLDOWN_MS = 15000;
+function fbWaitSec() { return Math.max(0, Math.ceil((fbLastSent + FB_COOLDOWN_MS - Date.now()) / 1000)); }
+
 // ── 意見回饋小工具:寫進 Firestore feedback/(Telegram 推播由本機 watcher 接;見 PROJECT_CONTEXT)──
 (function setupFeedback() {
   const fab = document.getElementById("feedbackFab");
@@ -5240,8 +5607,8 @@ function hideExitHint() {
   modal.addEventListener("click", e => { if (e.target.id === "feedbackModal") close(); });   // 點背景遮罩關閉
 
   // 前端冷卻:擋手滑連送與隨手洗版(真正的防灌爆在 watcher 端節流)
-  let lastSent = 0, sentCount = 0;
-  const FB_COOLDOWN_MS = 15000, FB_MAX_PER_SESSION = 12;
+  let sentCount = 0;
+  const FB_MAX_PER_SESSION = 12;
 
   sendBtn.addEventListener("click", async () => {
     const text = textEl.value.trim();
@@ -5250,9 +5617,9 @@ function hideExitHint() {
     if (sentCount >= FB_MAX_PER_SESSION) {
       statusEl.textContent = t("Thanks for all the feedback! Please come back later."); statusEl.classList.add("err"); return;
     }
-    const since = Date.now() - lastSent;
-    if (lastSent && since < FB_COOLDOWN_MS) {
-      statusEl.textContent = t("Please wait {s}s before sending again.").replace("{s}", Math.ceil((FB_COOLDOWN_MS - since) / 1000));
+    const wait = fbWaitSec();
+    if (wait) {
+      statusEl.textContent = t("Please wait {s}s before sending again.", { s: wait });
       statusEl.classList.add("err"); return;
     }
     sendBtn.disabled = true; statusEl.textContent = t("Sending…");
@@ -5268,7 +5635,7 @@ function hideExitHint() {
         url: location.href.slice(0, 300),
         createdAt: firebase.firestore.FieldValue.serverTimestamp(),
       });
-      lastSent = Date.now(); sentCount++;
+      fbLastSent = Date.now(); sentCount++;
       statusEl.textContent = t("Thanks! Got it. 🙏"); statusEl.classList.add("ok");
       textEl.value = "";
       setTimeout(() => { close(); statusEl.textContent = ""; statusEl.className = "fb-status"; }, 1600);

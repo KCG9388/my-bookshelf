@@ -96,7 +96,7 @@ body {
 .import-btn, .fb-sidebar-btn, .people-more, .pb-back, .settings-btn, .mark-done-btn, .btn-signout, .lang-toggle, .menu-btn,
 .search-book-row button, .link-pane button, .screenshot-pane button, #screenshotRetry, .shelf-flip,
 .icon-btn, .modal-close, .toast-close, .ih-x, .pf-fav-clear, .hdr-search-clear, .zoom-dock-btn, .page-btn, .filter-clear-btn,
-.btn-delete, .picker-remove-btn, .btn-delete-review, .reply-del, .disc-del {
+.btn-delete, .picker-remove-btn, .btn-delete-review, .reply-del, .disc-del, .more-btn, .more-item {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -138,7 +138,7 @@ body {
   background: var(--cream);
 }
 /* 幽靈 */
-.icon-btn:hover, .modal-close:hover, .toast-close:hover, .ih-x:hover, .pf-fav-clear:hover, .hdr-search-clear:hover,
+.more-btn:hover, .more-item:hover, .more-item:focus-visible, .icon-btn:hover, .modal-close:hover, .toast-close:hover, .ih-x:hover, .pf-fav-clear:hover, .hdr-search-clear:hover,
 .zoom-dock-btn:hover, .page-btn:hover, .filter-clear-btn:hover { background: color-mix(in srgb, var(--ink) 7%, transparent); color: var(--ink); }
 /* 危險 */
 .btn-delete, .picker-remove-btn { color: var(--danger); }
@@ -151,7 +151,7 @@ body {
 /* 只有圖示的方形鈕 */
 .icon-btn { width: 36px; padding: 0; }
 .modal-close, .detail-close { width: 32px; height: 32px; padding: 0; }
-.zoom-dock-btn, .toast-close, .ih-x, .pf-fav-clear, .hdr-search-clear, .btn-delete-review, .reply-del, .disc-del { width: 28px; height: 28px; padding: 0; }
+.zoom-dock-btn, .toast-close, .ih-x, .pf-fav-clear, .hdr-search-clear, .btn-delete-review, .reply-del, .disc-del, .more-btn { width: 28px; height: 28px; padding: 0; }
 .page-btn { font-variant-numeric: tabular-nums; }
 .page-btn.active, .page-btn.active:hover { background: var(--ink); color: var(--white); }
 /* 文字連結鈕 */
@@ -176,7 +176,7 @@ body {
 .search-book-row input, .link-pane input, .form-group input, .form-group select, .form-group textarea,
 .review-form input[type="text"], .review-form textarea, .import-web-pane input[type="url"], .import-web-pane textarea,
 .auth-form-area input:not([type="checkbox"]), .profile-body input[type="text"], .profile-body textarea,
-#feedbackText, #feedbackEmail, #finishReviewText, .reply-input, .discussion-input-row input {
+#feedbackText, #feedbackEmail, #finishReviewText, #rptNote, .reply-input, .discussion-input-row input {
   height: 36px;
   padding: 0 10px;
   border: 1px solid var(--line-strong);
@@ -186,7 +186,7 @@ body {
   font-size: var(--fs-14);
   transition: border-color .15s;
 }
-.form-group textarea, .review-form textarea, .import-web-pane textarea, .profile-body textarea, #feedbackText, #finishReviewText {
+.form-group textarea, .review-form textarea, .import-web-pane textarea, .profile-body textarea, #feedbackText, #finishReviewText, #rptNote {
   height: auto;
   width: 100%;
   padding: 8px 10px;
@@ -472,6 +472,7 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline-offs
 /* 空狀態 / 載入 */
 .loading, .empty-state, .feed-empty, .reviews-empty, .discussion-empty { color: var(--ink-faint); font-size: var(--fs-14); line-height: 1.7; }
 .loading { grid-column: 1/-1; text-align: center; padding: 40px; }
+.book-grid:has(> .loading, > .mut-panel) { grid-template-columns: 1fr; justify-content: stretch; cursor: default; }   /* 整面只有一句話:不要擠在一張書卡的寬度裡 */
 .empty-state { grid-column: 1/-1; text-align: center; padding: 96px 20px 60px; justify-self: center; }
 .empty-state::before, .feed-empty::before {
   content: "";
@@ -2013,7 +2014,7 @@ body:has(.modal-overlay.open) .book-grid { overflow: hidden; }
   transition: border-color .15s, background .15s;
 }
 .vis-opt:hover { border-color: var(--moss); }
-.vis-opt:has(input:checked) { border-color: var(--moss); background: var(--moss-soft); box-shadow: inset 0 0 0 1px var(--moss); }
+.vis-opt:has(input:checked) { border-color: var(--moss); background: var(--moss-soft); }
 .vis-opt:has(input:focus-visible) { outline: 2px solid var(--moss); outline-offset: 2px; }
 .vis-opt input { position: absolute; top: 18px; right: 16px; width: 18px; height: 18px; cursor: pointer; }
 .vis-opt input:focus-visible { outline: none; }
@@ -2024,6 +2025,52 @@ body:has(.modal-overlay.open) .book-grid { overflow: hidden; }
 .vis-note { margin-top: 16px; font-size: var(--fs-13); line-height: 1.7; color: var(--ink-faint); }
 .vis-foot { display: flex; align-items: center; justify-content: flex-end; gap: 12px; margin-top: 16px; }
 .vis-foot .btn-save { min-width: 112px; height: 40px; }
+
+/* ── 封鎖 / 檢舉 ── */
+#blkModal, #rptModal { z-index: var(--z-modal-top); }
+.more-btn { position: relative; color: var(--ink-faint); }
+.more-btn::after { content: ""; position: absolute; inset: -8px; }   /* 手指好按:可點範圍 44px,外觀維持小顆 */
+.disc-head .more-btn { margin-left: auto; align-self: center; }
+/* 固定在右上角:窄螢幕換行時不會自己掉到下一行 */
+.review-top:has(> .more-btn), .reply-item:has(> .more-btn) { position: relative; padding-right: 36px; }
+.review-top > .more-btn, .reply-item > .more-btn { position: absolute; top: 2px; right: 0; }
+.reply-item > .more-btn { top: -4px; }
+.reply-item > .more-btn::after { inset: 0 -8px; }   /* 回覆一行接一行,上下不外擴,免得點到隔壁那則 */
+.more-menu {
+  display: none; position: fixed; z-index: var(--z-toast);
+  min-width: 176px; padding: 6px; flex-direction: column;
+  background: var(--paper-card); border: 1px solid var(--line); border-radius: var(--r-12); box-shadow: var(--shadow-pop);
+}
+.more-menu.open { display: flex; }
+.more-item { width: 100%; height: 40px; padding: 0 12px; justify-content: flex-start; gap: 10px; color: var(--ink); }
+.pp-more { position: absolute; top: 12px; right: 48px; z-index: var(--z-raised); }
+.pp-muted { width: 100%; }
+.pp-muted:empty { display: none; }
+.mut-panel { grid-column: 1/-1; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 64px 20px; text-align: center; }
+.pp-muted .mut-panel { padding: 8px 0 0; }
+.mut-title { font-size: var(--fs-16); font-weight: 600; color: var(--ink); }
+.mut-desc { font-size: var(--fs-14); line-height: 1.7; color: var(--ink-soft); }
+.mut-panel .mut-undo { margin-top: 10px; align-self: center; }
+.blk-title { overflow-wrap: anywhere; }
+.blk-effects { font-size: var(--fs-14); line-height: 1.7; color: var(--ink-soft); }
+.blk-effects ul { margin: 6px 0 10px; padding-left: 20px; }
+.blk-effects li { margin: 4px 0; color: var(--ink); }
+#blkStatus:empty, #rptStatus:empty { display: none; }
+.blk-sec { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); }
+.blk-list { max-height: 220px; overflow-y: auto; }
+.blk-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 0; }
+.blk-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--fs-14); color: var(--ink); }
+.rpt-target { font-size: var(--fs-14); line-height: 1.7; color: var(--ink-soft); overflow-wrap: anywhere; }
+.rpt-target b { color: var(--ink); }
+.rpt-quote { margin-top: 6px; padding: 8px 12px; background: var(--cream); border-radius: var(--r-8); color: var(--ink); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+.rpt-reasons { border: none; }
+.rpt-reasons legend { font-size: var(--fs-14); font-weight: 600; color: var(--ink); margin-bottom: 4px; }
+.rpt-reasons label { display: flex; align-items: center; gap: 10px; min-height: 36px; font-size: var(--fs-14); color: var(--ink); cursor: pointer; }
+.rpt-reasons input { width: 18px; height: 18px; flex-shrink: 0; cursor: pointer; }
+.rpt-done { align-items: center; text-align: center; padding-top: 28px; }
+.rpt-done > .ic { width: 32px; height: 32px; color: var(--moss); }
+.rpt-done p { font-size: var(--fs-14); line-height: 1.7; color: var(--ink); }
+.rpt-done .fb-send { align-self: stretch; }
 
 /* 讀完一本書 → 評分彈窗 */
 #finishReviewModal { z-index: var(--z-modal-top); }   /* 蓋過詳情 modal(100) */
@@ -2116,6 +2163,9 @@ body:has(.modal-overlay.open) .book-grid { overflow: hidden; }
   .form-row.two-col { flex-direction: column; }
   .cover-picker-wrap .btn-change-cover, .cover-picker-wrap .btn-refetch { padding: 0 10px; }   /* 兩顆排得進同一行 */
 
+  .review-read-badge { margin-left: 0; }   /* 換到第二行時跟內文同一條左邊線 */
+  .pp-more { right: 60px; }
+  .rpt-reasons label { min-height: 40px; }
   .modal-vis { padding: 24px 20px 20px; }
   .vis-opts { grid-template-columns: 1fr; }
   .vis-foot { flex-direction: column; align-items: stretch; gap: 8px; }

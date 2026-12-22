@@ -450,6 +450,7 @@
         </div>
         <button class="pb-follow" id="publicFollowBtn" style="display:none">Follow</button>
         <button class="pb-back" id="publicBackBtn"><svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-arrow-left"/></svg><span>Back to Explore</span></button>
+        <button class="icon-btn" id="publicMoreBtn" style="display:none" title="More options" aria-label="More options" aria-haspopup="menu"><svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-ellipsis"/></svg></button>
       </div>
       <div class="ph-facts" id="phFacts" style="display:none"></div>
     </div>
@@ -855,6 +856,11 @@
       </label>
 
       <div class="privacy-note"><svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-pin"/></svg><span>Your public ratings/reviews are always public regardless of this setting — they only disappear if you delete them.</span></div>
+
+      <div class="blk-sec">
+        <h3 class="privacy-name">Blocked readers</h3>
+        <div class="blk-list" id="blkList"></div>
+      </div>
     </div>
     <div class="modal-footer">
       <button class="btn-cancel" id="cancelPrivacy">Cancel</button>
@@ -939,6 +945,7 @@
 <!-- Public Profile Modal(唯讀:看別人的個人檔案)-->
 <div class="modal-overlay" id="publicProfileModal" style="z-index:var(--z-modal-top)">
   <div class="modal modal-pubprofile">
+    <button class="modal-close pp-more" id="ppMoreBtn" title="More options" aria-label="More options" aria-haspopup="menu"><svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-ellipsis"/></svg></button>
     <button class="modal-close pp-close" id="closePublicProfile" aria-label="Close"><svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-x"/></svg></button>
     <div class="pp-body">
       <div class="pp-avatar" id="ppAvatar"></div>
@@ -955,6 +962,7 @@
       <div class="pp-discord" id="ppDiscord" style="display:none">
         <span class="pp-discord-tag">Discord</span><b id="ppDiscordVal"></b>
       </div>
+      <div class="pp-muted" id="ppMuted"></div>
       <button class="btn-save pp-shelf-btn" id="ppShelfBtn">View shelf</button>
     </div>
   </div>
@@ -1238,6 +1246,69 @@
       <div id="changelogList" class="changelog-list"></div>
     </div>
   </div>
+</div>
+
+<!-- 封鎖確認 -->
+<div class="modal-overlay" id="blkModal">
+  <div class="modal modal-feedback" role="dialog" aria-modal="true" aria-labelledby="blkTitle">
+    <div class="modal-header"><h2 class="blk-title" id="blkTitle" data-user-text></h2></div>
+    <div class="fb-body">
+      <div class="blk-effects">
+        <p>Once blocked:</p>
+        <ul>
+          <li>You won't see their reviews, comments or activity anymore.</li>
+          <li>While signed in, they can't see your shelf, follow you, or reply to your reviews.</li>
+        </ul>
+        <p>They won't be notified. You can unblock them anytime in Settings.</p>
+      </div>
+      <div class="fb-status" id="blkStatus" role="status"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" id="blkCancel">Cancel</button>
+      <button class="btn-delete" id="blkOk">Block</button>
+    </div>
+  </div>
+</div>
+
+<!-- 檢舉 -->
+<div class="modal-overlay" id="rptModal">
+  <div class="modal modal-feedback" role="dialog" aria-modal="true" aria-labelledby="rptTitle">
+    <div class="modal-header">
+      <h2 id="rptTitle">Report</h2>
+      <button class="modal-close" id="rptClose" aria-label="Close"><svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-x"/></svg></button>
+    </div>
+    <div class="fb-body" id="rptForm">
+      <div class="rpt-target">
+        <div><span class="rpt-label">You're reporting</span> <b id="rptWho" data-user-text></b></div>
+        <p class="rpt-quote" id="rptQuote" data-user-text></p>
+      </div>
+      <fieldset class="rpt-reasons">
+        <legend><span>What's wrong with it?</span></legend>
+        <label><input type="radio" name="rptReason" value="spam" /><span>Spam or advertising</span></label>
+        <label><input type="radio" name="rptReason" value="harassment" /><span>Harassment or personal attack</span></label>
+        <label><input type="radio" name="rptReason" value="hate" /><span>Hate or discrimination</span></label>
+        <label><input type="radio" name="rptReason" value="sexual" /><span>Sexual or inappropriate content</span></label>
+        <label><input type="radio" name="rptReason" value="privacy" /><span>Shares someone's personal information</span></label>
+        <label><input type="radio" name="rptReason" value="copyright" /><span>Copyright infringement</span></label>
+        <label><input type="radio" name="rptReason" value="other" /><span>Something else</span></label>
+      </fieldset>
+      <textarea id="rptNote" rows="2" maxlength="500" placeholder="Anything else we should know? (optional)" aria-label="Anything else we should know? (optional)"></textarea>
+      <div class="fb-status" id="rptStatus" role="status"></div>
+      <button class="fb-send" id="rptSend" disabled>Send report</button>
+    </div>
+    <div class="fb-body rpt-done" id="rptDone" style="display:none">
+      <svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-circle-check"/></svg>
+      <p id="rptDoneMsg" role="status"></p>
+      <button class="fb-send" id="rptDoneBtn">Done</button>
+      <button class="fb-textlink" id="rptAlsoMute">Also block this person</button>
+    </div>
+  </div>
+</div>
+
+<!-- ⋯ 選單(全站共用一個,位置由 app.js 算)-->
+<div class="more-menu" id="moreMenu" role="menu">
+  <button class="more-item" id="moreReport" role="menuitem"></button>
+  <button class="more-item" id="moreMute" role="menuitem"></button>
 </div>
 
 <!-- Firebase SDK -->
