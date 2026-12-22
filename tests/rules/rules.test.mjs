@@ -164,6 +164,75 @@ await deny("意見回饋:不可讀",                 getDocs(collection(anon, "f
 await ok  ("公開檔案可讀",                     getDoc(doc(anon, "users/alice")));
 await deny("舊扁平書庫鎖死",                   getDocs(collection(alice, "books")));
 
+// ── ⑤ 封鎖(2026-12 S1)──────────────────────────────────────
+// alice 封鎖了 mallory。mallory 登入後碰不到 alice 的書架、粉絲名單、粉絲數、評論回覆;
+// 沒登入的人照舊讀得到公開書架(規則擋不住,預覽文件有講)。
+await env.withSecurityRulesDisabled(async (ctx) => {
+  const db = ctx.firestore();
+  await setDoc(doc(db, "users/alice"), { displayName: "Alice", shelfPublic: true, followerCount: 4 });
+  await setDoc(doc(db, "users/alice/books/k1"), { title: "封鎖測試用的書", createdAt: new Date(2026, 0, 5) });
+  await setDoc(doc(db, "users/alice/blocked/mallory"), { displayName: "Mallory", tag: "6666", createdAt: new Date() });
+  await setDoc(doc(db, "users/alice/followers/dave"), { createdAt: new Date() });
+  await setDoc(doc(db, "users/alice/followers/mallory"), { createdAt: new Date() });
+  await setDoc(doc(db, "users/mallory"), { displayName: "Mallory", shelfPublic: true, followerCount: 0 });
+  await setDoc(doc(db, "catalog/bk1"), { title: "一本書" });
+  await setDoc(doc(db, "catalog/bk1/reviews/alice"), { uid: "alice", rating: 5 });
+  await setDoc(doc(db, "catalog/bk1/reviews/bob"),   { uid: "bob", rating: 3 });
+});
+const mallory = env.authenticatedContext("mallory").firestore();
+const dave    = env.authenticatedContext("dave").firestore();
+const bob     = env.authenticatedContext("bob").firestore();
+
+await deny("被封鎖:列不出對方的公開書架",      getDocs(query(collection(mallory, "users/alice/books"), orderBy("createdAt", "desc"))));
+await deny("被封鎖:單本也讀不到",              getDoc(doc(mallory, "users/alice/books/k1")));
+await ok  ("沒登入:公開書架照舊讀得到",        getDocs(query(collection(anon,  "users/alice/books"), orderBy("createdAt", "desc"))));
+await ok  ("沒被封鎖的人:公開書架照舊讀得到",  getDocs(query(collection(carol, "users/alice/books"), orderBy("createdAt", "desc"))));
+await ok  ("本人:自己的書架照舊",              getDocs(collection(alice, "users/alice/books")));
+await ok  ("被封鎖的人讀別人的書架不受影響",    getDocs(collection(mallory, "users/mallory/books")));
+await deny("私人書架:沒被封鎖也讀不到(沒變)", getDocs(collection(mallory, "users/bob/books")));
+
+await ok  ("本人:讀得到自己的封鎖名單",        getDocs(collection(alice, "users/alice/blocked")));
+await deny("被封鎖的人:查不到自己有沒有被封鎖", getDoc(doc(mallory, "users/alice/blocked/mallory")));
+await deny("別人:讀不到封鎖名單",              getDocs(collection(carol, "users/alice/blocked")));
+await deny("沒登入:讀不到封鎖名單",            getDocs(collection(anon,  "users/alice/blocked")));
+await ok  ("本人:封鎖一個人",                  setDoc(doc(alice, "users/alice/blocked/eve"), { displayName: "Eve", tag: "0001", photoURL: "", createdAt: serverTimestamp() }));
+await ok  ("本人:解除封鎖",                    deleteDoc(doc(alice, "users/alice/blocked/eve")));
+await deny("不能封鎖自己",                      setDoc(doc(alice, "users/alice/blocked/alice"), { displayName: "Alice", createdAt: serverTimestamp() }));
+await deny("封鎖名單不能塞別的欄位",            setDoc(doc(alice, "users/alice/blocked/eve"), { displayName: "Eve", note: "x" }));
+await deny("封鎖名單的名字不能超長",            setDoc(doc(alice, "users/alice/blocked/eve"), { displayName: "x".repeat(81) }));
+await deny("別人不能替我封鎖",                  setDoc(doc(carol, "users/alice/blocked/eve"), { displayName: "Eve" }));
+await deny("被封鎖的人不能自己解除",            deleteDoc(doc(mallory, "users/alice/blocked/mallory")));
+
+await deny("被封鎖:不能把自己加進對方粉絲",    setDoc(doc(mallory, "users/alice/followers/mallory"), { createdAt: serverTimestamp() }));
+await ok  ("沒被封鎖:可以把自己加進粉絲",      setDoc(doc(carol, "users/alice/followers/carol"), { createdAt: serverTimestamp() }));
+await deny("不能把別人加進粉絲",                setDoc(doc(carol, "users/alice/followers/dave2"), { createdAt: serverTimestamp() }));
+await ok  ("本人:把粉絲移出自己的名單",        deleteDoc(doc(alice, "users/alice/followers/mallory")));
+await ok  ("粉絲:自己退出",                    deleteDoc(doc(dave, "users/alice/followers/dave")));
+await deny("別人不能移掉第三人的粉絲紀錄",      deleteDoc(doc(mallory, "users/alice/followers/carol")));
+await ok  ("粉絲名單公開可讀(沒變)",          getDocs(collection(anon, "users/alice/followers")));
+
+await check("粉絲數現在是 4", (async () => {
+  const s = await getDoc(doc(anon, "users/alice"));
+  if (s.data().followerCount !== 4) throw new Error("followerCount=" + s.data().followerCount);
+})());
+await deny("被封鎖:不能動對方粉絲數 +1",       updateDoc(doc(mallory, "users/alice"), { followerCount: 5 }));
+await deny("被封鎖:不能動對方粉絲數 -1",       updateDoc(doc(mallory, "users/alice"), { followerCount: 3 }));
+await ok  ("沒被封鎖:粉絲數 +1 照舊",          updateDoc(doc(carol, "users/alice"), { followerCount: 5 }));
+await ok  ("本人:改自己的粉絲數(封鎖時 -1)",  updateDoc(doc(alice, "users/alice"), { followerCount: 4 }));
+await ok  ("被封鎖的人:對別人的粉絲數照舊",    updateDoc(doc(mallory, "users/bob"), { followerCount: 1 }));
+
+const reply = (db, reviewer, uid) => addDoc(collection(db, `catalog/bk1/reviews/${reviewer}/replies`), { uid, text: "回覆", createdAt: serverTimestamp() });
+await deny("被封鎖:不能回覆對方的評論",        reply(mallory, "alice", "mallory"));
+await ok  ("沒被封鎖:可以回覆",                reply(carol,   "alice", "carol"));
+await ok  ("被封鎖的人回覆別人的評論不受影響",  reply(mallory, "bob",   "mallory"));
+await deny("回覆不能冒名(沒變)",              reply(carol,   "alice", "alice"));
+await ok  ("評論作者回自己的評論",              reply(alice,   "alice", "alice"));
+await ok  ("回覆公開可讀(沒變)",              getDocs(collection(anon, "catalog/bk1/reviews/alice/replies")));
+
+// 檢舉走既有的意見回饋(feedback):只能新增、沒人讀得到
+await ok  ("檢舉:登入者可送出",                addDoc(collection(carol, "feedback"), { text: "【檢舉】騷擾 · 對象 Mallory#6666", kind: "report", reason: "harassment", targetUid: "mallory", targetPath: "catalog/bk1/reviews/mallory", uid: "carol", createdAt: serverTimestamp() }));
+await deny("檢舉:送出後別人讀不到",            getDocs(collection(mallory, "feedback")));
+
 await env.cleanup();
 console.log(`\nrules: ${pass} passed, ${fail} failed`);
 for (const f of fails) console.log("  ✗ " + f);
