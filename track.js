@@ -86,9 +86,17 @@
 
   // 比完一次。cmp_done 每個瀏覽器只算第一次(= 關卡的分母);
   // 之後再比一次算「回來做了一件事」,交給 action() 判斷要不要記 cmp_back_act。
-  function cmpDone() {
+  // 呼叫時機:這個瀏覽器「實際看到雙方的比較結果」時(不是選完書、不是產生連結)。
+  // pairId = 那一份結果的短代碼(只存在本機):同一份結果隔天重看不算回訪,新的一份才算。
+  function cmpDone(pairId) {
     if (off()) return;
     var s = load();
+    if (pairId != null) {
+      var seen = s.pairs || [], id = String(pairId);
+      if (seen.indexOf(id) >= 0) return;
+      seen.push(id); if (seen.length > 30) seen.shift();
+      s.pairs = seen; save(s);
+    }
     if (s.cmp == null) { s.cmp = today(); save(s); track("cmp_done"); return; }
     action();
   }

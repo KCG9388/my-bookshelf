@@ -33,4 +33,9 @@ assert.equal(b.n("cmp_back_act"), 1);
 
 b = browser(); b.c.action(); b.c.action();                                 // 沒比過的人做事:不算 cmp_back_act
 assert.equal(b.n("cmp_back_act"), 0);
-console.log("cmp sim: 4 browsers OK");
+
+b = browser(); b.c.cmpDone("p1"); b.days(2); b.c.cmpDone("p1");            // 隔天重看同一份結果:不算回訪
+assert.equal(b.n("cmp_done"), 1); assert.equal(b.n("cmp_back_act"), 0);
+b.c.cmpDone("p2");                                                         // 同一天換一位朋友比:算回訪
+assert.equal(b.n("cmp_done"), 1); assert.equal(b.n("cmp_back_act"), 1);
+console.log("cmp sim: 5 browsers OK");
