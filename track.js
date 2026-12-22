@@ -84,11 +84,13 @@
     if (c) track("cmp_back_act");
   }
 
+  // 比完一次。cmp_done 每個瀏覽器只算第一次(= 關卡的分母);
+  // 之後再比一次算「回來做了一件事」,交給 action() 判斷要不要記 cmp_back_act。
   function cmpDone() {
     if (off()) return;
-    track("cmp_done");
     var s = load();
-    if (s.cmp == null) { s.cmp = today(); save(s); }
+    if (s.cmp == null) { s.cmp = today(); save(s); track("cmp_done"); return; }
+    action();
   }
 
   // 書架從不到 5 本變成 5 本以上:每個瀏覽器只算一次
