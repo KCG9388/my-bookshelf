@@ -2001,6 +2001,30 @@ body:has(.modal-overlay.open) .book-grid { overflow: hidden; }
 }
 #shelfPublicNoticeModal { z-index: var(--z-modal-top); }
 
+/* ── 新帳號選公開 / 私密 ── */
+#visModal { z-index: var(--z-modal-top); }
+.modal-vis { max-width: 600px; padding: 28px 28px 24px; outline: none; }
+.vis-title { font-family: var(--serif); font-size: var(--fs-22); font-weight: 600; line-height: 1.4; }
+.vis-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 18px; }
+.vis-opt {
+  position: relative; display: flex; flex-direction: column; gap: 8px;
+  padding: 16px 16px 18px; cursor: pointer;
+  background: var(--white); border: 1px solid var(--line-strong); border-radius: var(--r-12);
+  transition: border-color .15s, background .15s;
+}
+.vis-opt:hover { border-color: var(--moss); }
+.vis-opt:has(input:checked) { border-color: var(--moss); background: var(--moss-soft); box-shadow: inset 0 0 0 1px var(--moss); }
+.vis-opt:has(input:focus-visible) { outline: 2px solid var(--moss); outline-offset: 2px; }
+.vis-opt input { position: absolute; top: 18px; right: 16px; width: 18px; height: 18px; cursor: pointer; }
+.vis-opt input:focus-visible { outline: none; }
+.vis-foot .fb-status:empty { display: none; }
+.vis-name { display: flex; align-items: center; gap: 8px; padding-right: 28px; font-size: var(--fs-16); font-weight: 700; color: var(--ink); }
+.vis-name .ic { color: var(--moss-deep); }
+.vis-desc { font-size: var(--fs-14); line-height: 1.7; color: var(--ink-soft); }
+.vis-note { margin-top: 16px; font-size: var(--fs-13); line-height: 1.7; color: var(--ink-faint); }
+.vis-foot { display: flex; align-items: center; justify-content: flex-end; gap: 12px; margin-top: 16px; }
+.vis-foot .btn-save { min-width: 112px; height: 40px; }
+
 /* 讀完一本書 → 評分彈窗 */
 #finishReviewModal { z-index: var(--z-modal-top); }   /* 蓋過詳情 modal(100) */
 .finish-star-row { display: flex; align-items: center; gap: 12px; margin: 2px 0; flex-wrap: wrap; }
@@ -2091,6 +2115,11 @@ body:has(.modal-overlay.open) .book-grid { overflow: hidden; }
 
   .form-row.two-col { flex-direction: column; }
   .cover-picker-wrap .btn-change-cover, .cover-picker-wrap .btn-refetch { padding: 0 10px; }   /* 兩顆排得進同一行 */
+
+  .modal-vis { padding: 24px 20px 20px; }
+  .vis-opts { grid-template-columns: 1fr; }
+  .vis-foot { flex-direction: column; align-items: stretch; gap: 8px; }
+  .vis-foot .btn-save { height: 44px; }
 
   /* 彈窗內不換行的橫列在窄螢幕全部改成堆疊/可捲,避免撐破或被切 */
   .modal-close, .detail-close { width: 44px; height: 44px; }

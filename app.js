@@ -58,6 +58,10 @@ let viewingPublicUid = null;
 let lastPublicShelf = null;   // 快取目前看的公開書架 {books,name,state} → 語言切換時重渲染面板
 let myProfile = {};   // 快取本人 profile(含 shelfPublic/showReading,給動態判斷)
 let feedSubtab = "following";
+// ── 安全(封鎖 / 檢舉)狀態;函式在檔案後段「安全」那一節 ──
+let blkMap = new Map();         // 我封鎖的人:uid -> { uid, displayName, tag, photoURL }
+let rptPaths = new Set();       // 我檢舉過的內容位置(存本機,依帳號分開);這些內容在我的畫面收起
+let lastReviews = [];           // 目前這本書最近一份評論(未過濾),封鎖 / 檢舉後就地重畫用
 
 // ── DOM ──
 const bookGrid      = document.getElementById("bookGrid");
@@ -149,6 +153,7 @@ auth.onAuthStateChanged(user => {
     userInitiatedSignOut = false;
     everEnteredApp = false;
     closeVerifyGate();
+    resetSafetyState();     // 選擇彈窗 / 封鎖名單 / 檢舉紀錄都跟著帳號走,登出就清
     hideApp();
     showLanding();          // 未登入 → 產品介紹首頁(按 CTA 才彈登入框)
     if (booksUnsub) { booksUnsub(); booksUnsub = null; }
@@ -495,7 +500,7 @@ function maybeMonthlyBackfill() {
 }
 
 // 書架出現第一本書時，提醒「公開」狀態的使用者：你的書庫目前公開、可改私密。
-// 只對「預設公開」的人(新帳號)跳，且一輩子只跳一次(profile 旗標 shelfPublicNoticeSeen)。
+// 只對「預設公開」時期註冊的人跳，且一輩子只跳一次(profile 旗標 shelfPublicNoticeSeen;2026-12 起的新帳號在選擇彈窗就設好了)。
 function maybeShowFirstBookPrivacyNotice() {
   if (!currentUser || allBooks.length < 1) return;
   if (!myProfile || myProfile.shelfPublic !== true) return;   // 私密的人不必提醒
@@ -683,8 +688,9 @@ async function ensureProfile(user) {
         discord:      "",
         discordPublic: true,  // Discord 是否在公開檔案顯示(預設開)
         favBook:      null,   // 年度最愛的書 {key,title,cover}
-        shelfPublic:  true,   // 預設：書庫公開（社群比對需要；只影響新帳號，現有使用者不變）
-        showReading:  true,   // 「正在閱讀」也預設公開（KC 2026-06-14；只影響新帳號）
+        shelfPublic:  false,  // 新帳號先私密,由本人在選擇彈窗決定(2026-12)
+        showReading:  false,
+        visibilityChosen: false,   // 只有新帳號有這欄;舊帳號沒有 → 永遠不會被問
         followerCount: 0,     // 初始化 → discovery 的 orderBy(followerCount) 才排得到
         reviewCount:   0,
         createdAt:    firebase.firestore.FieldValue.serverTimestamp(),
@@ -703,6 +709,7 @@ async function ensureProfile(user) {
     }
     refreshIdentityUI();
     applySortPref();   // 套用雲端記住的書架排序(跨裝置同步)
+    maybeAskVisibility();
   } catch (e) { console.warn("ensureProfile failed:", e); }
 }
 
@@ -4390,7 +4397,13 @@ const DICT = {
   "Tap to rate": { "zh-TW": "點星星評分" }, "Please tap a star to rate": { "zh-TW": "請先點星星給個評分" },
   "Post review": { "zh-TW": "送出評分" }, "Maybe later": { "zh-TW": "稍後再說" },
   // 隱私
-  "Your shelf is public by default, so readers with similar taste can find you. Switch it off below to make it private.": { "zh-TW": "你的書架預設為公開,這樣口味相近的讀者才找得到你。隨時可在下方關閉、改為私密。" },
+  "When your shelf is public, readers with similar taste can find you. You can change this anytime.": { "zh-TW": "書架公開時,口味相近的讀者才找得到你。隨時可以改。" },
+  "Should your shelf be public?": { "zh-TW": "你的書架要公開嗎?" },
+  "Public shelf": { "zh-TW": "公開" }, "Private shelf": { "zh-TW": "私密" },
+  "Other readers can see your shelf (books, status, progress) and compare reading similarity with you. You'll also appear in Explore.": { "zh-TW": "其他讀者看得到你的書架(書、狀態、進度),可以跟你比閱讀相似度,你也會出現在「探索」裡。" },
+  "Only you can see your shelf. You won't appear in Explore, and others can't compare reading similarity with you.": { "zh-TW": "只有你看得到自己的書架。你不會出現在「探索」裡,別人也沒辦法跟你比閱讀相似度。" },
+  "Either way: the reviews, replies and discussion comments you write are public, and books you mark as hidden are only ever visible to you. You can change this anytime in Settings.": { "zh-TW": "不管選哪個:你寫的書評、回覆和討論區留言都是公開的;你標成「隱藏」的書永遠只有你看得到。之後隨時可以在設定裡改。" },
+  "Confirm": { "zh-TW": "確定" }, "Couldn't save — please try again.": { "zh-TW": "沒存成功,請再試一次。" },
   "Make my library public": { "zh-TW": "公開我的書庫" },
   "Your shelf is public": { "zh-TW": "你的書架目前是公開的" },
   "Heads up — your shelf is public by default, so readers with similar taste can discover you and you can find each other's books. You can make it private anytime in Settings.": { "zh-TW": "提醒你——你的書架預設為公開,這樣口味相近的讀者才能發現你、彼此找到好書。隨時可到設定改為私密。" },
@@ -5052,19 +5065,79 @@ document.getElementById("discussionSend").addEventListener("click", sendDiscussi
 document.getElementById("discussionInput").addEventListener("keydown", e => { if (e.key === "Enter") sendDiscussion(); });
 
 // ══════════════════════════════════════════
+//  安全 — 新帳號選公開 / 私密、封鎖、檢舉
+// ══════════════════════════════════════════
+function resetSafetyState() {
+  myProfile = {};
+  blkMap = new Map();
+  rptPaths = new Set();
+  lastReviews = [];
+  document.getElementById("visModal").classList.remove("open");
+}
+
+// Tab 只在彈窗裡面繞:背後的頁面不能用鍵盤操作到
+function trapTab(modal) {
+  modal.addEventListener("keydown", e => {
+    if (e.key !== "Tab") return;
+    const items = [...modal.querySelectorAll("button, input, textarea")].filter(x => !x.disabled && x.offsetParent);
+    if (!items.length) return;
+    const first = items[0], last = items[items.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  });
+}
+
+// ── 新帳號:選書架要不要公開 ──
+// 一定要用 === false:舊帳號沒有這個欄位(undefined),不能被問到
+function maybeAskVisibility() {
+  if (!currentUser || !myProfile || myProfile.visibilityChosen !== false) return;
+  const m = document.getElementById("visModal");
+  if (m.classList.contains("open")) return;
+  m.querySelectorAll('input[name="visChoice"]').forEach(r => { r.checked = false; });
+  document.getElementById("visConfirm").disabled = true;
+  document.getElementById("visStatus").textContent = "";
+  m.classList.add("open");
+  m.querySelector(".modal").focus();
+}
+(function setupVisibilityChoice() {
+  const m = document.getElementById("visModal");
+  const btn = document.getElementById("visConfirm");
+  const status = document.getElementById("visStatus");
+  trapTab(m);
+  m.querySelectorAll('input[name="visChoice"]').forEach(r =>
+    r.addEventListener("change", () => { btn.disabled = false; status.textContent = ""; }));
+  btn.addEventListener("click", async () => {
+    const picked = m.querySelector('input[name="visChoice"]:checked');
+    if (!picked || !currentUser) return;
+    const pub = picked.value === "public";
+    const patch = { shelfPublic: pub, showReading: pub, visibilityChosen: true, shelfPublicNoticeSeen: true };
+    btn.disabled = true; btn.textContent = t("Saving..."); status.className = "fb-status"; status.textContent = "";
+    try {
+      await db.collection("users").doc(currentUser.uid).set(patch, { merge: true });
+      Object.assign(myProfile, patch);
+      m.classList.remove("open");
+    } catch (e) {
+      console.warn("visibility choice:", e);
+      status.textContent = t("Couldn't save — please try again."); status.classList.add("err");
+    }
+    btn.disabled = false; btn.textContent = t("Confirm");
+  });
+})();
+
+// ══════════════════════════════════════════
 //  #7 返回鍵管理:上一頁/手機左滑 = 關掉最上層彈窗(而非離站)
 //  作法:把開著的彈窗(.modal-overlay/.bsr-overlay/抽屜)數量「鏡射」成 history 深度。
 //  - 開一個 → pushState 一筆;按上一頁 → popstate 關掉最上層;程式關掉 → 自動撤掉對應筆。
 //  - 用「對賬(reconcile)」而非逐一掛鉤 → 換頁(詳情→編輯,一關一開)淨深度不變,不會亂跳。
 //  - 根部什麼都沒開時按上一頁 → 顯示「再按一次離開」提示(不綁秒數),再按才放行離站。
-//  排除:verifyModal(信箱驗證 gate)、內嵌封面裁切器。
+//  排除:verifyModal(信箱驗證 gate)、visModal(新帳號選公開 / 私密)、內嵌封面裁切器。
 // ══════════════════════════════════════════
 (function setupBackButton() {
   const body = document.body;
   // 受監看的「層」:每個有 isOpen()/close() 的彈窗或抽屜
   const watched = [];
   document.querySelectorAll(".modal-overlay, .bsr-overlay").forEach(el => {
-    if (el.id === "verifyModal") return;
+    if (el.id === "verifyModal" || el.id === "visModal") return;   // 這兩個不能用上一頁關掉
     watched.push({ el, isOpen: () => el.classList.contains("open"), close: () => el.classList.remove("open") });
   });
   // 手機抽屜(body.side-open)

@@ -836,7 +836,7 @@
       <button class="modal-close" id="closePrivacyModal" aria-label="Close"><svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-x"/></svg></button>
     </div>
     <div class="privacy-body">
-      <p class="privacy-intro">Your shelf is public by default, so readers with similar taste can find you. Switch it off below to make it private.</p>
+      <p class="privacy-intro">When your shelf is public, readers with similar taste can find you. You can change this anytime.</p>
 
       <label class="privacy-row">
         <div class="privacy-text">
@@ -1150,7 +1150,31 @@
   </div>
 </div>
 
-<!-- 首本書一次性提示:告知書架預設公開 -->
+<!-- 新帳號:選書架公開或私密(不能點背景 / Esc / 上一頁關掉,沒有預選)-->
+<div class="modal-overlay" id="visModal">
+  <div class="modal modal-vis" role="dialog" aria-modal="true" aria-labelledby="visTitle" tabindex="-1">
+    <h2 class="vis-title" id="visTitle">Should your shelf be public?</h2>
+    <div class="vis-opts" role="radiogroup" aria-labelledby="visTitle">
+      <label class="vis-opt">
+        <input type="radio" name="visChoice" value="public" />
+        <span class="vis-name"><svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-globe"/></svg><span>Public shelf</span></span>
+        <span class="vis-desc">Other readers can see your shelf (books, status, progress) and compare reading similarity with you. You'll also appear in Explore.</span>
+      </label>
+      <label class="vis-opt">
+        <input type="radio" name="visChoice" value="private" />
+        <span class="vis-name"><svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-lock"/></svg><span>Private shelf</span></span>
+        <span class="vis-desc">Only you can see your shelf. You won't appear in Explore, and others can't compare reading similarity with you.</span>
+      </label>
+    </div>
+    <p class="vis-note">Either way: the reviews, replies and discussion comments you write are public, and books you mark as hidden are only ever visible to you. You can change this anytime in Settings.</p>
+    <div class="vis-foot">
+      <div class="fb-status" id="visStatus" role="status"></div>
+      <button class="btn-save" id="visConfirm" disabled>Confirm</button>
+    </div>
+  </div>
+</div>
+
+<!-- 首本書一次性提示:告知書架預設公開(2026-12 以前註冊、當時預設公開的帳號才會看到)-->
 <div class="modal-overlay" id="shelfPublicNoticeModal">
   <div class="modal modal-feedback">
     <div class="modal-header">
