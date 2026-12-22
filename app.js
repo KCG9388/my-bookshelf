@@ -952,7 +952,7 @@ function renderGrid() {
   bookGrid.innerHTML = books.map(b => {
     const pct = bookPct(b);
     const coverHTML = b.cover
-      ? `<div class="book-cover"><img loading="lazy" decoding="async" ${coverAttrs(b.cover)} alt="${escHtml(b.title)}" referrerpolicy="no-referrer" onerror="if(window.__coverFallback(this))return; if(window.__retryProxy(this))return; this.parentElement.innerHTML='<div class=no-cover><div class=no-cover-icon></div><div class=no-cover-title>${escHtml(b.title)}</div></div>'" /></div>`
+      ? `<div class="book-cover"><img loading="lazy" decoding="async" ${coverAttrs(b.cover)} alt="${escHtml(b.title)}" referrerpolicy="no-referrer" onerror="if(window.__coverFallback(this))return; if(window.__retryProxy(this))return; window.__coverEmpty(this)" /></div>`
       : `<div class="no-cover"><div class="no-cover-icon"></div><div class="no-cover-title">${escHtml(b.title)}</div></div>`;
     return `
       <div class="book-card" data-id="${b.id}">
@@ -1598,6 +1598,15 @@ window.__retryProxy = function (img) {
   img.dataset.proxied = "1";
   img.src = "https://images.weserv.nl/?url=" + encodeURIComponent(orig);
   return true;
+};
+
+// 書架封面最後一關:換成「無封面」方塊,書名取自 img 的 alt。
+// 書名是使用者資料(匯入檔也會帶進來),不能拼進 onerror 字串:屬性會先被解碼一次,跳脫過的 < 和 ' 又變回來
+window.__coverEmpty = function (img) {
+  const box = img.parentElement, title = img.alt;
+  if (!box) return;
+  box.innerHTML = `<div class="no-cover"><div class="no-cover-icon"></div><div class="no-cover-title"></div></div>`;
+  box.querySelector(".no-cover-title").textContent = title;
 };
 
 // 封面網址清洗:Google Books 縮圖常帶 edge=curl(圖上畫假翻角)→ 拿掉;http→https。
@@ -3047,7 +3056,7 @@ document.getElementById("webImportParseBtn").addEventListener("click", () => {
 });
 
 function showPreview(filename) {
-  importDropZone.innerHTML = `<div class="upload-icon">${icon("circle-check")}</div><div class="upload-text"><div class="upload-filename">${filename}</div><span class="upload-change">${t("Click to change file")}</span></div><input type="file" id="importFileInput" accept=".csv" style="display:none" />`;
+  importDropZone.innerHTML = `<div class="upload-icon">${icon("circle-check")}</div><div class="upload-text"><div class="upload-filename">${escHtml(filename)}</div><span class="upload-change">${t("Click to change file")}</span></div><input type="file" id="importFileInput" accept=".csv" style="display:none" />`;
   bindFileInput();
 
   const preview = document.getElementById("importPreview");
@@ -3058,10 +3067,10 @@ function showPreview(filename) {
   table.innerHTML = `
     <thead><tr><th>Title</th><th>Author</th><th>Genre</th><th>Status</th><th>Pages</th></tr></thead>
     <tbody>${sample.map(b => `<tr>
-      <td title="${b.title}">${b.title}</td>
-      <td title="${b.author}">${b.author}</td>
-      <td>${b.genre}</td><td>${b.status}</td>
-      <td>${b.totalPages || "—"}</td>
+      <td title="${escHtml(b.title)}">${escHtml(b.title)}</td>
+      <td title="${escHtml(b.author)}">${escHtml(b.author)}</td>
+      <td>${escHtml(b.genre)}</td><td>${escHtml(b.status)}</td>
+      <td>${escHtml(b.totalPages || "—")}</td>
     </tr>`).join("")}
     ${parsedBooks.length > 5 ? `<tr><td colspan="5" class="preview-more">... and ${parsedBooks.length - 5} more</td></tr>` : ""}
     </tbody>`;
