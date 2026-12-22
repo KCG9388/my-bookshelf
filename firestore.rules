@@ -33,6 +33,11 @@ service cloud.firestore {
         }
       }
 
+      // 被隱藏的書:搬到這裡,只有本人讀寫得到(2026-12 起;books 是整包公開查詢,規則沒辦法逐本擋)
+      match /hiddenBooks/{bookId} {
+        allow read, write: if request.auth != null && request.auth.uid == uid;
+      }
+
       // 追蹤：我管理「我追蹤誰」
       match /following/{targetUid} {
         allow read:  if true;
@@ -94,5 +99,27 @@ service cloud.firestore {
                     && request.resource.data.text.size() <= 3000
                     && request.resource.data.createdAt == request.time;
     }
+
+    // ⑥ 匿名流量計數(2026-12):只有「今天(UTC)某個事件 +1」這一種寫法。
+    //    沒有任何個人紀錄;文件 id = <年>-<月>-<日>_<事件>(不補零),欄位只有 n。
+    //    事件名單要跟 track.js 的白名單一致;公開可讀(只有數字)。
+    match /stats/{id} {
+      allow read:   if true;
+      allow create: if statIdOk(id)
+                    && request.resource.data.keys().hasOnly(['n'])
+                    && request.resource.data.n == 1;
+      allow update: if statIdOk(id)
+                    && request.resource.data.keys().hasOnly(['n'])
+                    && request.resource.data.n is int
+                    && request.resource.data.n == resource.data.n + 1;
+      allow delete: if false;
+    }
+  }
+
+  function statIdOk(id) {
+    let day = string(request.time.year()) + '-' + string(request.time.month()) + '-' + string(request.time.day());
+    return id.size() <= 40
+      && id.split('_')[0] == day
+      && id[day.size() + 1 : id.size()].matches('^(visit|visit_new|back_d1_14|back_act|cmp_back_act|src_direct|src_search|src_threads|src_ig|src_fb|src_line|src_share|src_pwa|src_other|landing_cta|signup|login_day|book_add|import_done|first_book|five_books|pubshelf_view|compat_view|review_post|follow|cmp_open|cmp_start|cmp_done|cmp_share|cmp_friend_open|cmp_friend_done|cmp_reply_open|cmp_to_signup|cmp_want_add|page_view|page_cta)$');
   }
 }

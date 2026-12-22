@@ -103,6 +103,53 @@ function runSmoke() {
     small.length === 0 ? ok("手機輸入框 16px(防 iOS 聚焦放大)") : bad("手機輸入框 16px(防 iOS 聚焦放大)", "<16px: " + small.join(","));
   });
 
+  // 匿名計數:換掉 fetch 才測,正式站跑測試也不會真的灌數字
+  const withFakeFetch = (fn) => {
+    const real = window.fetch; let calls = 0;
+    window.fetch = () => { calls++; return Promise.resolve({ ok: true }); };
+    try { fn(); } finally { window.fetch = real; }
+    return calls;
+  };
+  test("cstat 存在且 track 不丟錯", () => {
+    const n = withFakeFetch(() => cstat.track("visit"));   // 本機/退出計數時 0 次,正式站 1 次
+    n <= 1 ? ok("cstat 存在且 track 不丟錯") : bad("cstat 存在且 track 不丟錯", "calls=" + n);
+  });
+  test("cstat 忽略名單外事件", () => {
+    const n = withFakeFetch(() => cstat.track("not_an_event"));
+    n === 0 ? ok("cstat 忽略名單外事件") : bad("cstat 忽略名單外事件", "calls=" + n);
+  });
+  test("cstat 來源分類", () => {
+    const cases = [["", "", "src_direct"], [location.origin + "/x", "", "src_direct"],
+      ["https://www.google.com.tw/", "", "src_search"], ["https://www.threads.net/@a/post/1", "", "src_threads"],
+      ["https://l.threads.com/", "", "src_threads"], ["https://www.google.com/", "?utm_source=ig", "src_ig"],
+      ["", "?a=1&utm_source=share", "src_share"], ["", "?utm_source=whatever", "src_other"],
+      ["https://example.org/", "", "src_other"]];
+    const wrong = cases.filter(c => cstat.bucket(c[0], c[1]) !== c[2]).map(c => c[0] + c[1] + "→" + cstat.bucket(c[0], c[1]));
+    wrong.length === 0 ? ok("cstat 來源分類") : bad("cstat 來源分類", wrong.join(" | "));
+  });
+  test("進度文字中文化", () => {
+    setLang("zh-TW");
+    const b = { currentPage: 30, totalPages: 120 };
+    const got = [progressText(b), readInfoHTML(b), readInfoHTML({ progressPct: 40 })];
+    setLang("en");
+    const en = progressText(b);
+    const want = ["30 / 120 頁(25%)", "📖 依你的進度:已讀 <strong>25%</strong>(30 / 120 頁)", "📖 沒有頁數資料,進度會顯示為 <strong>40%</strong>"];
+    (got.join("\n") === want.join("\n") && en === "30 / 120 pages (25%)") ? ok("進度文字中文化") : bad("進度文字中文化", got.join(" | ") + " | " + en);
+  });
+  test("隱藏書合併 mergeShelf", () => {
+    const at = s => ({ seconds: s, nanoseconds: 0 });
+    const vis = [{ id: "new", createdAt: null }, { id: "c", createdAt: at(30) }, { id: "dup", title: "舊", createdAt: at(20) }, { id: "a", createdAt: at(10) }];
+    const hid = [{ id: "dup", title: "藏", createdAt: at(20) }, { id: "h", hidden: false, createdAt: at(25) }];
+    const m = mergeShelf(vis, hid);
+    const order = m.map(b => b.id).join(","), flags = m.filter(b => b.hidden).map(b => b.id).join(",");
+    (order === "new,c,h,dup,a" && flags === "h,dup" && m.find(b => b.id === "dup").title === "藏")
+      ? ok("隱藏書合併 mergeShelf") : bad("隱藏書合併 mergeShelf", order + " / " + flags);
+  });
+  test("隱藏書不發公開動態 isHiddenKey", () => {
+    allBooks = [{ id: "1", title: "A", author: "x", catalogKey: "k1", hidden: true }, { id: "2", title: "B", author: "y", catalogKey: "k2" }];
+    (isHiddenKey("k1") && !isHiddenKey("k2") && !isHiddenKey("")) ? ok("隱藏書不發公開動態 isHiddenKey") : bad("隱藏書不發公開動態 isHiddenKey", "wrong");
+  });
+
   // 還原全域狀態
   allBooks = bak.allBooks; booksLoaded = bak.booksLoaded; currentSort = bak.currentSort;
   currentFilter = bak.currentFilter; selectedRating = bak.selectedRating; finishStarRating = bak.finishStarRating;

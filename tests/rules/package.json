@@ -1,0 +1,13 @@
+{
+  "name": "concento-rules-tests",
+  "private": true,
+  "type": "module",
+  "description": "Firestore 規則的本機自動測試(跑在模擬器上,不碰正式資料庫)",
+  "scripts": {
+    "test": "firebase emulators:exec --only firestore --project demo-concento \"node tests/rules/rules.test.mjs\""
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "^4.0.1",
+    "firebase": "^11.0.0"
+  }
+}

@@ -28,12 +28,22 @@ const db   = firebase.firestore();
 const auth = firebase.auth();
 // 明確要求登入狀態存 IndexedDB(本就是預設,寫死防環境差異/未來 SDK 變更把 token 存不住)
 auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(() => {});
+// 本機測試用:在 localhost 開 ?emu=1 → 改連本機模擬器(Firestore 8085 / Auth 9099),完全不碰正式資料。
+// 只認本機網域,線上網址加這個參數沒有作用。跑法見 tests/rules/README.md。
+if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) && /[?&]emu=1(&|$)/.test(location.search)) {
+  db.useEmulator("127.0.0.1", 8085);
+  auth.useEmulator("http://127.0.0.1:9099", { disableWarnings: true });
+}
 
 // ── State ──
 let allBooks = [];
 let currentUser  = null;
 let booksCol     = null;
 let booksUnsub   = null;
+// 隱藏的書另存 users/{uid}/hiddenBooks(規則只准本人讀寫);自己的書架 = books + hiddenBooks 合併
+let hiddenCol    = null;
+let hiddenUnsub  = null;
+let hiddenIds    = new Set();   // 目前「實際存放在 hiddenBooks」的 doc id(bookDoc 靠它決定寫哪邊)
 let booksLoaded  = false;   // 首次書庫 snapshot 是否已回來(用來分辨「載入中」vs「真的沒書」,避免 bookmark 開啟閃「沒有書」)
 let currentFilter = { status: "all", year: "all", genre: "all", search: "", format: "all" };
 let currentSort   = "createdAt_desc";
@@ -142,6 +152,8 @@ auth.onAuthStateChanged(user => {
     hideApp();
     showLanding();          // 未登入 → 產品介紹首頁(按 CTA 才彈登入框)
     if (booksUnsub) { booksUnsub(); booksUnsub = null; }
+    if (hiddenUnsub) { hiddenUnsub(); hiddenUnsub = null; }
+    resetShelfState();
     allBooks = [];
     booksLoaded = false;
   }
@@ -156,7 +168,7 @@ window.addEventListener("online",  () => pokeToken("online"));
 function showLanding() { document.getElementById("landingView").style.display = ""; }
 function hideLanding() { document.getElementById("landingView").style.display = "none"; }
 ["ldSignInBtn", "ldCtaHero", "ldCtaBottom"].forEach(id =>
-  document.getElementById(id).addEventListener("click", () => showAuthModal()));
+  document.getElementById(id).addEventListener("click", () => { window.cstat && cstat.track("landing_cta"); showAuthModal(); }));
 // 從 landing 打開登入框後,點背景可關回 landing
 document.getElementById("authModal").addEventListener("click", e => {
   if (e.target.id === "authModal" && !currentUser) closeAuthModal();
@@ -184,6 +196,8 @@ function enterApp(user) {
   hideLanding();
   showApp();
   booksCol = db.collection("users").doc(user.uid).collection("books");
+  hiddenCol = db.collection("users").doc(user.uid).collection("hiddenBooks");
+  if (window.cstat && cstat.oncePerDay("login")) cstat.track("login_day");
   updateUserUI(user);
   startBooksListener();
   ensureProfile(user)
@@ -296,17 +310,174 @@ function updateUserUI(user) {
 // 開始監聽使用者書庫
 function startBooksListener() {
   if (booksUnsub) booksUnsub();
+  if (hiddenUnsub) { hiddenUnsub(); hiddenUnsub = null; }
+  resetShelfState();
   booksLoaded = false;   // 重新訂閱 → 回到「載入中」,等第一筆 snapshot
   backfillChecked = false;
   booksUnsub = booksCol.orderBy("createdAt", "desc").onSnapshot(snapshot => {
-    allBooks = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-    booksLoaded = true;   // 首筆(及之後)snapshot 已到 → 之後若空才是「真的沒書」
-    rebuildSidebarFilters();
-    rebuildFormatFilter();
-    refreshLayout();
-    maybeShowFirstBookPrivacyNotice();
-    maybeMonthlyBackfill();
+    booksSnapDocs = snapshot.docs;
+    applyShelf();
+    migrateHiddenOnce();
   });
+  startHiddenListener();
+}
+
+// ── 隱藏書:第二個子集合的監聽 / 合併 / 搬移 ──
+let booksSnapDocs    = null;        // books 最新一筆 snapshot 的 docs(null = 還沒回來)
+let hiddenDocs       = [];          // hiddenBooks 最新內容
+let hiddenAnswered   = false;       // hiddenBooks 有回應了(成功或被拒都算)
+let hiddenMigrated   = false;       // 這次登入已試過搬移舊的 hidden:true
+const movingBooks    = new Map();   // 切換隱藏中的書:id -> { book, hidden, done };撐過兩個 snapshot 之間的空檔
+
+function resetShelfState() {
+  booksSnapDocs = null; hiddenDocs = []; hiddenAnswered = false; hiddenMigrated = false;
+  hiddenIds = new Set(); movingBooks.clear();
+}
+
+// 規則還沒上線時會 permission-denied → 當作沒有隱藏書;監聽器被拒後就死了,不重試(搬移成功時才重開)
+function startHiddenListener() {
+  hiddenUnsub = hiddenCol.onSnapshot(snapshot => {
+    hiddenDocs = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+    hiddenAnswered = true;
+    applyShelf();
+    migrateHiddenOnce();
+  }, err => {
+    console.warn("hiddenBooks listener:", err.code || err);
+    hiddenUnsub = null;
+    hiddenAnswered = true;
+    applyShelf();
+  });
+}
+
+// 純函式:合併兩邊的書。同 id 以隱藏那份為準、隱藏那份一律 hidden:true;createdAt 新→舊(null = 剛寫入,排最前)
+function mergeShelf(visible, hidden) {
+  const ids = new Set(hidden.map(b => b.id));
+  const ms  = b => b.createdAt === null ? Infinity
+                 : b.createdAt?.seconds != null ? b.createdAt.seconds * 1000 + (b.createdAt.nanoseconds || 0) / 1e6 : -Infinity;
+  return visible.filter(b => !ids.has(b.id))
+    .concat(hidden.map(b => ({ ...b, hidden: true })))
+    .sort((a, b) => { const x = ms(a), y = ms(b); return x === y ? 0 : (x < y ? 1 : -1); });
+}
+
+// 由兩邊最新資料重算 allBooks / hiddenIds 並重畫(取代原本 books snapshot 後那串動作)
+function applyShelf() {
+  if (!booksSnapDocs) return;   // books 還沒回來 → 等它,不先畫半套書架
+  let visible = booksSnapDocs.map(doc => ({ id: doc.id, ...doc.data() }));
+  let hidden  = hiddenDocs;
+  const ids   = new Set(hidden.map(b => b.id));
+  for (const [id, mv] of movingBooks) {
+    const v = visible.find(b => b.id === id), h = hidden.find(b => b.id === id);
+    if (mv.done && (mv.hidden ? (h && !v) : (v && !h))) { movingBooks.delete(id); continue; }   // 兩邊都到位 → 收掉
+    // 實際存放處:交易完成後看目標;還沒完成則看哪一邊有它(兩邊都有/都沒有 = 交易已生效、只到了一個 snapshot)
+    const inHidden = (!mv.done && !!v !== !!h) ? !!h : mv.hidden;
+    if (inHidden) ids.add(id); else ids.delete(id);
+    const book = (mv.hidden ? h : v) || mv.book;
+    visible = visible.filter(b => b.id !== id);
+    hidden  = hidden.filter(b => b.id !== id);
+    if (mv.hidden) hidden = hidden.concat(book);
+    else visible.push({ ...book, hidden: false });
+  }
+  hiddenIds   = ids;
+  allBooks    = mergeShelf(visible, hidden);
+  booksLoaded = hiddenAnswered;   // 兩邊都回應過 → 之後若空才是「真的沒書」
+  rebuildSidebarFilters();
+  rebuildFormatFilter();
+  refreshLayout();
+  maybeShowFirstBookPrivacyNotice();
+  if (hiddenAnswered) maybeMonthlyBackfill();   // 一個月只跑一次 → 等隱藏書也到齊才跑
+}
+
+// 自己某本書的 doc:依實際存放處指到 books 或 hiddenBooks(讀/改/刪都走這裡;新增一律 booksCol.add)
+function bookDoc(id) { return (hiddenIds.has(id) ? hiddenCol : booksCol).doc(id); }
+
+// 自己「全部」的書(含隱藏),給一次性整理工作用;規則沒上線時只回 books
+async function getAllBookDocs() {
+  const docs = (await booksCol.get()).docs;
+  try { return docs.concat((await hiddenCol.get()).docs); }
+  catch (e) { if (e.code === "permission-denied") return docs; throw e; }
+}
+
+// 切換單本隱藏:交易內把 doc 搬到另一個子集合(同 id),不會兩邊都有或兩邊都沒有
+async function setBookHidden(book, hidden) {
+  const id = book.id, from = bookDoc(id), to = (hidden ? hiddenCol : booksCol).doc(id);
+  if (from.path === to.path) { await from.update({ hidden }); return; }   // 還留在 books 的舊隱藏書要公開 → 原地改
+  const mv = { book, hidden, done: false };
+  movingBooks.set(id, mv);
+  applyShelf();
+  try {
+    await db.runTransaction(async tx => {
+      const snap = await tx.get(from);
+      if (!snap.exists) throw new Error("Book not found");
+      tx.set(to, { ...snap.data(), hidden });
+      tx.delete(from);
+    });
+  } catch (e) {
+    if (movingBooks.get(id) === mv) movingBooks.delete(id);
+    applyShelf();
+    if (hidden && e.code === "permission-denied") { await from.update({ hidden }); return; }   // 規則還沒上線 → 舊做法
+    throw e;
+  }
+  if (movingBooks.get(id) !== mv) return;   // 期間登出 / 換帳號 / 刪書
+  mv.done = true;
+  applyShelf();
+  if (!hiddenUnsub) startHiddenListener();   // 之前被拒、現在寫得進去 = 規則剛上線 → 重開監聽
+  setTimeout(() => {                         // 保險:snapshot 一直沒對上也不留殘影
+    if (movingBooks.get(id) === mv) { movingBooks.delete(id); applyShelf(); }
+  }, 10000);
+}
+
+// 每次登入一次:把還留在 books 的 hidden:true 搬進 hiddenBooks。同一批 set+delete,中斷也不會兩邊都沒有。
+// 等 hiddenBooks 監聽成功才搬(= 規則已上線);被拒就不搬,這次登入不再試。
+async function migrateHiddenOnce() {
+  if (hiddenMigrated || !booksSnapDocs || !hiddenAnswered || !hiddenUnsub) return;
+  const docs = booksSnapDocs.filter(d => d.data().hidden === true && !d.metadata.hasPendingWrites && !movingBooks.has(d.id));
+  if (!docs.length) return;
+  hiddenMigrated = true;
+  const src = booksCol, dst = hiddenCol;
+  try {
+    for (let i = 0; i < docs.length; i += 200) {
+      if (hiddenCol !== dst || !booksSnapDocs) return;   // 期間登出 / 換了帳號
+      const chunk = new Set(docs.slice(i, i + 200).map(d => d.id));
+      // 用「此刻」最新的 snapshot 資料搬:等前一批時被改過、刪掉或取消隱藏的都不會被舊資料蓋回去
+      const live  = booksSnapDocs.filter(d => chunk.has(d.id) && d.data().hidden === true && !movingBooks.has(d.id));
+      if (!live.length) continue;
+      const batch = db.batch();
+      for (const d of live) {
+        if (!hiddenIds.has(d.id)) batch.set(dst.doc(d.id), { ...d.data(), hidden: true });   // 兩邊都有 → 以隱藏那份為準,只刪舊的
+        batch.delete(src.doc(d.id));
+      }
+      await batch.commit();
+      live.forEach(d => deleteOwnActivity(d.data()));   // 以前留在動態牆上的也一起收掉(盡力而為)
+    }
+  } catch (e) { console.warn("migrateHidden:", e.code || e); }
+}
+
+// 某把書目鑰匙是不是自己藏起來的書(隱藏書不發公開動態)
+function isHiddenKey(key) {
+  return !!key && allBooks.some(b => b.hidden && (b.catalogKey === key || catalogKeyFor(b.title, b.author) === key));
+}
+
+// 書變成隱藏 → 順手刪掉自己以前關於這本書的公開動態(盡力而為,失敗不吵)
+async function deleteOwnActivity(book) {
+  if (!currentUser) return;
+  const uid = currentUser.uid;
+  for (const key of new Set([book.catalogKey, catalogKeyFor(book.title, book.author)])) {
+    if (!key) continue;
+    try {
+      const snap = await db.collection("activity").where("uid", "==", uid).where("bookKey", "==", key).get();
+      snap.docs.forEach(d => d.ref.delete().catch(() => {}));
+    } catch (e) {}
+  }
+}
+
+// 匿名計數:手動加一本書(before = 加之前書架本數;書架還沒載完就不判斷第一本/第五本)
+function trackBookAdd(before, loaded) {
+  if (!window.cstat) return;
+  cstat.track("book_add");
+  cstat.action();
+  if (!loaded) return;
+  if (before === 0) cstat.track("first_book");
+  cstat.five(before, before + 1);
 }
 
 // 每月一次的書架回填:缺封面 / 缺流行度 / 缺 ISBN 的書走書目代理補齊(代理有快取,配額壓力小)。
@@ -521,6 +692,7 @@ async function ensureProfile(user) {
       };
       await ref.set(init);
       myProfile = init;
+      window.cstat && cstat.track("signup");
     } else {
       const d = snap.data();
       const patch = { ...base };               // 只更新名稱/頭像，不動隱私開關
@@ -541,14 +713,14 @@ async function backfillCatalog(uid) {
   try {
     const prof = await profRef.get();
     if (prof.exists && prof.data().catalogSeeded) return;
-    const snap = await booksCol.get();
-    for (const d of snap.docs) {
+    const docs = await getAllBookDocs();
+    for (const d of docs) {
       const b   = d.data();
       const key = await upsertCatalog(b);
       if (!b.catalogKey) d.ref.update({ catalogKey: key }).catch(() => {});
     }
     await profRef.set({ catalogSeeded: true }, { merge: true });
-    if (snap.size) console.log(`[catalog] 已把 ${snap.size} 本書補進共享書庫`);
+    if (docs.length) console.log(`[catalog] 已把 ${docs.length} 本書補進共享書庫`);
   } catch (e) { console.warn("backfillCatalog failed:", e); }
 }
 
@@ -563,10 +735,11 @@ async function migrateRatingsOnce(uid) {
     if (prof.exists && prof.data().ratingsMigrated) return;   // 已遷移過
     const displayName = (prof.exists && prof.data().displayName) || "Reader";
     const photoURL    = (prof.exists && prof.data().photoURL)    || "";
-    const snap = await booksCol.get();
+    const snap = await booksCol.get();   // 這裡會寫「公開評分」→ 刻意不含隱藏書
     let migrated = 0;
     for (const d of snap.docs) {
       const b     = d.data();
+      if (b.hidden) continue;
       const stars = ((b.notes || "").match(/★/g) || []).length;   // 數實心星 = 星等
       if (stars < 1) continue;
       const key   = b.catalogKey || catalogKeyFor(b.title, b.author);
@@ -591,7 +764,7 @@ async function migrateRatingsOnce(uid) {
 
 // ── Sign Out ──
 document.getElementById("signOutBtn").addEventListener("click", () => {
-  if (confirm("確定要登出嗎？")) { userInitiatedSignOut = true; auth.signOut(); }
+  if (confirm(t("Are you sure you want to sign out?"))) { userInitiatedSignOut = true; auth.signOut(); }
 });
 
 // ── Auth Modal 邏輯 ──
@@ -1234,7 +1407,7 @@ document.getElementById("refreshBtn").addEventListener("click", async () => {
   if (toDelete.length > 0) {
     const ok = confirm(t(toDelete.length === 1 ? "Found {n} duplicate book. Remove them?" : "Found {n} duplicate books. Remove them?", { n: toDelete.length }));
     if (ok) {
-      for (const id of toDelete) await booksCol.doc(id).delete();
+      for (const id of toDelete) await bookDoc(id).delete();
     }
   }
 
@@ -1243,7 +1416,7 @@ document.getElementById("refreshBtn").addEventListener("click", async () => {
 
   btn.classList.remove("spinning");
   if (toDelete.length === 0 && missing.length === 0) {
-    alert("✓ Library is up to date. No duplicates or missing covers found.");
+    alert(t("✓ Library is up to date. No duplicates or missing covers found."));
   }
 });
 
@@ -1649,15 +1822,18 @@ document.getElementById("saveBook").addEventListener("click", async () => {
     book.catalogKey = await upsertCatalog(book, pendingBookDesc);   // 同步進共享書庫，並記下指向 catalog 的鑰匙
     pendingBookDesc = "";
     if (isEdit) {
-      await booksCol.doc(currentDetailId).update({ ...book });
+      await bookDoc(currentDetailId).update({ ...book });
+      if (window.cstat && (statusChanged || (existing.currentPage || 0) !== book.currentPage)) cstat.action();
     } else {
+      const before = allBooks.length, loaded = booksLoaded;
       const ref = await booksCol.add(book);
+      trackBookAdd(before, loaded);
       // 新增書:背景補 popularity(+缺封面也補)→ 相容度算得準。失敗回 -1 不擋流程
       queueCoverFetch([{ id: ref.id, title: book.title, author: book.author, cover: book.cover, isbn13: book.isbn13, popularity: null }], true);
     }
     // 動態事件(依隱私旗標)
     if (statusChanged) {
-      const ctx = { key: book.catalogKey, title: book.title, cover: book.cover };
+      const ctx = { key: book.catalogKey, title: book.title, cover: book.cover, hidden: !!(existing && existing.hidden) };
       if (book.status === "Finished" && myProfile.shelfPublic)      logActivity("finished", ctx);
       else if (book.status === "Now Reading" && myProfile.showReading) logActivity("now_reading", ctx);
     }
@@ -1665,7 +1841,7 @@ document.getElementById("saveBook").addEventListener("click", async () => {
     // 編輯表單把書改成「完成」也邀請評分(已評過的書靠 maybePromptFinishReview 的 snap.exists 守門)
     if (isEdit && book.status === "Finished" && statusChanged) maybePromptFinishReview(currentDetailId);
   } catch (e) {
-    alert("Save failed: " + e.message);
+    alert(t("Failed to save") + ": " + e.message);
   }
 });
 
@@ -1778,6 +1954,20 @@ function setSocialTab(showClub) {
 document.getElementById("tabReviews").addEventListener("click", () => setSocialTab(false));
 document.getElementById("tabClub").addEventListener("click", () => setSocialTab(true));
 
+// 詳情頁的兩段進度文字(openDetail 與切換語言共用)
+function progressText(b) {
+  const pct = bookPct(b);
+  if (pct === null) return t("No page info");
+  if (b.progressPct != null && b.progressPct !== "") return `${pct}%`;   // 這本是用 % 追蹤
+  return t("{a} / {b} pages ({pct}%)", { a: b.currentPage || 0, b: b.totalPages, pct });
+}
+function readInfoHTML(b) {
+  const pct = bookPct(b) ?? 0;
+  return b.totalPages
+    ? t("📖 Based on your progress: <strong>{pct}%</strong> read ({a} / {b} pages)", { pct, a: b.currentPage || 0, b: b.totalPages })
+    : t("📖 No page data — your progress will be shown as <strong>{pct}%</strong>", { pct });
+}
+
 function openDetail(id) {
   currentDetailId = id;
   const b = allBooks.find(x => x.id === id);
@@ -1808,15 +1998,13 @@ function openDetail(id) {
   const pct = bookPct(b);
   const byPct = b.progressPct != null && b.progressPct !== "";   // 這本是用 % 追蹤?
   document.getElementById("detailProgressBar").style.width  = pct !== null ? pct + "%" : "0%";
-  document.getElementById("detailProgressText").textContent = pct === null ? t("No page info")
-    : byPct ? `${pct}%`
-    : `${b.currentPage || 0} / ${b.totalPages} pages (${pct}%)`;
+  document.getElementById("detailProgressText").textContent = progressText(b);
 
   // 進度編輯:依「頁數 / %」模式切換輸入框
   const mode = byPct || !b.totalPages ? "pct" : "page";   // 沒頁數(電子書)預設用 %
   document.getElementById("progressMode").value              = mode;
   document.getElementById("detailCurrentPage").value         = b.currentPage || 0;
-  document.getElementById("detailTotalPages").textContent    = `/ ${b.totalPages || "?"} pages`;
+  document.getElementById("detailTotalPages").textContent    = t("/ {n} pages", { n: b.totalPages || "?" });
   document.getElementById("detailProgressPct").value         = byPct ? pct : (pct ?? 0);
   setProgressMode(mode);
 
@@ -1835,8 +2023,8 @@ function openDetail(id) {
   }
 
   const dates = [];
-  if (b.startDate)  dates.push(`Started: ${b.startDate}`);
-  if (b.finishDate) dates.push(`Finished: ${b.finishDate}`);
+  if (b.startDate)  dates.push(t("Started: {d}",  { d: b.startDate }));
+  if (b.finishDate) dates.push(t("Finished: {d}", { d: b.finishDate }));
   document.getElementById("detailDates").textContent = dates.join("  ·  ");
   document.getElementById("detailNotes").textContent = b.notes || "";
 
@@ -1861,12 +2049,7 @@ function openDetail(id) {
   // Auto read %
   const reviewPct = bookPct(b) ?? 0;
   document.getElementById("reviewPct").value = reviewPct;
-  const readInfoEl = document.getElementById("reviewReadInfo");
-  if (b.totalPages) {
-    readInfoEl.innerHTML = `📖 Based on your progress: <strong>${reviewPct}%</strong> read (${b.currentPage || 0} / ${b.totalPages} pages)`;
-  } else {
-    readInfoEl.innerHTML = `📖 No page data — your progress will be shown as <strong>${reviewPct}%</strong>`;
-  }
+  document.getElementById("reviewReadInfo").innerHTML = readInfoHTML(b);
 }
 
 document.getElementById("closeDetailModal").addEventListener("click", () => {
@@ -2144,10 +2327,10 @@ function renderReviews(reviews) {
   // Bind delete buttons
   reviewsList.querySelectorAll(".btn-delete-review").forEach(btn => {
     btn.addEventListener("click", async () => {
-      if (!confirm("Delete your review?")) return;
+      if (!confirm(t("Delete your review?"))) return;
       try {
         await removeReviewFromCatalog(currentCatalogKey(), currentUser.uid);
-      } catch(e) { alert("Failed to delete: " + e.message); }
+      } catch(e) { alert(t("Failed to delete") + ": " + e.message); }
     });
   });
 
@@ -2198,7 +2381,8 @@ document.getElementById("submitReviewBtn").addEventListener("click", async () =>
       .update({ reviewCount: firebase.firestore.FieldValue.increment(1) }).catch(() => {});
     // 同步把評分寫到自己書架的該本書 → 相容度②(評分一致)即時吃得到真實評分
     const myBook = allBooks.find(b => (b.catalogKey || catalogKeyFor(b.title, b.author)) === catalogKey);
-    if (myBook && booksCol) booksCol.doc(myBook.id).update({ rating: selectedRating }).catch(() => {});
+    if (myBook && booksCol) bookDoc(myBook.id).update({ rating: selectedRating }).catch(() => {});
+    if (window.cstat) { if (isNew) cstat.track("review_post"); cstat.action(); }
     logActivity("review",
       { key: catalogKey, title: document.getElementById("detailTitle").textContent, cover: document.getElementById("detailCover").src },
       { rating: selectedRating, text });
@@ -2299,7 +2483,7 @@ async function maybePromptFinishReview(bookId) {
     const btn = document.getElementById("finishReviewSubmit");
     btn.disabled = true; btn.textContent = t("Submitting...");
     try {
-      await applyReviewToCatalog(finishReviewCtx.key, currentUser.uid, {
+      const { isNew } = await applyReviewToCatalog(finishReviewCtx.key, currentUser.uid, {
         uid:          currentUser.uid,
         reviewerName: (currentUser.displayName || (myProfile && myProfile.displayName) || "Reader"),
         tag:          myTag(),
@@ -2307,7 +2491,15 @@ async function maybePromptFinishReview(bookId) {
         rating:       finishStarRating,
         text:         document.getElementById("finishReviewText").value.trim(),
         readPercent:  100,
+        // 沒有 createdAt 的評論不會出現在書頁(loadReviews 依 createdAt 排序)→ 這條路之前漏了
+        createdAt:    firebase.firestore.FieldValue.serverTimestamp(),
+        updatedAt:    firebase.firestore.FieldValue.serverTimestamp(),
       });
+      if (isNew) db.collection("users").doc(currentUser.uid)
+        .update({ reviewCount: firebase.firestore.FieldValue.increment(1) }).catch(() => {});
+      const fb = allBooks.find(x => (x.catalogKey || catalogKeyFor(x.title, x.author)) === finishReviewCtx.key);
+      if (fb && booksCol) bookDoc(fb.id).update({ rating: finishStarRating }).catch(() => {});
+      if (window.cstat) { if (isNew) cstat.track("review_post"); cstat.action(); }
       logActivity("review", finishReviewCtx, { rating: finishStarRating });
       close();
     } catch (e) {
@@ -2351,7 +2543,8 @@ document.getElementById("updatePageBtn").addEventListener("click", async () => {
   // 用頁數/% 把書讀到完(手機最常走這條),也要邀請評分——只在「剛從未完成→完成」時觸發
   const finishedNow = updates.status === "Finished" && (!b || b.status !== "Finished");
   const fid = currentDetailId;
-  await booksCol.doc(currentDetailId).update(updates);
+  await bookDoc(currentDetailId).update(updates);
+  window.cstat && cstat.action();
   openDetail(currentDetailId);
   if (finishedNow) maybePromptFinishReview(fid);
 });
@@ -2371,7 +2564,8 @@ document.getElementById("markDoneBtn").addEventListener("click", async () => {
   if (b && b.totalPages > 0) { updates.currentPage = b.totalPages; updates.progressPct = null; }
   else { updates.progressPct = 100; }
   const finishedId = currentDetailId;
-  await booksCol.doc(currentDetailId).update(updates);
+  await bookDoc(currentDetailId).update(updates);
+  window.cstat && cstat.action();
   openDetail(currentDetailId);
   maybePromptFinishReview(finishedId);   // 讀完→邀請評分+評論
 });
@@ -2393,8 +2587,10 @@ document.getElementById("editBookBtn").addEventListener("click", () => {
 
 document.getElementById("deleteBookBtn").addEventListener("click", async () => {
   if (!currentDetailId || !booksCol) return;
-  if (!confirm("Delete this book?")) return;
-  await booksCol.doc(currentDetailId).delete();
+  if (!confirm(t("Delete this book?"))) return;
+  const delRef = bookDoc(currentDetailId);
+  movingBooks.delete(currentDetailId);   // 剛切過隱藏就刪 → 別讓暫存的那份又冒出來
+  await delRef.delete();
   detailModal.classList.remove("open");
 });
 
@@ -2412,12 +2608,14 @@ function updateHideToggleUI(hidden) {
 document.getElementById("toggleHideBtn").addEventListener("click", async () => {
   if (!currentDetailId || !booksCol) return;
   const b = allBooks.find(x => x.id === currentDetailId);
-  const newHidden = !(b && b.hidden);
+  if (!b || movingBooks.get(b.id)?.done === false) return;   // 上一次切換還沒完成 → 忽略連點
+  const newHidden = !b.hidden;
   updateHideToggleUI(newHidden);     // 先即時反映,體感順
   try {
-    await booksCol.doc(currentDetailId).update({ hidden: newHidden });
+    await setBookHidden(b, newHidden);
+    if (newHidden) deleteOwnActivity(b);
   } catch (e) {
-    updateHideToggleUI(!newHidden);  // 失敗還原
+    if (currentDetailId === b.id) updateHideToggleUI(!newHidden);  // 失敗還原
     alert(t("Failed") + ": " + e.message);
   }
 });
@@ -2463,7 +2661,7 @@ async function rollbackImport() {
   toast.classList.add("visible");
   toastFill.style.width = "100%";
   toastLabel.textContent = t("Cancelling import — removing {n} books...", { n: ids.length });
-  for (const id of ids) { try { await booksCol.doc(id).delete(); } catch {} }
+  for (const id of ids) { try { await bookDoc(id).delete(); } catch {} }
   toastLabel.textContent = t("Import cancelled. {n} books removed.", { n: ids.length });
   setTimeout(() => toast.classList.remove("visible"), 3000);
 }
@@ -2921,7 +3119,8 @@ async function runCoverFetch() {
     if (item.needPop && (live ? live.popularity == null : true)) {
       updates.popularity = await fetchPopularity(item.title, item.author);   // 失敗回 -1(未知),仍寫入避免重抓
     }
-    if (Object.keys(updates).length) await booksCol.doc(item.id).update(updates);
+    // 排隊期間書可能被刪或搬到 hiddenBooks → 單本失敗就跳過,別讓整條佇列卡死
+    if (Object.keys(updates).length) await bookDoc(item.id).update(updates).catch(e => console.warn("cover update:", e.code || e));
 
     done++;
     const pct = Math.round((done / total) * 100);
@@ -3032,6 +3231,7 @@ startImportBtn.addEventListener("click", async () => {
   const existingTitles = new Set(allBooks.map(b => normTitleKey(b.title)));
   const isDup = b => (b.isbn13 && existingIsbns.has(b.isbn13)) || existingTitles.has(normTitleKey(b.title));
   let success = 0, skipped = 0, failed = 0;
+  const before = allBooks.length, loaded = booksLoaded;   // 匿名計數用
 
   for (let i = 0; i < parsedBooks.length; i++) {
     if (importCancelled) break;   // 使用者中途確認跳出
@@ -3083,6 +3283,10 @@ startImportBtn.addEventListener("click", async () => {
   // 按下 Done = 正式完成:保留資料、關閉視窗、開始背景抓封面(此後不再回滾)
   startImportBtn.onclick = () => {
     importPhase = "updating"; importedIds = []; startImportBtn.onclick = null;
+    if (window.cstat && success) {
+      cstat.track("import_done"); cstat.action();
+      if (loaded) cstat.five(before, before + success);
+    }
     importModal.classList.remove("open");
     resetImport();
     queueCoverFetch(allBooks, true);   // 匯入完:補封面 + 補 popularity(順手回填整庫缺 pop 的書)
@@ -3338,6 +3542,7 @@ document.getElementById("addToShelfBtn").addEventListener("click", async () => {
   if (!c) return;
   const btn = document.getElementById("addToShelfBtn");
   btn.disabled = true; btn.textContent = t("Adding...");
+  const before = allBooks.length, loaded = booksLoaded;
   try {
     await booksCol.add({
       title: c.title || document.getElementById("detailTitle").textContent || "",
@@ -3349,6 +3554,7 @@ document.getElementById("addToShelfBtn").addEventListener("click", async () => {
       userId: currentUser.uid, catalogKey: c.key, isbn13: c.isbn13 || "",
       createdAt: firebase.firestore.FieldValue.serverTimestamp(),
     });
+    trackBookAdd(before, loaded);
     btn.textContent = t("✓ Added to shelf");
   } catch (e) {
     alert(t("Failed to add") + ": " + e.message);
@@ -3577,9 +3783,9 @@ async function cleanupRatingNotesOnce(uid) {
   try {
     const prof = await profRef.get();
     if (prof.exists && prof.data().notesCleaned) return;
-    const snap = await booksCol.get();
+    const docs = await getAllBookDocs();
     let cleaned = 0;
-    for (const d of snap.docs) {
+    for (const d of docs) {
       const notes = d.data().notes || "";
       if (!/[★☆]/.test(notes)) continue;
       const stripped = notes.replace(/Rating:\s*[★☆]+/g, "").replace(/[★☆]+/g, "").trim();
@@ -3625,6 +3831,11 @@ async function loadPublicShelf(uid) {
     lastPublicShelf = { state: "error" };
   }
   renderPublicShelfView();
+  // 匿名計數放這裡(不放 render 裡):切語言重畫不會重複算
+  if (window.cstat && lastPublicShelf && lastPublicShelf.state === "ok" && !(currentUser && uid === currentUser.uid)) {
+    cstat.track("pubshelf_view");
+    if (lastCompat) cstat.track("compat_view");   // renderCompatHeader 沒算分數時會設回 null
+  }
 }
 
 // 從 lastPublicShelf 快取重畫 banner+書架+相容度面板(初次載入 & 語言切換共用 → 切語言面板不再凍結)
@@ -4114,7 +4325,7 @@ const DICT = {
   "Reading compatibility": { "zh-TW": "閱讀相似度" },
   "A trust score between you and any reviewer — see how well their taste matches yours before following their picks.": { "zh-TW": "你和任何書評人之間都有一個相似度分數——先看品味合不合,再決定要不要參考他的書單。" },
   "Your shelf": { "zh-TW": "你的書架" },
-  "Track what you've read, are reading, and want to read — with progress, ratings, and yearly stats.": { "zh-TW": "記錄讀過、正在讀、想讀的每一本書,附進度、評分與年度統計。" },
+  "Track what you've read, are reading, and want to read — with progress and ratings.": { "zh-TW": "記錄讀過、正在讀、想讀的每一本書,附進度與評分。" },
   "Discover reviewers": { "zh-TW": "探索書評人" },
   "Browse public shelves and follow curators whose taste you actually trust.": { "zh-TW": "瀏覽公開書架,追蹤品味跟你對頻的選書人。" },
   "Book clubs": { "zh-TW": "讀書會" },
@@ -4135,6 +4346,15 @@ const DICT = {
   "Update progress:": { "zh-TW": "更新進度:" }, "By page": { "zh-TW": "用頁數" }, "By %": { "zh-TW": "用 %" },
   "✓ Done": { "zh-TW": "✓ 已讀完" },
   "No page info": { "zh-TW": "尚無進度資料" },
+  "{a} / {b} pages ({pct}%)": { "zh-TW": "{a} / {b} 頁({pct}%)" },
+  "📖 Based on your progress: <strong>{pct}%</strong> read ({a} / {b} pages)": { "zh-TW": "📖 依你的進度:已讀 <strong>{pct}%</strong>({a} / {b} 頁)" },
+  "📖 No page data — your progress will be shown as <strong>{pct}%</strong>": { "zh-TW": "📖 沒有頁數資料,進度會顯示為 <strong>{pct}%</strong>" },
+  "/ {n} pages": { "zh-TW": "/ {n} 頁" },
+  "Started: {d}": { "zh-TW": "開始:{d}" }, "Finished: {d}": { "zh-TW": "讀完:{d}" },
+  "Delete this book?": { "zh-TW": "要刪除這本書嗎?" }, "Delete your review?": { "zh-TW": "要刪除你的評論嗎?" },
+  "Failed to delete": { "zh-TW": "刪除失敗" },
+  "Are you sure you want to sign out?": { "zh-TW": "確定要登出嗎？" },
+  "✓ Library is up to date. No duplicates or missing covers found.": { "zh-TW": "✓ 書庫已是最新,沒有重複的書或缺少的封面。" },
   "Edit": { "zh-TW": "編輯" }, "Delete": { "zh-TW": "刪除" }, "➕ Add to My Shelf": { "zh-TW": "➕ 加入我的書架" },
   "✍️ Write a Review": { "zh-TW": "✍️ 寫評論" }, "Your name or nickname": { "zh-TW": "你的名字或暱稱" },
   "Select rating": { "zh-TW": "選擇評分" }, "Share your thoughts... (optional)": { "zh-TW": "分享你的想法...(選填)" }, "Submit Review": { "zh-TW": "送出評論" },
@@ -4397,6 +4617,11 @@ function setLang(lang) {
   // 重新渲染含動態文字的可見區塊
   try {
     if (window.__fbSetPlaceholders) window.__fbSetPlaceholders();   // 回饋框 placeholder 跟著語言
+    const openBook = detailMode === "shelf" && detailModal.classList.contains("open") && allBooks.find(b => b.id === currentDetailId);
+    if (openBook) {   // 詳情頁開著 → 進度文字跟著語言
+      document.getElementById("detailProgressText").textContent = progressText(openBook);
+      document.getElementById("reviewReadInfo").innerHTML = readInfoHTML(openBook);
+    }
     buildGenreSelect();   // 類型下拉選項跟著語言重標(保留當前選擇)
     if (allBooks.length) { rebuildSidebarFilters(); rebuildFormatFilter(); }
     if (currentView === "explore" && viewingPublicUid && lastPublicShelf) renderPublicShelfView();
@@ -4463,7 +4688,9 @@ document.getElementById("publicFollowBtn").addEventListener("click", async () =>
   if (!target || !currentUser) return;
   btn.disabled = true;
   try {
-    paintFollowBtn(await toggleFollow(target));
+    const nowFollowing = await toggleFollow(target);
+    paintFollowBtn(nowFollowing);
+    if (nowFollowing && window.cstat) cstat.track("follow");
   } catch (e) { alert(t("Failed") + ": " + e.message); }
   btn.disabled = false;
 });
@@ -4477,6 +4704,7 @@ let feedCoverCache = {};   // bookKey -> 封面網址(""=查過但沒有,避免�
 // 寫一筆公開動態事件
 async function logActivity(type, book, extra) {
   if (!currentUser) return;
+  if (book && (book.hidden || isHiddenKey(book.key))) return;   // 隱藏的書不留公開動態
   try {
     await db.collection("activity").add({
       uid:         currentUser.uid,
@@ -4941,6 +5169,17 @@ function hideExitHint() {
 
 // ── 更新日誌:資料驅動。新增更新 → 在最上面加一個 { date, zh:[...], en:[...] } 即可 ──
 const CHANGELOG = [
+  { date: "2026-12-23", zh: [
+      "隱藏的書現在真的只有你自己讀得到:隱藏後會移到私人區,不會出現在公開書架、相似度比對與動態牆",
+      "修正:讀完一本書後從彈出視窗寫的評論,之前不會出現在書籍頁",
+      "中文介面補上幾處漏翻的英文(閱讀進度、刪除確認)",
+      "隱私權政策更新:說明匿名的使用次數統計(只有加總數字,不記你讀了什麼)",
+    ], en: [
+      "Hidden books are now truly private: hiding a book moves it to a private area, off your public shelf, compatibility comparisons and the activity feed",
+      "Fixed: reviews written from the pop-up after finishing a book did not appear on the book page",
+      "Chinese interface: translated a few strings that were still in English",
+      "Privacy policy updated to describe anonymous usage counts (totals only; never what you read)",
+    ] },
   { date: "2026-06-26", zh: [
       "書本可標記「版本」:實體書 / 電子書 / 有聲書 / 借閱,並能依版本篩選",
       "書架新增「依閱讀狀態」排序,設定會跨裝置記住",

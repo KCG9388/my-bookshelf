@@ -29,3 +29,9 @@ key/
 # Cloudflare Worker 本機產物
 worker/.wrangler/
 worker/node_modules/
+
+relabel_curators.py
+
+firestore-debug.log
+firebase-debug.log
+ui-debug.log
