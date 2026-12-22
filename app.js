@@ -5435,7 +5435,7 @@ function openReport(o) {
     send.disabled = false;
   });
 })();
-window.__safetyRelang = () => { paintBlkTitle(); paintRptWho(); renderBlkList(); if (shownProfile) { const m = document.getElementById("ppMuted"); if (m.innerHTML) m.innerHTML = mutedPanelHtml(shownProfile.uid); } };
+window.__safetyRelang = () => { paintBlkTitle(); paintRptWho(); repaintPeopleContent(); };   // 已經畫出來的評論 / 回覆 / 討論 / 動態(含 ⋯ 的說明)跟著換語言
 
 // Tab 只在彈窗裡面繞:背後的頁面不能用鍵盤操作到
 function trapTab(modal) {
