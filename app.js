@@ -4434,6 +4434,7 @@ const DICT = {
   "Block {name}?": { "zh-TW": "封鎖 {name}?" }, "Once blocked:": { "zh-TW": "封鎖後:" },
   "You won't see their reviews, comments or activity anymore.": { "zh-TW": "你不會再看到對方的書評、留言和動態。" },
   "While signed in, they can't see your shelf, follow you, or reply to your reviews.": { "zh-TW": "對方登入時看不到你的書架、不能追蹤你、不能回覆你的書評。" },
+  "They can still see your public reviews and comments, and a public shelf can still be viewed by anyone who is signed out.": { "zh-TW": "對方仍看得到你公開的書評和留言;書架如果是公開的,對方登出後也還看得到。" },
   "They won't be notified. You can unblock them anytime in Settings.": { "zh-TW": "對方不會收到通知。你可以隨時在設定裡解除。" },
   "Can't block right now — please try again later.": { "zh-TW": "目前無法封鎖,請稍後再試。" },
   "Can't unblock right now — please try again later.": { "zh-TW": "目前無法解除封鎖,請稍後再試。" },
