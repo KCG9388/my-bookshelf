@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Terms of Service — Concento</title>
+<title>服務條款 Terms of Service — Concento</title>
 <meta name="description" content="Concento 服務條款:使用規範、內容權利與免責說明。" />
 <link rel="canonical" href="https://concento.io/terms.html" />
 <style>
@@ -148,7 +148,7 @@
 </div>
 
 <script>
-  let lang = localStorage.getItem("lang") || (navigator.language.startsWith("zh") ? "zh-TW" : "en");
+  let lang = localStorage.getItem("lang") || (document.referrer.startsWith(location.origin + "/en/") ? "en" : "zh-TW");
   function applyLang() {
     const zh = lang === "zh-TW";
     document.getElementById("zh").style.display = zh ? "" : "none";

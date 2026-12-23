@@ -1859,6 +1859,7 @@ body:has(.modal-overlay.open) .book-grid { overflow: hidden; }
   font-size: var(--fs-14);
   font-weight: 500;
   white-space: nowrap;
+  text-decoration: none;
   cursor: pointer;
   transition: background .15s;
 }
@@ -1932,9 +1933,29 @@ body:has(.modal-overlay.open) .book-grid { overflow: hidden; }
 .ld-cta-sub { color: var(--night-soft); font-size: var(--fs-16); margin-bottom: 26px; }
 
 .ld-footer { background: var(--paper); border-top: 1px solid var(--line); padding: 26px 24px 36px; text-align: center; font-size: var(--fs-13); color: var(--ink-faint); }
-.ld-footer-links { display: flex; justify-content: center; gap: 8px; margin-bottom: 6px; }
+.ld-footer-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-bottom: 6px; }
 .ld-footer a { color: var(--ink-faint); text-decoration: none; }
 .ld-footer a:hover { color: var(--ink); text-decoration: underline; }
+
+/* 書單 / 系列 / 說明的入口 */
+.ld-index { background: var(--paper); padding: 32px 24px 72px; }
+.ld-index-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px; max-width: 1040px; margin: 0 auto; }
+.ld-index-col { border-top: 1px solid var(--line-strong); padding-top: 18px; }
+.ld-index h3 { font-family: var(--serif); font-size: var(--fs-18); font-weight: 600; color: var(--ink); }
+.ld-index p { margin: 6px 0 10px; font-size: var(--fs-14); color: var(--ink-soft); line-height: 1.8; }
+.ld-index ul { list-style: none; }
+.ld-index li + li { border-top: 1px solid var(--line); }
+.ld-index a { color: inherit; text-decoration: none; }
+.ld-index li a { display: flex; align-items: center; min-height: 44px; font-size: var(--fs-14); font-weight: 500; color: var(--moss-deep); }
+.ld-index a:hover { color: var(--moss-deep); text-decoration: underline; }
+
+/* 介紹頁先收起來的兩種情況 + 英文提示:class 由 index.html <head> 那段加 */
+html.wait-auth #landingView, html.wait-lang #landingView { display: none; }
+.ld-enhint { display: none; }
+html.hint-en .ld-enhint { display: flex; align-items: center; justify-content: center; position: relative; height: 44px; background: var(--paper-card); font-size: var(--fs-14); }
+html.hint-en .ld-nav { top: 44px; }
+.ld-enhint a { display: flex; align-items: center; height: 100%; padding: 0 12px; color: var(--moss-deep); font-weight: 500; text-underline-offset: 3px; }
+.ld-enhint button { position: absolute; right: 0; top: 0; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; border: none; background: none; color: var(--ink-faint); cursor: pointer; }
 
 /* 捲動進場 */
 .ld-reveal { opacity: 0; transform: translateY(26px); transition: opacity .65s ease, transform .65s ease; }
@@ -1946,6 +1967,7 @@ body:has(.modal-overlay.open) .book-grid { overflow: hidden; }
   .ld-sub { font-size: var(--fs-16); }
   .ld-mock-section .ld-shot-frame { margin-top: -40px; }
   .ld-showcase { flex-direction: column; gap: 28px; }
+  .ld-index-grid { grid-template-columns: minmax(0, 1fr); gap: 36px; }
 }
 
 /* ── #6 共同書比對視窗 ── */

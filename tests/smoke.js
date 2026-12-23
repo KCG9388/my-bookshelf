@@ -17,6 +17,7 @@ function runSmoke() {
   const bak = { allBooks, booksLoaded, currentLang, currentSort,
                 currentFilter: JSON.parse(JSON.stringify(currentFilter)),
                 selectedRating, finishStarRating };
+  const langSaved = localStorage.getItem("lang"), urlBak = location.href;   // setLang 會寫 localStorage,跑完要放回去
 
   test("renderGrid 載入中狀態", () => {
     booksLoaded = false; allBooks = []; renderGrid();
@@ -150,10 +151,68 @@ function runSmoke() {
     (isHiddenKey("k1") && !isHiddenKey("k2") && !isHiddenKey("")) ? ok("隱藏書不發公開動態 isHiddenKey") : bad("隱藏書不發公開動態 isHiddenKey", "wrong");
   });
 
+  // ── 首頁與語言:介紹頁原始碼是中文、預設看得到 ──
+  const landing = document.getElementById("landingView"), root = document.documentElement;
+  const squash = el => el.textContent.replace(/\s+/g, " ").trim();
+  const xhr = new XMLHttpRequest(); xhr.open("GET", "/index.html", false); xhr.send();
+  const srcDoc = new DOMParser().parseFromString(xhr.responseText, "text/html"), srcLanding = srcDoc.getElementById("landingView");
+  test("介紹頁原始碼中文且看得到", () => {
+    const wrong = [...srcLanding.querySelectorAll("[data-i18n-key]")].filter(el => el.textContent.trim() !== (DICT[el.dataset.i18nKey] || {})["zh-TW"]);
+    const hiddenSrc = [srcLanding, ...srcLanding.querySelectorAll("[style]")].filter(el => /display\s*:\s*none/.test(el.getAttribute("style") || ""));
+    (srcLanding.querySelectorAll("[data-i18n-key]").length > 50 && !wrong.length && !hiddenSrc.length)
+      ? ok("介紹頁原始碼中文且看得到") : bad("介紹頁原始碼中文且看得到", wrong.map(el => el.dataset.i18nKey).join(" | ") + " / 藏起來 " + hiddenSrc.length);
+  });
+  test("首頁站內連結與 hreflang 齊全", () => {
+    const has = new Set([...srcLanding.querySelectorAll("a")].map(a => a.getAttribute("href")));
+    const miss = ["/lists/", "/lists/taiwan-literature-awards/", "/lists/international-booker/", "/lists/hugo-best-novel/", "/lists/honya-taisho/",
+      "/series/", "/series/dune/", "/series/kaga-kyoichiro/", "/series/galileo/", "/series/higashino-keigo/",
+      "/guide/", "/guide/similarity/", "/guide/goodreads/", "/guide/goodreads-zh/", "/en/"].filter(u => !has.has(u));
+    const alt = [...srcDoc.querySelectorAll('link[rel="alternate"][hreflang]')].map(l => l.hreflang + "=" + new URL(l.href).pathname).join(",");
+    (!miss.length && alt === "zh-Hant=/,en=/en/,x-default=/en/") ? ok("首頁站內連結與 hreflang 齊全") : bad("首頁站內連結與 hreflang 齊全", miss.join(",") + " / " + alt);
+  });
+  test("沒選過語言=中文且不寫入", () => {
+    localStorage.removeItem("lang"); initLang();
+    (currentLang === "zh-TW" && localStorage.getItem("lang") === null) ? ok("沒選過語言=中文且不寫入") : bad("沒選過語言=中文且不寫入", currentLang + " / " + localStorage.getItem("lang"));
+  });
+  test("網址 ?lang= 切換並記住", () => {
+    const got = ["en", "zh-TW", "fr"].map(l => {
+      localStorage.removeItem("lang");
+      history.replaceState(history.state, "", "/?keep=1&lang=" + l); initLang();
+      return currentLang + "," + localStorage.getItem("lang") + "," + location.search;
+    }).join(" ; ");
+    got === "en,en,?keep=1 ; zh-TW,zh-TW,?keep=1 ; zh-TW,null,?keep=1&lang=fr" ? ok("網址 ?lang= 切換並記住") : bad("網址 ?lang= 切換並記住", got);
+  });
+  test("介紹頁中英往返不走樣、標題跟著換", () => {
+    const langText = el => { const c = el.cloneNode(true); c.querySelector("#ldLangBtn").remove(); return squash(c); };
+    setLang("zh-TW"); const zhT = document.title, want = langText(srcLanding), a = langText(landing);
+    setLang("en"); const enT = document.title, en = [...landing.querySelectorAll("*")].filter(el => !el.children.length && !el.closest(".book-card,.ld-enhint,.ld-lang") && /[\u4e00-\u9fff]/.test(el.textContent)).map(squash);
+    setLang("zh-TW"); const b2 = langText(landing);
+    (a === want && b2 === want && !en.length && zhT === srcDoc.title && document.title === zhT && /^Concento — Track/.test(enT))
+      ? ok("介紹頁中英往返不走樣、標題跟著換") : bad("介紹頁中英往返不走樣、標題跟著換", [a === want, b2 === want, en.join("|"), zhT, enT].join(" / "));
+  });
+  test("英文提示:選了語言就收起", () => {
+    const inline = landing.style.display, hint = document.querySelector(".ld-enhint");
+    landing.style.display = ""; root.classList.add("hint-en");
+    const shown = hint.offsetHeight > 0 && hint.querySelector("a").getAttribute("href") === "/en/";
+    localStorage.removeItem("lang"); document.getElementById("ldKeepZh").click();
+    const gone = hint.offsetHeight === 0 && localStorage.getItem("lang") === "zh-TW";
+    landing.style.display = inline;
+    (shown && gone) ? ok("英文提示:選了語言就收起") : bad("英文提示:選了語言就收起", shown + " / " + gone);
+  });
+  test("首頁新區塊不超出畫面(中英)", () => {
+    const inline = landing.style.display; landing.style.display = "";
+    const over = ["zh-TW", "en"].flatMap(l => { setLang(l); return [...document.querySelectorAll("#ldIndex *, .ld-footer-links *, .ld-nav *")]
+      .filter(el => { const r = el.getBoundingClientRect(); return r.width && (r.right > root.clientWidth + 1 || r.left < -1); }).map(el => l + ":" + squash(el)); });
+    landing.style.display = inline;
+    !over.length ? ok("首頁新區塊不超出畫面(中英)") : bad("首頁新區塊不超出畫面(中英)", over.slice(0, 5).join(" | "));
+  });
+
   // 還原全域狀態
   allBooks = bak.allBooks; booksLoaded = bak.booksLoaded; currentSort = bak.currentSort;
   currentFilter = bak.currentFilter; selectedRating = bak.selectedRating; finishStarRating = bak.finishStarRating;
+  history.replaceState(history.state, "", urlBak);
   if (currentLang !== bak.currentLang) setLang(bak.currentLang);
+  langSaved === null ? localStorage.removeItem("lang") : localStorage.setItem("lang", langSaved);
   try { renderGrid(); } catch (e) {}
 
   return { total: pass.length + fail.length, passed: pass.length, failed: fail.length, fails: fail };
