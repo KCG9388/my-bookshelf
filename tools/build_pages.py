@@ -36,9 +36,9 @@ NAV = [("/lists/", "書單"), ("/guide/similarity/", "相似度怎麼算"), ("/g
 LISTS_META = {
     "title": "書單：得獎作品與繁體中文版對照 | Concento",
     "h1": "書單",
-    "description": "依公開標準整理的書單：每份都寫明選書標準、更新日期與資料來源，逐本列出原文書名、繁體中文版的譯者、出版社、出版年月與 ISBN，也標出還沒有繁體中文版的書。",
+    "description": "依公開標準整理的書單：每份都寫明選書標準、更新日期與資料來源，逐本列出書名、作者、出版社、出版年與 ISBN；翻譯作品另列原文書名與譯者，也標出還沒有繁體中文版的書。",
     "og_sub": "選書標準與資料來源都寫在頁面上",
-    "lead": "每份書單都寫明選書標準、更新日期與資料來源，逐本對照有沒有繁體中文版。",
+    "lead": "每份書單都寫明選書標準、更新日期與資料來源；翻譯作品逐本對照有沒有繁體中文版。",
     "cta": "把讀過的書加進你的書架，看看誰跟你讀得最像。",
 }
 LIST_CTA = "讀過其中幾本？把它們加進你的書架，看看誰跟你讀得最像。"
@@ -445,7 +445,7 @@ def list_page(data):
     srcs = "".join(f'<li><a href="{esc(s["url"])}" rel="noopener">{esc(val(s, "label") or s["url"])}</a></li>'
                    for s in data.get("sources") or [] if http_url(val(s, "url")))
     # 標題有冒號時分兩段,窄螢幕優先在冒號後換行
-    h1 = "".join(f"<span>{esc(p)}</span>" for p in re.findall(r"[^\uff1a]+\uff1a?", title))
+    h1 = "".join(f"<span>{esc(p)}</span>" for p in re.findall(r"[^\uff1a\uff08]+\uff1a?|\uff08[^\uff09]*\uff09?", title))
     parts = ['<div class="list-head">', f"<h1>{h1}</h1>"]
     parts += [f'<p class="{"lead" if i == 0 else "intro"}">{esc(p.strip())}</p>' for i, p in enumerate(intro)]
     parts += ['<section class="criteria" aria-labelledby="criteria-h">', '<h2 id="criteria-h">選書標準</h2>',
@@ -546,7 +546,7 @@ def tokens(s):
     return re.findall(r"[A-Za-z0-9.,'’&+\-]+|\s+|.", s)
 
 
-def split_two(s, width, limit):
+def split_two(s, width, limit, natural_only=False):
     """切成兩行都放得下的位置;優先切在標點或空白後面,其次兩行長度最接近。"""
     t, best = tokens(s), None
     for i in range(1, len(t)):
@@ -557,6 +557,8 @@ def split_two(s, width, limit):
         if max(wa, wb) > limit:
             continue
         natural = a[-1] in "\uff1a\uff0c\uff1b\uff1f\uff01、:,;?! " or t[i - 1].isspace()
+        if natural_only and not natural:
+            continue
         score = (0 if natural else 1, abs(wa - wb))
         if best is None or score < best[0]:
             best = (score, [a, b])
@@ -582,9 +584,14 @@ def og_card(page, dest, tokens_css):
     logo = logo.resize((lw, round(logo.height * lw / logo.width)), Image.LANCZOS)
     img.paste(logo, (M - 6, 70), logo)
 
-    for size in range(92, 47, -4):
-        f = font(FONT_SERIF, size, 700)
-        lines = [page.h1] if f.getlength(page.h1) <= W - 2 * M else split_two(page.h1, f.getlength, W - 2 * M)
+    # 先找「一行放得下」或「能在標點後換行」的最大字級(最多縮到 64),找不到才允許切在詞中間
+    for natural_only, sizes in ((True, range(92, 63, -4)), (False, range(92, 47, -4))):
+        for size in sizes:
+            f = font(FONT_SERIF, size, 700)
+            lines = ([page.h1] if f.getlength(page.h1) <= W - 2 * M
+                     else split_two(page.h1, f.getlength, W - 2 * M, natural_only))
+            if lines:
+                break
         if lines:
             break
     else:
