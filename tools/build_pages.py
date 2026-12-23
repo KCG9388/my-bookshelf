@@ -123,7 +123,7 @@ PUBLISHERS = {
 }
 PUBLISHER_OF = {x: k for k, v in PUBLISHERS.items() for x in (k, *v)}
 # robots.txt 不准我們讀的網站,不能當書目出處
-BLOCKED_HOST = re.compile(r"(?:.+\.)?(?:isbn\.ncl\.edu\.tw|readmoo\.com|cna\.com\.tw|ctee\.com\.tw|kodansha\.co\.jp)|(?:www\.)?books\.com\.tw")
+BLOCKED_HOST = re.compile(r"(?:.+\.)?(?:isbn\.ncl\.edu\.tw|readmoo\.com|cna\.com\.tw|ctee\.com\.tw|kodansha\.co\.jp|books\.kobunsha\.com|daily\.co\.jp|books\.com\.tw)")
 ZH_NOTE = {"none": "截至更新日未查到繁體中文版", "unknown": "繁體中文版資料待確認"}
 
 warnings = []
@@ -631,6 +631,9 @@ def check_notes(notes, name):
     for i, x in enumerate(notes or [], 1):
         if not isinstance(x, dict) or not val(x, "text") or not has_url(x.get("sources")):
             sys.exit(f"錯誤:{name} 的 notes 第 {i} 則要有 text 和至少一個 sources 網址")
+        for l in x.get("links") or []:   # 選填:把內文某幾個字連到站內頁
+            if val(x, "text").count(val(l, "text") or "\0") != 1 or not re.fullmatch(r"/[a-z0-9/-]*/", val(l, "path")):
+                sys.exit(f"錯誤:{name} 的 notes 第 {i} 則 links 要有在內文剛好出現一次的 text,和 /開頭、/結尾的站內 path")
 
 
 def tidy(data, name):
@@ -1057,8 +1060,15 @@ def hub_answer(rows):
     return f"{out}，" + ("全部都有繁體中文版。" if published == n else f"其中 {published} 部有繁體中文版。")
 
 
+def note_text(x):
+    out = esc(val(x, "text"))
+    for l in x.get("links") or []:
+        out = out.replace(esc(val(l, "text")), f'<a href="{esc(val(l, "path"))}">{esc(val(l, "text"))}</a>', 1)
+    return out
+
+
 def notes_list(notes, group_src=False):
-    return ["<ul>", *[f'<li>{esc(val(x, "text"))}<span class="bk-src">出處：{src_links(x["sources"], group_src)}</span></li>' for x in notes], "</ul>"]
+    return ["<ul>", *[f'<li>{note_text(x)}<span class="bk-src">出處：{src_links(x["sources"], group_src)}</span></li>' for x in notes], "</ul>"]
 
 
 def notes_html(data, group_src=False):
