@@ -845,6 +845,7 @@ async function sweepHiddenReviewsOnce(force) {
   if (!currentUser || !notesMoveReady || !booksSnapDocs || !hiddenAnswered || !hiddenUnsub || !notesAnswered || hiddenMoveBusy) return;
   if (hiddenSweepTried && !force) return;
   hiddenSweepTried = true;
+  dropHiddenFav();
   const uid = currentUser.uid, col = hiddenCol, ok = hiddenMarks(uid);
   const still = () => currentUser?.uid === uid && hiddenCol === col;
   const fresh = id => !force && Date.now() - (ok[id] || 0) < HIDDEN_OK_MS;
@@ -3295,7 +3296,10 @@ document.getElementById("editBookBtn").addEventListener("click", () => {
 
 document.getElementById("deleteBookBtn").addEventListener("click", async () => {
   if (!currentDetailId || !booksCol) return;
-  if (!confirm(t("Delete this book?"))) return;
+  const notes = String(allBooks.find(x => x.id === currentDetailId)?.notes || "").trim();
+  if (!confirm(t(notes.search(MOVED_REVIEW_RE) >= 0
+      ? "Delete this book? Its private notes include a review you moved there. They will be deleted too and can't be recovered."
+      : notes ? "Delete this book? Its private notes will be deleted too." : "Delete this book?"))) return;
   const deleting = deleteBook(currentDetailId);   // 先決定要刪哪一邊,再收掉暫存
   movingBooks.delete(currentDetailId);   // 剛切過隱藏就刪 → 別讓暫存的那份又冒出來
   await deleting;
@@ -3358,7 +3362,19 @@ async function hideBook(b, consent = NO_CONSENT) {
 }
 // 隱藏成功之後的收尾(書評在那筆交易裡已經收回);這裡失敗不擋隱藏,下次登入會補
 async function afterHide(b) {
-  await purgeHiddenActivity([b], () => true);
+  await Promise.all([purgeHiddenActivity([b], () => true), dropHiddenFav()]);
+}
+// 公開個人檔上的年度最愛是隱藏的書 → 拿掉。隱藏之後、每次登入各檢查一次
+const FAV_REMOVED = "This book was your favorite of the year on your public profile. It has been removed from there.";
+async function dropHiddenFav() {
+  const uid = currentUser?.uid, fav = myProfile.favBook;
+  if (!uid || !fav || !isHiddenKey(fav.key)) return;
+  try {
+    await withTimeout(db.collection("users").doc(uid).update({ favBook: null }));
+    if (currentUser?.uid !== uid) return;
+    if (myProfile.favBook === fav) myProfile.favBook = null;
+    showNote(t(FAV_REMOVED));
+  } catch (e) { console.warn("dropHiddenFav:", e.code || e); }
 }
 
 // ── 詢問:公開書評移到私人筆記 ──
@@ -4573,9 +4589,9 @@ document.getElementById("savePrivacyBtn").addEventListener("click", async () => 
     const q = $("pfFavSearch").value.trim().toLowerCase();
     const box = $("pfFavResults");
     if (!q) { box.innerHTML = ""; return; }
-    const hits = allBooks.filter(b =>
+    const hits = allBooks.filter(b => !b.hidden && (   // 年度最愛會放在公開個人檔上 → 隱藏的書不能選
       (b.title || "").toLowerCase().includes(q) ||
-      (b.author || "").toLowerCase().includes(q)
+      (b.author || "").toLowerCase().includes(q))
     ).slice(0, 6);
     box.innerHTML = hits.length ? hits.map(b => {
       const key = b.catalogKey || catalogKeyFor(b.title, b.author);
@@ -4628,6 +4644,10 @@ document.getElementById("savePrivacyBtn").addEventListener("click", async () => 
     const discordPublic = $("pfDiscordPublic").checked;
     if (!newName) { showErr(t("Name can't be empty.")); return; }
 
+    if (pickedFav && isHiddenKey(pickedFav.key)) {   // 視窗開著的時候,這本書被隱藏了
+      pickedFav = null; renderFav();
+      showNote(t(FAV_REMOVED));
+    }
     const patch = { bio, discord, discordPublic, favBook: pickedFav || null };
     const curName = (myProfile && myProfile.displayName) || "";
     let nameChanged = false;
@@ -5278,7 +5298,11 @@ const DICT = {
   "📖 No page data — your progress will be shown as <strong>{pct}%</strong>": { "zh-TW": "📖 沒有頁數資料,進度會顯示為 <strong>{pct}%</strong>" },
   "/ {n} pages": { "zh-TW": "/ {n} 頁" },
   "Started: {d}": { "zh-TW": "開始:{d}" }, "Finished: {d}": { "zh-TW": "讀完:{d}" },
-  "Delete this book?": { "zh-TW": "要刪除這本書嗎?" }, "Delete your review?": { "zh-TW": "要刪除你的評論嗎?" },
+  "Delete this book?": { "zh-TW": "要刪除這本書嗎?" },
+  "Delete this book? Its private notes will be deleted too.": { "zh-TW": "要刪除這本書嗎?這本書的私人筆記也會一起刪除。" },
+  "Delete this book? Its private notes include a review you moved there. They will be deleted too and can't be recovered.": { "zh-TW": "要刪除這本書嗎?私人筆記裡有你搬進來的書評,會一起刪除,刪了救不回來。" },
+  "This book was your favorite of the year on your public profile. It has been removed from there.": { "zh-TW": "這本書原本是你公開個人檔上的年度最愛,已經從那裡拿掉。" },
+  "Delete your review?": { "zh-TW": "要刪除你的評論嗎?" },
   "Failed to delete": { "zh-TW": "刪除失敗" },
   "Are you sure you want to sign out?": { "zh-TW": "確定要登出嗎？" },
   "✓ Library is up to date. No duplicates or missing covers found.": { "zh-TW": "✓ 書庫已是最新,沒有重複的書或缺少的封面。" },
