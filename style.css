@@ -1991,8 +1991,12 @@ body:has(.modal-overlay.open) .book-grid { overflow: hidden; }
 .priv-note { display: none; gap: 8px; font-size: var(--fs-13); line-height: 1.7; color: var(--ink-soft); }
 .priv-note .ic { flex: none; margin-top: 4px; color: var(--ink-faint); }
 .is-private .priv-note { display: flex; }
-.write-review.is-private :is(.write-review-title, #reviewerName, #reviewText, #reviewReadInfo),
-#finishReviewModal.is-private #finishReviewText { display: none; }
+.write-review.is-private :is(.write-review-title, #reviewerName, #reviewReadInfo),
+.write-review.is-private:not(.keep-draft) #reviewText,
+#finishReviewModal.is-private:not(.keep-draft) #finishReviewText { display: none; }
+/* 字打到一半書被隱藏了:文字欄留著,上面講清楚 */
+.draft-note { display: none; padding: 10px 12px; border-radius: var(--r-12); background: var(--paper); font-size: var(--fs-13); line-height: 1.7; color: var(--ink); }
+.keep-draft .draft-note { display: block; }
 .disc-hidden-note { margin-bottom: 8px; font-size: var(--fs-13); line-height: 1.6; color: var(--ink-soft); }
 .hid-list { max-height: 30vh; overflow-y: auto; padding-left: 20px; font-size: var(--fs-14); line-height: 1.7; color: var(--ink); }
 
