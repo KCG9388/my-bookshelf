@@ -24,7 +24,7 @@ vm.createContext(ctx);
 vm.runInContext([line(/^const NOTE_MAX\s*=.*$/m), line(/^const MOVED_REVIEW_RE = .*;$/m).replace("const", "var"),
   ...["movedReviewBlock", "appendReviewNote", "keepMovedReviews", "hasReviewText",
       "catalogKeyFor", "normIsbn13", "validISBN13", "validISBN10", "isbn10to13",
-      "currentKeys", "bookKeys", "nextOldKeys", "maybeSameBook", "hiddenActivityToDrop", "ratingToKeep", "diffNote", "countAfter",
+      "currentKeys", "bookKeys", "nextOldKeys", "maybeSameBook", "legacyKeysToCheck", "hiddenActivityToDrop", "ratingToKeep", "diffNote", "countAfter",
       "outcomeUnknown", "ownActivityToDrop"].map(grab)].join("\n"), ctx);
 const { movedReviewBlock: block, appendReviewNote: add, keepMovedReviews: keep, hasReviewText } = ctx;
 
@@ -86,7 +86,10 @@ eq("兩邊都沒作者、都沒 ISBN → 不猜", same({ author: "" }, { author:
 eq("他回答過不是同一本 → 不再問", same({ notKeys: ["k"] }, { author: "J.K. Rowling" }), false);
 
 // ── 動態、星等、書評數 ──
-const keys = new Set(["k"]), drop = (type, key, gone) => ctx.hiddenActivityToDrop({ type, bookKey: key }, keys, () => gone);
+const keys = new Set(["k", "old"]), drop = (type, key, gone) => ctx.hiddenActivityToDrop({ type, bookKey: key }, keys, gone ? [] : ["k", "old"], new Set(["k"]));
+eq("舊鑰匙還沒確認是同一本 → 三種動態都先不動,確認後才收", [drop("finished", "old", false), drop("now_reading", "old", false), drop("review", "old", false), drop("finished", "old", true), drop("review", "old", true)], [false, false, false, true, true]);
+const many = Array.from({ length: 80 }, (_, i) => `b${i}_other`);
+eq("候選:作者對得上的不會被擠掉,其餘最多 20 把", [ctx.legacyKeysToCheck([...many, "old_auth"], [{ author: "Auth" }])[0], ctx.legacyKeysToCheck([...many, "old_auth"], [{ author: "Auth" }]).length, ctx.legacyKeysToCheck(many, [{ author: "" }]).length], ["old_auth", 21, 20]);
 eq("讀完 / 正在讀一律收掉,書評要等公開書評確定不在", [drop("finished", "k", false), drop("now_reading", "k", false), drop("review", "k", false), drop("review", "k", true)], [true, true, false, true]);
 eq("別本書的動態不碰", [drop("finished", "z", true), drop("review", "z", true)], [false, false]);
 eq("現場隱藏 → 留公開的", [ctx.ratingToKeep(2, 5, 0, true), ctx.ratingToKeep(0, 5, 0, true), ctx.ratingToKeep(4, 4, 0, true)], [5, 5, 0]);
