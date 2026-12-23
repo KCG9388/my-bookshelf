@@ -8,6 +8,13 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
+    // 封鎖(2026-12):owner 這個人有沒有封鎖「現在發請求的人」。
+    // 沒登入一律算沒被封鎖(公開書架本來就誰都看得到,擋不住登出後再看)。
+    function blockedBy(owner) {
+      return request.auth != null
+        && exists(/databases/$(database)/documents/users/$(owner)/blocked/$(request.auth.uid));
+    }
+
     // ① 使用者公開檔案
     match /users/{uid} {
       allow read:           if true;
@@ -15,19 +22,22 @@ service cloud.firestore {
       // 更新:本人可改任何欄位;別人「只」能對 followerCount 做 ±1(追蹤計數,denormalized)
       allow update: if request.auth != null && (
         request.auth.uid == uid
-        || ( request.resource.data.diff(resource.data).affectedKeys().hasOnly(['followerCount'])
+        || ( !blockedBy(uid)   // 被這個人封鎖的帳號動不了他的粉絲數
+             && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['followerCount'])
              && request.resource.data.followerCount is int
              && request.resource.data.followerCount >= 0
              && ( request.resource.data.followerCount == resource.data.get('followerCount', 0) + 1
                || request.resource.data.followerCount == resource.data.get('followerCount', 0) - 1 ) )
       );
 
-      // 私人書架：本人永遠可讀寫;別人只有當本人 shelfPublic=true 才可讀
+      // 私人書架：本人永遠可讀寫;別人只有當本人 shelfPublic=true 才可讀;
+      // 被本人封鎖的登入帳號讀不到(登出後仍讀得到公開書架,這一點規則擋不住)
       match /books/{bookId} {
         allow write: if request.auth != null && request.auth.uid == uid;
         allow read:  if (request.auth != null && request.auth.uid == uid)
                      || (exists(/databases/$(database)/documents/users/$(uid))
-                         && get(/databases/$(database)/documents/users/$(uid)).data.shelfPublic == true);
+                         && get(/databases/$(database)/documents/users/$(uid)).data.shelfPublic == true
+                         && !blockedBy(uid));
         match /reviews/{rid} {
           allow read, write: if request.auth != null && request.auth.uid == uid;
         }
@@ -43,10 +53,26 @@ service cloud.firestore {
         allow read:  if true;
         allow write: if request.auth != null && request.auth.uid == uid;
       }
-      // 粉絲:某人把「自己」加進/移出我的粉絲名單(追蹤我時)
+      // 粉絲:某人把「自己」加進/移出我的粉絲名單(追蹤我時);
+      // 被我封鎖的人加不進來;我可以把任何人從自己的粉絲名單移掉(封鎖時用)
       match /followers/{followerUid} {
         allow read:  if true;
-        allow write: if request.auth != null && request.auth.uid == followerUid;
+        allow create, update: if request.auth != null && request.auth.uid == followerUid && !blockedBy(uid);
+        allow delete: if request.auth != null && (request.auth.uid == followerUid || request.auth.uid == uid);
+      }
+
+      // 封鎖名單:只有本人讀寫得到(被封鎖的人查不到自己有沒有被封鎖)
+      match /blocked/{targetUid} {
+        allow read, delete: if request.auth != null && request.auth.uid == uid;
+        allow create, update: if request.auth != null && request.auth.uid == uid
+                              && targetUid != uid
+                              && request.resource.data.keys().hasOnly(['displayName', 'tag', 'photoURL', 'createdAt'])
+                              && request.resource.data.get('displayName', '') is string
+                              && request.resource.data.get('displayName', '').size() <= 80
+                              && request.resource.data.get('tag', '') is string
+                              && request.resource.data.get('tag', '').size() <= 8
+                              && request.resource.data.get('photoURL', '') is string
+                              && request.resource.data.get('photoURL', '').size() <= 500;
       }
     }
 
@@ -67,10 +93,12 @@ service cloud.firestore {
         allow read:                   if true;
         allow create, update, delete: if request.auth != null && request.auth.uid == reviewerUid;
 
-        // 評論回覆:大家可讀,只能新增/改/刪自己寫的(uid 存在資料裡)
+        // 評論回覆:大家可讀,只能新增/改/刪自己寫的(uid 存在資料裡);
+        // 被這則評論的作者封鎖的人不能在底下回覆
         match /replies/{replyId} {
           allow read:   if true;
-          allow create: if request.auth != null && request.auth.uid == request.resource.data.uid;
+          allow create: if request.auth != null && request.auth.uid == request.resource.data.uid
+                        && !blockedBy(reviewerUid);
           allow update, delete: if request.auth != null && request.auth.uid == resource.data.uid;
         }
       }

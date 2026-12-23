@@ -47,7 +47,7 @@
   <link rel="dns-prefetch" href="https://books.google.com" />
   <link rel="dns-prefetch" href="https://books.googleusercontent.com" />
   <link rel="dns-prefetch" href="https://covers.openlibrary.org" />
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..800;1,9..144,400..800&family=Noto+Serif+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..800;1,9..144,400..800&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@500;700;900&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css?v=20261223a" />
 </head>
 <body>
@@ -67,7 +67,7 @@
     </video>
     <div class="ld-hero-veil" aria-hidden="true"></div>
     <div class="ld-hero-inner">
-      <div class="ld-eyebrow">✦ Social reading, built on trust</div>
+      <div class="ld-eyebrow">Social reading, built on trust</div>
       <h1 class="ld-headline" data-i18n-html="ld-headline">Find readers who <em>read like you</em></h1>
       <p class="ld-sub">Track your books, share reviews, and see how compatible another reader's taste is with yours — before you take their recommendations.</p>
       <div class="ld-cta-row">
@@ -85,27 +85,27 @@
       <div class="ld-mock-bar"><span></span><span></span><span></span></div>
       <div class="ldm-app">
         <aside class="ldm-side">
-          <div class="ldm-logo">Concento</div>
+          <div class="ldm-logo"><img src="assets/logo.png" alt="" /></div>
           <div class="ldm-group">Status</div>
-          <div class="ldm-pill active"><img src="icons/all.png" alt="" /><span>All</span></div>
-          <div class="ldm-pill"><img src="icons/now-reading.png" alt="" /><span>Now Reading</span></div>
-          <div class="ldm-pill"><img src="icons/want-to-read.png" alt="" /><span>Want to Read</span></div>
-          <div class="ldm-pill"><img src="icons/finished.png" alt="" /><span>Finished</span></div>
+          <div class="ldm-pill active"><svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-library"/></svg><span>All</span></div>
+          <div class="ldm-pill"><svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-book-open"/></svg><span>Now Reading</span></div>
+          <div class="ldm-pill"><svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-bookmark"/></svg><span>Want to Read</span></div>
+          <div class="ldm-pill"><svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-circle-check"/></svg><span>Finished</span></div>
           <div class="ldm-group ldm-gap">Year</div>
-          <div class="ldm-select"><span>All Years</span><span>▾</span></div>
+          <div class="ldm-select"><span>All Years</span><svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-chevron-down"/></svg></div>
           <div class="ldm-group ldm-gap">Genre</div>
-          <div class="ldm-select"><span>All Genres</span><span>▾</span></div>
+          <div class="ldm-select"><span>All Genres</span><svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-chevron-down"/></svg></div>
           <div class="ldm-group ldm-gap">Format</div>
-          <div class="ldm-select"><span>All Formats</span><span>▾</span></div>
-          <div class="ldm-side-btn">+ New Book</div>
-          <div class="ldm-side-btn ldm-side-btn-alt">⬆ Import Books</div>
+          <div class="ldm-select"><span>All Formats</span><svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-chevron-down"/></svg></div>
+          <div class="ldm-side-btn"><svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-plus"/></svg><span>New Book</span></div>
+          <div class="ldm-side-btn ldm-side-btn-alt"><svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-upload"/></svg><span>Import Books</span></div>
         </aside>
         <div class="ldm-main">
           <div class="ldm-top">
             <span class="ldm-tab active">My Shelf</span>
             <span class="ldm-tab">Explore</span>
             <span class="ldm-tab">Feed</span>
-            <div class="ldm-search">🔍 <span>Search books...</span></div>
+            <div class="ldm-search"><svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-search"/></svg><span>Search books...</span></div>
             <span class="ldm-count">104 books</span>
             <span class="ldm-avatar">DV</span>
           </div>
@@ -116,8 +116,7 @@
             <div class="book-title">The Shadow of the Wind</div>
             <div class="book-author">Carlos Ruiz Zafón</div>
             <div class="book-genre">Fiction</div>
-            <div class="progress-wrap"><div class="progress-bar"><div class="progress-fill" style="width:62%"></div></div><div class="progress-pct">62%</div></div>
-            <div class="book-status-row"><span class="status-badge status-Now Reading">Now Reading</span></div>
+            <div class="book-status-row"><span class="status-badge status-Now Reading">Now Reading</span><span class="progress-pct">62%</span><span class="progress-bar"><span class="progress-fill" style="width:62%"></span></span></div>
           </div>
         </div>
         <div class="book-card">
@@ -126,8 +125,7 @@
             <div class="book-title">Normal People</div>
             <div class="book-author">Sally Rooney</div>
             <div class="book-genre">Contemporary Fiction</div>
-            <div class="progress-wrap"><div class="progress-bar"><div class="progress-fill" style="width:28%"></div></div><div class="progress-pct">28%</div></div>
-            <div class="book-status-row"><span class="status-badge status-Now Reading">Now Reading</span></div>
+            <div class="book-status-row"><span class="status-badge status-Now Reading">Now Reading</span><span class="progress-pct">28%</span><span class="progress-bar"><span class="progress-fill" style="width:28%"></span></span></div>
           </div>
         </div>
         <div class="book-card">
@@ -136,8 +134,7 @@
             <div class="book-title">The Three-Body Problem</div>
             <div class="book-author">Liu Cixin</div>
             <div class="book-genre">Sci-Fi</div>
-            <div class="progress-wrap"><div class="progress-bar"><div class="progress-fill" style="width:76%"></div></div><div class="progress-pct">76%</div></div>
-            <div class="book-status-row"><span class="status-badge status-Now Reading">Now Reading</span></div>
+            <div class="book-status-row"><span class="status-badge status-Now Reading">Now Reading</span><span class="progress-pct">76%</span><span class="progress-bar"><span class="progress-fill" style="width:76%"></span></span></div>
           </div>
         </div>
         <div class="book-card">
@@ -146,7 +143,6 @@
             <div class="book-title">Circe</div>
             <div class="book-author">Madeline Miller</div>
             <div class="book-genre">Fantasy</div>
-            <div class="progress-wrap"><div class="progress-bar"><div class="progress-fill" style="width:100%"></div></div><div class="progress-pct">100%</div></div>
             <div class="book-status-row"><span class="status-badge status-Finished">Finished</span></div>
           </div>
         </div>
@@ -156,8 +152,7 @@
             <div class="book-title">Project Hail Mary</div>
             <div class="book-author">Andy Weir</div>
             <div class="book-genre">Sci-Fi</div>
-            <div class="progress-wrap"><div class="progress-bar"><div class="progress-fill" style="width:38%"></div></div><div class="progress-pct">38%</div></div>
-            <div class="book-status-row"><span class="status-badge status-Now Reading">Now Reading</span></div>
+            <div class="book-status-row"><span class="status-badge status-Now Reading">Now Reading</span><span class="progress-pct">38%</span><span class="progress-bar"><span class="progress-fill" style="width:38%"></span></span></div>
           </div>
         </div>
         <div class="book-card">
@@ -166,7 +161,6 @@
             <div class="book-title">Sapiens</div>
             <div class="book-author">Yuval Noah Harari</div>
             <div class="book-genre">Non-fiction</div>
-            <div class="progress-wrap"><div class="progress-bar"><div class="progress-fill" style="width:100%"></div></div><div class="progress-pct">100%</div></div>
             <div class="book-status-row"><span class="status-badge status-Finished">Finished</span></div>
           </div>
         </div>
@@ -176,7 +170,6 @@
             <div class="book-title">臺灣漫遊錄</div>
             <div class="book-author">楊双子</div>
             <div class="book-genre">歷史小說</div>
-            <div class="progress-wrap"></div>
             <div class="book-status-row"><span class="status-badge status-Want to Read">Want to Read</span></div>
           </div>
         </div>
@@ -186,7 +179,6 @@
             <div class="book-title">The Song of Achilles</div>
             <div class="book-author">Madeline Miller</div>
             <div class="book-genre">Fantasy</div>
-            <div class="progress-wrap"><div class="progress-bar"><div class="progress-fill" style="width:100%"></div></div><div class="progress-pct">100%</div></div>
             <div class="book-status-row"><span class="status-badge status-Finished">Finished</span></div>
           </div>
         </div>
@@ -196,7 +188,6 @@
             <div class="book-title">Piranesi</div>
             <div class="book-author">Susanna Clarke</div>
             <div class="book-genre">Fantasy</div>
-            <div class="progress-wrap"></div>
             <div class="book-status-row"><span class="status-badge status-Want to Read">Want to Read</span></div>
           </div>
         </div>
@@ -206,8 +197,7 @@
             <div class="book-title">Klara and the Sun</div>
             <div class="book-author">Kazuo Ishiguro</div>
             <div class="book-genre">Fiction</div>
-            <div class="progress-wrap"><div class="progress-bar"><div class="progress-fill" style="width:81%"></div></div><div class="progress-pct">81%</div></div>
-            <div class="book-status-row"><span class="status-badge status-Now Reading">Now Reading</span></div>
+            <div class="book-status-row"><span class="status-badge status-Now Reading">Now Reading</span><span class="progress-pct">81%</span><span class="progress-bar"><span class="progress-fill" style="width:81%"></span></span></div>
           </div>
         </div>
         <div class="book-card">
@@ -216,7 +206,6 @@
             <div class="book-title">The Night Circus</div>
             <div class="book-author">Erin Morgenstern</div>
             <div class="book-genre">Fantasy</div>
-            <div class="progress-wrap"><div class="progress-bar"><div class="progress-fill" style="width:100%"></div></div><div class="progress-pct">100%</div></div>
             <div class="book-status-row"><span class="status-badge status-Finished">Finished</span></div>
           </div>
         </div>
@@ -226,8 +215,7 @@
             <div class="book-title">Educated</div>
             <div class="book-author">Tara Westover</div>
             <div class="book-genre">Memoir</div>
-            <div class="progress-wrap"><div class="progress-bar"><div class="progress-fill" style="width:65%"></div></div><div class="progress-pct">65%</div></div>
-            <div class="book-status-row"><span class="status-badge status-Now Reading">Now Reading</span></div>
+            <div class="book-status-row"><span class="status-badge status-Now Reading">Now Reading</span><span class="progress-pct">65%</span><span class="progress-bar"><span class="progress-fill" style="width:65%"></span></span></div>
           </div>
         </div>
           </div>
@@ -294,9 +282,9 @@
             <span class="cp-title">Reading compatibility with Alex</span>
           </div>
           <div class="cp-facts">
-            <div class="cp-row">📚 12 books in common — Circe, Project Hail Mary, Klara and the Sun…</div>
-            <div class="cp-row">🎯 Rating agreement: <b>86%</b> (9 co-rated)</div>
-            <div class="cp-row">🔥 You both read niche: <b>Piranesi</b></div>
+            <div class="cp-row"><svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-library"/></svg><span>12 books in common — Circe, Project Hail Mary, Klara and the Sun…</span></div>
+            <div class="cp-row"><svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-target"/></svg><span>Rating agreement: <b>86%</b> (9 co-rated)</span></div>
+            <div class="cp-row"><svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-flame"/></svg><span>You both read niche: <b>Piranesi</b></span></div>
           </div>
         </div>
       </div>
@@ -327,7 +315,7 @@
 
 <!-- 右側 Header(只佔右側,透明共用背景) -->
 <header class="app-header" id="appHeader" style="display:none">
-  <button class="menu-btn" id="menuBtn" title="Menu" aria-label="Menu">☰</button>
+  <button class="menu-btn" id="menuBtn" title="Menu" aria-label="Menu"><svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-menu"/></svg></button>
   <nav class="nav-tabs">
     <button class="nav-tab active" data-view="shelf" data-i18n>My Shelf</button>
     <button class="nav-tab" data-view="explore" data-i18n>Explore</button>
@@ -335,9 +323,9 @@
   </nav>
 
   <div class="hdr-search">
-    <span class="hdr-search-icon">🔍</span>
+    <span class="hdr-search-icon"><svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-search"/></svg></span>
     <input class="search-input" id="searchInput" type="text" placeholder="Search books..." />
-    <button class="hdr-search-clear" id="searchClear" type="button" aria-label="Clear search" style="display:none">✕</button>
+    <button class="hdr-search-clear" id="searchClear" type="button" aria-label="Clear search" style="display:none"><svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-x"/></svg></button>
   </div>
 
   <div class="hdr-actions">
@@ -345,7 +333,7 @@
 
     <!-- 排序 / 版本:收進右上角浮層 -->
     <div class="sort-pop-wrap shelf-only">
-      <button class="icon-btn" id="sortToggleBtn" title="Sort & filter">⇅</button>
+      <button class="icon-btn" id="sortToggleBtn" title="Sort & filter" aria-label="Sort &amp; filter"><svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-arrow-up-down"/></svg></button>
       <div class="sort-popover" id="sortPopover" style="display:none">
         <div class="sort-row">
           <label data-i18n>Sort by</label>
@@ -363,9 +351,9 @@
       </div>
     </div>
 
-    <button class="icon-btn refresh-btn" id="refreshBtn" title="Refresh library">↻</button>
-    <button class="icon-btn" id="openPrivacyBtn" title="Privacy">⚙</button>
-    <button class="lang-toggle" id="langToggle" title="Switch language">中</button>
+    <button class="icon-btn refresh-btn" id="refreshBtn" title="Refresh library" aria-label="Refresh library"><svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-refresh-cw"/></svg></button>
+    <button class="icon-btn" id="openPrivacyBtn" title="Privacy settings" aria-label="Privacy settings"><svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-settings"/></svg></button>
+    <button class="lang-toggle" id="langToggle" title="Switch language" aria-label="Switch language">中</button>
     <div class="user-info" id="userInfo" style="display:none">
       <div class="user-avatar-sm" id="userAvatarSm"></div>
       <span class="user-display-name" id="userDisplayName"></span>
@@ -384,12 +372,12 @@
   <div class="sidebar-section shelf-only">
     <div class="sidebar-label">Status</div>
     <ul class="filter-list" id="statusFilter">
-      <li class="active" data-filter="all"><img class="status-icon" src="icons/all.png" alt=""/><span>All</span></li>
-      <li data-filter="Now Reading"><img class="status-icon" src="icons/now-reading.png" alt=""/><span>Now Reading</span></li>
-      <li data-filter="TBR"><img class="status-icon" src="icons/tbr.png" alt=""/><span>TBR</span></li>
-      <li data-filter="Want to Read"><img class="status-icon" src="icons/want-to-read.png" alt=""/><span>Want to Read</span></li>
-      <li data-filter="Finished"><img class="status-icon" src="icons/finished.png" alt=""/><span>Finished</span></li>
-      <li data-filter="DNF"><img class="status-icon" src="icons/dnf.png" alt=""/><span>DNF</span></li>
+      <li class="active" data-filter="all"><svg class="ic status-icon" aria-hidden="true"><use href="assets/icons.svg#i-library"/></svg><span>All</span></li>
+      <li data-filter="Now Reading"><svg class="ic status-icon" aria-hidden="true"><use href="assets/icons.svg#i-book-open"/></svg><span>Now Reading</span></li>
+      <li data-filter="TBR"><svg class="ic status-icon" aria-hidden="true"><use href="assets/icons.svg#i-book-marked"/></svg><span>TBR</span></li>
+      <li data-filter="Want to Read"><svg class="ic status-icon" aria-hidden="true"><use href="assets/icons.svg#i-bookmark"/></svg><span>Want to Read</span></li>
+      <li data-filter="Finished"><svg class="ic status-icon" aria-hidden="true"><use href="assets/icons.svg#i-circle-check"/></svg><span>Finished</span></li>
+      <li data-filter="DNF"><svg class="ic status-icon" aria-hidden="true"><use href="assets/icons.svg#i-circle-slash"/></svg><span>DNF</span></li>
     </ul>
   </div>
 
@@ -410,16 +398,16 @@
     </select>
   </div>
 
-  <button class="filter-clear-btn shelf-only" id="clearFiltersBtn" style="display:none">✕ Clear filters</button>
+  <button class="filter-clear-btn shelf-only" id="clearFiltersBtn" style="display:none"><svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-x"/></svg><span>Clear filters</span></button>
 
   <!-- 手機抽屜:排序/重整/語言/設定/書數的落腳處(桌面隱藏)-->
   <div class="drawer-only" id="drawerTools"></div>
 
-  <button class="add-btn shelf-only" id="openAddModal">+ New Book</button>
-  <button class="import-btn shelf-only" id="openImportModal">⬆ Import Books</button>
+  <button class="add-btn shelf-only" id="openAddModal"><svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-plus"/></svg><span>New Book</span></button>
+  <button class="import-btn shelf-only" id="openImportModal"><svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-upload"/></svg><span>Import Books</span></button>
 
-  <button class="fb-sidebar-btn" id="feedbackFab" aria-label="Feedback"><span class="fb-fab-icon">💬</span><span class="fb-fab-label">Feedback</span></button>
-  <button class="fb-sidebar-btn" id="changelogFab" aria-label="What's New"><span class="fb-fab-icon">📋</span><span class="fb-fab-label">What's New</span></button>
+  <button class="fb-sidebar-btn" id="feedbackFab" aria-label="Feedback"><span class="fb-fab-icon"><svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-message-square"/></svg></span><span class="fb-fab-label">Feedback</span></button>
+  <button class="fb-sidebar-btn" id="changelogFab" aria-label="What's New"><span class="fb-fab-icon"><svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-newspaper"/></svg></span><span class="fb-fab-label">What's New</span></button>
 
   <div class="sidebar-footer">
     <div class="sidebar-footer-links">
@@ -442,8 +430,8 @@
     <div class="book-grid" id="bookGrid">
       <div class="loading">Loading...</div>
     </div>
-    <button class="shelf-flip flip-prev" id="flipPrevBtn" aria-label="Scroll left">‹</button>
-    <button class="shelf-flip flip-next" id="flipNextBtn" aria-label="Scroll right">›</button>
+    <button class="shelf-flip flip-prev" id="flipPrevBtn" aria-label="Scroll left"><svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-chevron-left"/></svg></button>
+    <button class="shelf-flip flip-next" id="flipNextBtn" aria-label="Scroll right"><svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-chevron-right"/></svg></button>
     <div class="shelf-bottombar" id="shelfBottomBar" style="display:none">
       <div class="pagination" id="pagination"></div>
       <span class="scroll-ind"><span class="scroll-ind-thumb" id="scrollIndThumb"></span></span>
@@ -455,13 +443,14 @@
     <div class="public-header" id="publicBanner">
       <div class="ph-top">
         <div class="ph-gauge" id="phGauge" style="display:none"></div>
-        <button class="ph-avatar" id="publicAvatarBtn" style="display:none" title="View profile"></button>
+        <button class="ph-avatar" id="publicAvatarBtn" style="display:none" title="View profile" aria-label="View profile"></button>
         <div class="ph-id">
           <div class="ph-name" id="phName"></div>
           <div class="ph-sub" id="phSub"></div>
         </div>
         <button class="pb-follow" id="publicFollowBtn" style="display:none">Follow</button>
-        <button class="pb-back" id="publicBackBtn">Back to Explore</button>
+        <button class="pb-back" id="publicBackBtn"><svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-arrow-left"/></svg><span>Back to Explore</span></button>
+        <button class="icon-btn" id="publicMoreBtn" style="display:none" title="More options" aria-label="More options" aria-haspopup="menu"><svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-ellipsis"/></svg></button>
       </div>
       <div class="ph-facts" id="phFacts" style="display:none"></div>
     </div>
@@ -477,7 +466,7 @@
     <!-- 書評人子頁:搜尋 + 人氣排序清單 -->
     <div id="exPeople">
       <div class="people-search-wrap">
-        <span class="ps-icon">🔍</span>
+        <span class="ps-icon"><svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-search"/></svg></span>
         <input type="text" id="peopleSearch" class="people-search" placeholder="Search curators..." />
       </div>
       <div class="people-grid" id="peopleGrid"><div class="loading">Loading...</div></div>
@@ -516,11 +505,11 @@
 
 <!-- 右下角:書卡縮放(resize icon + 三角拖曳條 + −/+)-->
 <div class="zoom-dock" id="zoomDock">
-  <button class="zoom-dock-btn" id="zoomOutBtn" title="Smaller cards">−</button>
+  <button class="zoom-dock-btn" id="zoomOutBtn" title="Smaller cards" aria-label="Smaller cards"><svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-minus"/></svg></button>
   <div class="zoom-wedge">
-    <input type="range" id="zoomRange" min="120" max="260" step="2" value="160" />
+    <input type="range" id="zoomRange" aria-label="Card size" min="120" max="260" step="2" value="160" />
   </div>
-  <button class="zoom-dock-btn" id="zoomInBtn" title="Larger cards">+</button>
+  <button class="zoom-dock-btn" id="zoomInBtn" title="Larger cards" aria-label="Larger cards"><svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-plus"/></svg></button>
 </div>
 
 </div><!-- /app-body -->
@@ -529,13 +518,13 @@
 <div class="screenshot-overlay" id="screenshotOverlay" style="display:none">
   <div class="screenshot-toolbar">
     <span>Drag to select the area you want as the cover</span>
-    <button id="screenshotCancel">✕ Cancel</button>
+    <button id="screenshotCancel"><svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-x"/></svg><span>Cancel</span></button>
   </div>
   <canvas id="screenshotCanvas"></canvas>
   <div class="screenshot-selection" id="screenshotSelection" style="display:none"></div>
   <div class="screenshot-confirm" id="screenshotConfirm" style="display:none">
-    <button id="screenshotUse">✓ Use this area</button>
-    <button id="screenshotRetry">↺ Re-select</button>
+    <button id="screenshotUse"><svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-check"/></svg><span>Use this area</span></button>
+    <button id="screenshotRetry"><svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-rotate-ccw"/></svg><span>Re-select</span></button>
   </div>
 </div>
 
@@ -544,7 +533,7 @@
   <div class="bsr-panel">
     <div class="bsr-head">
       <span class="bsr-head-title">Pick the right book:</span>
-      <button class="modal-close" id="bsrClose">✕</button>
+      <button class="modal-close" id="bsrClose" aria-label="Close"><svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-x"/></svg></button>
     </div>
     <div class="bsr-grid" id="bsrGrid"></div>
   </div>
@@ -553,8 +542,8 @@
 <!-- Cover fetch toast -->
 <div class="cover-fetch-toast" id="coverFetchToast">
   <div class="toast-header">
-    <span class="toast-title">🔍 Fetching covers...</span>
-    <button class="toast-close" id="toastClose">✕</button>
+    <span class="toast-title">Fetching covers...</span>
+    <button class="toast-close" id="toastClose" aria-label="Close"><svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-x"/></svg></button>
   </div>
   <div class="toast-progress-bar"><div class="toast-progress-fill" id="toastFill"></div></div>
   <div class="toast-label" id="toastLabel"></div>
@@ -565,7 +554,7 @@
   <div class="modal">
     <div class="modal-header">
       <h2>Add Book</h2>
-      <button class="modal-close" id="closeAddModal">✕</button>
+      <button class="modal-close" id="closeAddModal" aria-label="Close"><svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-x"/></svg></button>
     </div>
 
     <div class="search-book-row">
@@ -587,26 +576,26 @@
             <input type="hidden" id="coverUrl" />
             <input type="hidden" id="bookIsbn" />
             <!-- Change button -->
-            <button type="button" class="btn-change-cover" id="btnChangeCover">🖼 Change Cover</button>
-            <button type="button" class="btn-refetch" id="refetchCoverBtn" title="Re-search cover">🔄 Re-fetch</button>
+            <button type="button" class="btn-change-cover" id="btnChangeCover"><svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-image"/></svg><span>Change Cover</span></button>
+            <button type="button" class="btn-refetch" id="refetchCoverBtn" title="Re-search cover"><svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-refresh-cw"/></svg><span>Re-fetch</span></button>
           </div>
 
           <!-- Cover Picker Panel -->
           <div class="cover-picker-panel" id="coverPickerPanel" style="display:none">
             <div class="picker-tabs">
-              <button class="picker-tab active" data-tab="upload">📁 Upload</button>
-              <button class="picker-tab" data-tab="link">🔗 Link</button>
-              <button class="picker-tab" data-tab="screenshot">✂️ Screenshot</button>
-              <button class="picker-tab" data-tab="gallery">🎨 Gallery</button>
+              <button class="picker-tab active" data-tab="upload"><svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-file-up"/></svg><span>Upload</span></button>
+              <button class="picker-tab" data-tab="link"><svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-link"/></svg><span>Link</span></button>
+              <button class="picker-tab" data-tab="screenshot"><svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-crop"/></svg><span>Screenshot</span></button>
+              <button class="picker-tab" data-tab="gallery"><svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-palette"/></svg><span>Gallery</span></button>
             </div>
 
             <!-- Upload -->
             <div class="picker-pane" id="pane-upload">
               <div class="upload-drop-zone" id="coverDropZone">
-                <div class="upload-icon">📂</div>
-                <div data-i18n-html="cover-upload-browse">Drag &amp; drop or <label for="coverFileInput" style="color:#5A7052;cursor:pointer;text-decoration:underline">click to browse</label></div>
+                <div class="upload-icon"><svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-upload"/></svg></div>
+                <div data-i18n-html="cover-upload-browse">Drag &amp; drop or <label for="coverFileInput" class="upload-browse">click to browse</label></div>
                 <input type="file" id="coverFileInput" accept="image/*" style="display:none"/>
-                <div style="font-size:11.5px;color:#8A8270;margin-top:4px">or Ctrl+V to paste an image</div>
+                <div class="pane-hint">or Ctrl+V to paste an image</div>
               </div>
             </div>
 
@@ -621,20 +610,20 @@
                 <input type="text" id="coverLinkInput" placeholder="Paste an image URL..." />
                 <button id="coverLinkSubmit">Submit</button>
               </div>
-              <div style="font-size:12px;color:#8A8270;margin-top:6px;line-height:1.5">Paste the image's URL (not the product page). Right-click a book's cover image, choose Copy image address, then paste it above.</div>
+              <div class="pane-hint">Paste the image's URL (not the product page). Right-click a book's cover image, choose Copy image address, then paste it above.</div>
             </div>
 
             <!-- Screenshot -->
             <div class="picker-pane" id="pane-screenshot" style="display:none">
               <div class="screenshot-pane">
                 <div class="screenshot-desc">Capture any area of your screen as a book cover.</div>
-                <button id="startScreenshotBtn">📸 Start Screen Capture</button>
+                <button id="startScreenshotBtn"><svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-camera"/></svg><span>Start Screen Capture</span></button>
                 <div class="screenshot-note" data-i18n-html="cover-screenshot-note">Your browser will ask which window/screen to share.<br/>After capture, drag to select the area you want.</div>
               </div>
             </div>
 
             <div class="picker-footer">
-              <button class="picker-remove-btn" id="pickerRemoveBtn">🗑 Remove cover</button>
+              <button class="picker-remove-btn" id="pickerRemoveBtn"><svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-trash-2"/></svg><span>Remove cover</span></button>
               <button class="picker-close-btn" id="pickerCloseBtn">Close</button>
             </div>
           </div>
@@ -719,7 +708,7 @@
 <!-- 書籍詳情 / 編輯 Modal -->
 <div class="modal-overlay" id="detailModal">
   <div class="modal modal-detail">
-    <button class="modal-close detail-close" id="closeDetailModal">✕</button>
+    <button class="modal-close detail-close" id="closeDetailModal" aria-label="Close"><svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-x"/></svg></button>
     <div class="detail-body">
       <div class="detail-cover-col">
         <img id="detailCover" src="" alt="cover" />
@@ -744,7 +733,7 @@
             <input type="number" id="detailProgressPct" min="0" max="100" style="display:none" />
             <span id="detailPctSign" style="display:none">%</span>
             <button id="updatePageBtn">Update</button>
-            <button id="markDoneBtn" class="mark-done-btn">✓ Finished</button>
+            <button id="markDoneBtn" class="mark-done-btn"><svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-check"/></svg><span data-i18n-html="mark-done">Finished</span></button>
           </div>
         </div>
       </div>
@@ -758,7 +747,7 @@
         <div class="detail-actions">
           <button class="btn-edit detail-shelf-only" id="editBookBtn">Edit</button>
           <button class="btn-delete detail-shelf-only" id="deleteBookBtn">Delete</button>
-          <button class="btn-add-shelf" id="addToShelfBtn" style="display:none">➕ Add to My Shelf</button>
+          <button class="btn-add-shelf" id="addToShelfBtn" style="display:none"><svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-plus"/></svg><span>Add to My Shelf</span></button>
           <button class="btn-hide-toggle detail-shelf-only" id="toggleHideBtn" type="button" title="Hide this book from others">
             <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"/>
@@ -804,7 +793,7 @@
 
       <!-- Write a review:置頂引導填寫(有自己的評論時由 JS 隱藏) -->
       <div class="write-review">
-        <div class="write-review-title">✍️ Write a Review</div>
+        <div class="write-review-title">Write a Review</div>
         <div class="review-form">
           <input type="text" id="reviewerName" placeholder="Your name or nickname" maxlength="30" />
           <div class="star-picker-wrap">
@@ -823,7 +812,7 @@
 
     <!-- 讀書會討論 -->
     <div class="discussion-section">
-      <div class="discussion-title">💬 Book Club Discussion</div>
+      <div class="discussion-title">Book Club Discussion</div>
       <div class="disc-progress-row" id="discProgressRow" style="display:none">
         <label class="disc-progress-label">I've read up to:</label>
         <select id="discussionProgress"></select>
@@ -844,11 +833,11 @@
 <div class="modal-overlay" id="privacyModal">
   <div class="modal modal-privacy">
     <div class="modal-header">
-      <h2>⚙ Privacy</h2>
-      <button class="modal-close" id="closePrivacyModal">✕</button>
+      <h2 data-i18n-html="privacy-title">Privacy</h2>
+      <button class="modal-close" id="closePrivacyModal" aria-label="Close"><svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-x"/></svg></button>
     </div>
     <div class="privacy-body">
-      <p class="privacy-intro">Your shelf is public by default, so readers with similar taste can find you. Switch it off below to make it private.</p>
+      <p class="privacy-intro">When your shelf is public, readers with similar taste can find you. You can change this anytime.</p>
 
       <label class="privacy-row">
         <div class="privacy-text">
@@ -866,7 +855,12 @@
         <input type="checkbox" id="prefShowReading" class="privacy-switch" />
       </label>
 
-      <div class="privacy-note">📌 Your public ratings/reviews are always public regardless of this setting — they only disappear if you delete them.</div>
+      <div class="privacy-note"><svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-pin"/></svg><span>Your public ratings/reviews are always public regardless of this setting — they only disappear if you delete them.</span></div>
+
+      <div class="blk-sec">
+        <h3 class="privacy-name">Blocked readers</h3>
+        <div class="blk-list" id="blkList"></div>
+      </div>
     </div>
     <div class="modal-footer">
       <button class="btn-cancel" id="cancelPrivacy">Cancel</button>
@@ -876,11 +870,11 @@
 </div>
 
 <!-- Profile Settings Modal(版本A:堆疊式個人檔案設定，右上角點名字進入)-->
-<div class="modal-overlay" id="profileModal" style="z-index:200">
+<div class="modal-overlay" id="profileModal" style="z-index:var(--z-modal-top)">
   <div class="modal modal-profile">
     <div class="modal-header">
       <h2>Profile settings</h2>
-      <button class="modal-close" id="closeProfileModal">✕</button>
+      <button class="modal-close" id="closeProfileModal" aria-label="Close"><svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-x"/></svg></button>
     </div>
     <div class="profile-body">
 
@@ -916,7 +910,7 @@
         <div class="pf-fav-picked" id="pfFavPicked" style="display:none">
           <img id="pfFavCover" alt="" />
           <span class="pf-fav-title" id="pfFavTitle"></span>
-          <button class="pf-fav-clear" id="pfFavClear" title="Remove">✕</button>
+          <button class="pf-fav-clear" id="pfFavClear" title="Remove" aria-label="Remove"><svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-x"/></svg></button>
         </div>
         <input type="text" id="pfFavSearch" placeholder="Search your shelf…" />
         <div class="pf-fav-results" id="pfFavResults"></div>
@@ -949,9 +943,10 @@
 </div>
 
 <!-- Public Profile Modal(唯讀:看別人的個人檔案)-->
-<div class="modal-overlay" id="publicProfileModal" style="z-index:200">
+<div class="modal-overlay" id="publicProfileModal" style="z-index:var(--z-modal-top)">
   <div class="modal modal-pubprofile">
-    <button class="modal-close pp-close" id="closePublicProfile">✕</button>
+    <button class="modal-close pp-more" id="ppMoreBtn" title="More options" aria-label="More options" aria-haspopup="menu"><svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-ellipsis"/></svg></button>
+    <button class="modal-close pp-close" id="closePublicProfile" aria-label="Close"><svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-x"/></svg></button>
     <div class="pp-body">
       <div class="pp-avatar" id="ppAvatar"></div>
       <div class="pp-name" id="ppName"></div>
@@ -967,6 +962,7 @@
       <div class="pp-discord" id="ppDiscord" style="display:none">
         <span class="pp-discord-tag">Discord</span><b id="ppDiscordVal"></b>
       </div>
+      <div class="pp-muted" id="ppMuted"></div>
       <button class="btn-save pp-shelf-btn" id="ppShelfBtn">View shelf</button>
     </div>
   </div>
@@ -977,7 +973,7 @@
   <div class="modal modal-shared">
     <div class="modal-header">
       <h2 id="sharedReviewsTitle">Shared books</h2>
-      <button class="modal-close" id="closeSharedReviews">✕</button>
+      <button class="modal-close" id="closeSharedReviews" aria-label="Close"><svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-x"/></svg></button>
     </div>
     <div class="shared-reviews-body" id="sharedReviewsBody"></div>
   </div>
@@ -987,8 +983,8 @@
 <div class="modal-overlay" id="importModal">
   <div class="modal modal-import">
     <div class="modal-header">
-      <h2>⬆ Import Books</h2>
-      <button class="modal-close" id="closeImportModal">✕</button>
+      <h2>Import Books</h2>
+      <button class="modal-close" id="closeImportModal" aria-label="Close"><svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-x"/></svg></button>
     </div>
 
     <div class="import-body">
@@ -997,7 +993,7 @@
         <button class="import-tab active" data-src="goodreads">Goodreads</button>
         <button class="import-tab" data-src="notion">Notion</button>
         <button class="import-tab" data-src="generic">CSV / TXT</button>
-        <button class="import-tab" data-src="web">🌐 Web Page</button>
+        <button class="import-tab" data-src="web">Web Page</button>
       </div>
 
       <!-- 各來源說明 -->
@@ -1014,7 +1010,7 @@
           <li>Upload the <code>.csv</code> below</li>
         </ol>
         <div class="instruction-note" data-i18n-html="import-cols">
-          ⚠️ Your database needs these columns:<br/>
+          <svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-triangle-alert"/></svg> Your database needs these columns:<br/>
           <code>Title</code>, <code>Author</code>, <code>Status</code>, <code>Total Pages</code>, <code>Current Page</code>, <code>Genre</code>, <code>Date Finished</code>
         </div>
       </div>
@@ -1025,7 +1021,7 @@
           <li>Using Excel? Save as <strong>CSV</strong> first (.xls is not supported directly)</li>
         </ol>
         <div class="instruction-note">
-          <a href="#" id="downloadSampleCsv">⬇ Download sample CSV template</a>
+          <a href="#" id="downloadSampleCsv"><svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-download"/></svg><span>Download sample CSV template</span></a>
         </div>
       </div>
       <div class="import-instructions import-src" data-pane="web" style="display:none">
@@ -1038,7 +1034,7 @@
 
       <!-- 上傳區(檔案類分頁共用)-->
       <div class="import-upload-area" id="importDropZone">
-        <div class="upload-icon">📂</div>
+        <div class="upload-icon"><svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-upload"/></svg></div>
         <div class="upload-text">Drag &amp; drop your CSV file here<br/><span>or click to browse</span></div>
         <input type="file" id="importFileInput" accept=".csv,.txt" style="display:none" />
       </div>
@@ -1098,7 +1094,7 @@
         <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
         <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
       </svg>
-      Continue with Google
+      <span>Continue with Google</span>
     </button>
 
     <div class="auth-divider"><span>or continue with email</span></div>
@@ -1147,7 +1143,7 @@
 <div class="modal-overlay" id="verifyModal">
   <div class="modal modal-auth">
     <div class="auth-brand">
-      <div class="auth-brand-icon">📧</div>
+      <div class="auth-brand-icon"><svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-mail"/></svg></div>
       <div class="auth-brand-name">Verify your email</div>
       <div class="auth-brand-sub" id="verifySub">We sent a verification link to your email.</div>
     </div>
@@ -1162,12 +1158,36 @@
   </div>
 </div>
 
-<!-- 首本書一次性提示:告知書架預設公開 -->
+<!-- 新帳號:選書架公開或私密(不能點背景 / Esc / 上一頁關掉,沒有預選)-->
+<div class="modal-overlay" id="visModal">
+  <div class="modal modal-vis" role="dialog" aria-modal="true" aria-labelledby="visTitle" tabindex="-1">
+    <h2 class="vis-title" id="visTitle">Should your shelf be public?</h2>
+    <div class="vis-opts" role="radiogroup" aria-labelledby="visTitle">
+      <label class="vis-opt">
+        <input type="radio" name="visChoice" value="public" />
+        <span class="vis-name"><svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-globe"/></svg><span>Public shelf</span></span>
+        <span class="vis-desc">Other readers can see your shelf (books, status, progress) and compare reading similarity with you. You'll also appear in Explore.</span>
+      </label>
+      <label class="vis-opt">
+        <input type="radio" name="visChoice" value="private" />
+        <span class="vis-name"><svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-lock"/></svg><span>Private shelf</span></span>
+        <span class="vis-desc">Only you can see your shelf. You won't appear in Explore, and others can't compare reading similarity with you.</span>
+      </label>
+    </div>
+    <p class="vis-note">Either way: the reviews, replies and discussion comments you write are public, and books you mark as hidden are only ever visible to you. You can change this anytime in Settings.</p>
+    <div class="vis-foot">
+      <div class="fb-status" id="visStatus" role="status"></div>
+      <button class="btn-save" id="visConfirm" disabled>Confirm</button>
+    </div>
+  </div>
+</div>
+
+<!-- 首本書一次性提示:告知書架預設公開(2026-12 以前註冊、當時預設公開的帳號才會看到)-->
 <div class="modal-overlay" id="shelfPublicNoticeModal">
   <div class="modal modal-feedback">
     <div class="modal-header">
       <h2 data-i18n>Your shelf is public</h2>
-      <button class="modal-close" id="shelfNoticeClose" aria-label="Close">✕</button>
+      <button class="modal-close" id="shelfNoticeClose" aria-label="Close"><svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-x"/></svg></button>
     </div>
     <div class="fb-body">
       <p class="fb-intro" data-i18n>Heads up — your shelf is public by default, so readers with similar taste can discover you and you can find each other's books. You can make it private anytime in Settings.</p>
@@ -1181,8 +1201,8 @@
 <div class="modal-overlay" id="finishReviewModal">
   <div class="modal modal-feedback">
     <div class="modal-header">
-      <h2 data-i18n>You finished a book! 🎉</h2>
-      <button class="modal-close" id="finishReviewClose" aria-label="Close">✕</button>
+      <h2 data-i18n>You finished a book!</h2>
+      <button class="modal-close" id="finishReviewClose" aria-label="Close"><svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-x"/></svg></button>
     </div>
     <div class="fb-body">
       <p class="fb-intro" id="finishReviewBookTitle"></p>
@@ -1202,7 +1222,7 @@
   <div class="modal modal-feedback">
     <div class="modal-header">
       <h2 data-i18n>Feedback</h2>
-      <button class="modal-close" id="feedbackClose" aria-label="Close">✕</button>
+      <button class="modal-close" id="feedbackClose" aria-label="Close"><svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-x"/></svg></button>
     </div>
     <div class="fb-body">
       <p class="fb-intro" data-i18n>Spotted a bug or have an idea? Tell us — we read every message.</p>
@@ -1219,13 +1239,77 @@
   <div class="modal modal-feedback modal-changelog">
     <div class="modal-header">
       <h2 data-i18n>What's New</h2>
-      <button class="modal-close" id="changelogClose" aria-label="Close">✕</button>
+      <button class="modal-close" id="changelogClose" aria-label="Close"><svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-x"/></svg></button>
     </div>
     <div class="fb-body">
       <p class="fb-intro" data-i18n>Recent updates to Concento.</p>
       <div id="changelogList" class="changelog-list"></div>
     </div>
   </div>
+</div>
+
+<!-- 封鎖確認 -->
+<div class="modal-overlay" id="blkModal">
+  <div class="modal modal-feedback" role="dialog" aria-modal="true" aria-labelledby="blkTitle">
+    <div class="modal-header"><h2 class="blk-title" id="blkTitle" data-user-text></h2></div>
+    <div class="fb-body">
+      <div class="blk-effects">
+        <p>Once blocked:</p>
+        <ul>
+          <li>You won't see their reviews, comments or activity anymore.</li>
+          <li>While signed in, they can't see your shelf, follow you, or reply to your reviews.</li>
+          <li>They can still see your public reviews and comments, and a public shelf can still be viewed by anyone who is signed out.</li>
+        </ul>
+        <p>They won't be notified. You can unblock them anytime in Settings.</p>
+      </div>
+      <div class="fb-status" id="blkStatus" role="status"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" id="blkCancel">Cancel</button>
+      <button class="btn-delete" id="blkOk">Block</button>
+    </div>
+  </div>
+</div>
+
+<!-- 檢舉 -->
+<div class="modal-overlay" id="rptModal">
+  <div class="modal modal-feedback" role="dialog" aria-modal="true" aria-labelledby="rptTitle">
+    <div class="modal-header">
+      <h2 id="rptTitle">Report</h2>
+      <button class="modal-close" id="rptClose" aria-label="Close"><svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-x"/></svg></button>
+    </div>
+    <div class="fb-body" id="rptForm">
+      <div class="rpt-target">
+        <div><span class="rpt-label">You're reporting</span> <b id="rptWho" data-user-text></b></div>
+        <p class="rpt-quote" id="rptQuote" data-user-text></p>
+      </div>
+      <fieldset class="rpt-reasons">
+        <legend><span>What's wrong with it?</span></legend>
+        <label><input type="radio" name="rptReason" value="spam" /><span>Spam or advertising</span></label>
+        <label><input type="radio" name="rptReason" value="harassment" /><span>Harassment or personal attack</span></label>
+        <label><input type="radio" name="rptReason" value="hate" /><span>Hate or discrimination</span></label>
+        <label><input type="radio" name="rptReason" value="sexual" /><span>Sexual or inappropriate content</span></label>
+        <label><input type="radio" name="rptReason" value="privacy" /><span>Shares someone's personal information</span></label>
+        <label><input type="radio" name="rptReason" value="copyright" /><span>Copyright infringement</span></label>
+        <label><input type="radio" name="rptReason" value="other" /><span>Something else</span></label>
+      </fieldset>
+      <textarea id="rptNote" rows="2" maxlength="500" placeholder="Anything else we should know? (optional)" aria-label="Anything else we should know? (optional)"></textarea>
+      <div class="fb-status" id="rptStatus" role="status"></div>
+      <button class="fb-send" id="rptSend" disabled>Send report</button>
+    </div>
+    <div class="fb-body rpt-done" id="rptDone" style="display:none">
+      <svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-circle-check"/></svg>
+      <p id="rptDoneMsg" role="status"></p>
+      <button class="fb-send" id="rptDoneBtn">Done</button>
+      <button class="fb-textlink" id="rptAlsoMute">Also block this person</button>
+    </div>
+  </div>
+</div>
+
+<!-- ⋯ 選單(全站共用一個,位置由 app.js 算)-->
+<div class="more-menu" id="moreMenu" role="menu">
+  <button class="more-item" id="moreReport" role="menuitem"></button>
+  <button class="more-item" id="moreMute" role="menuitem"></button>
 </div>
 
 <!-- Firebase SDK -->
