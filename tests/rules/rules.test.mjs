@@ -10,7 +10,7 @@ import {
 } from "@firebase/rules-unit-testing";
 import {
   doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, addDoc, collection,
-  increment, serverTimestamp, runTransaction, writeBatch, query, orderBy,
+  increment, serverTimestamp, deleteField, runTransaction, writeBatch, query, orderBy,
 } from "firebase/firestore";
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -232,6 +232,61 @@ await ok  ("回覆公開可讀(沒變)",              getDocs(collection(anon, "
 // 檢舉走既有的意見回饋(feedback):只能新增、沒人讀得到
 await ok  ("檢舉:登入者可送出",                addDoc(collection(carol, "feedback"), { text: "【檢舉】騷擾 · 對象 Mallory#6666", kind: "report", reason: "harassment", targetUid: "mallory", targetPath: "catalog/bk1/reviews/mallory", uid: "carol", createdAt: serverTimestamp() }));
 await deny("檢舉:送出後別人讀不到",            getDocs(collection(mallory, "feedback")));
+
+// ── ⑥ 私人筆記 bookNotes(2026-12 S2)──────────────────────────
+// 書架公開也好、私密也好,筆記都只有本人讀寫得到。
+const note = (db, id, owner = "alice") => doc(db, `users/${owner}/bookNotes/${id}`);
+await env.withSecurityRulesDisabled(async (ctx) => {
+  const db = ctx.firestore();
+  await setDoc(note(db, "k1"), { notes: "只有我看得到", updatedAt: new Date() });
+  await setDoc(note(db, "x1", "bob"), { notes: "Bob 的筆記", updatedAt: new Date() });
+  await setDoc(doc(db, "users/alice/books/m1"), { title: "帶舊筆記的書", notes: "舊筆記", createdAt: new Date(2026, 0, 6) });
+  await setDoc(doc(db, "users/alice/books/m2"), { title: "帶太長筆記的書", notes: "x".repeat(100001), createdAt: new Date(2026, 0, 7) });
+});
+await check("前提:alice 的書架是公開的", (async () => {
+  const s = await getDoc(doc(anon, "users/alice"));
+  if (s.data().shelfPublic !== true) throw new Error("shelfPublic=" + s.data().shelfPublic);
+})());
+await ok  ("公開書架:別人讀得到那本書",          getDoc(doc(carol, "users/alice/books/k1")));
+await deny("公開書架:別的使用者讀不到筆記",      getDoc(note(carol, "k1")));
+await deny("公開書架:別的使用者列不出筆記",      getDocs(collection(carol, "users/alice/bookNotes")));
+await deny("公開書架:沒登入讀不到筆記",          getDoc(note(anon, "k1")));
+await deny("公開書架:沒登入列不出筆記",          getDocs(collection(anon, "users/alice/bookNotes")));
+await deny("私人書架:別人讀不到筆記",            getDoc(note(carol, "x1", "bob")));
+await deny("別的使用者:不能新增別人的筆記",      setDoc(note(carol, "zz"), { notes: "x" }));
+await deny("別的使用者:不能改別人的筆記",        updateDoc(note(carol, "k1"), { notes: "x" }));
+await deny("別的使用者:不能刪別人的筆記",        deleteDoc(note(carol, "k1")));
+await deny("沒登入:不能寫筆記",                  setDoc(note(anon, "zz"), { notes: "x" }));
+await ok  ("本人:列得出自己的筆記",              getDocs(collection(alice, "users/alice/bookNotes")));
+await ok  ("本人:讀得到單則",                    getDoc(note(alice, "k1")));
+await ok  ("本人:新增筆記",                      setDoc(note(alice, "n1"), { notes: "新的", updatedAt: serverTimestamp() }));
+await ok  ("本人:改筆記",                        updateDoc(note(alice, "n1"), { notes: "改過", updatedAt: serverTimestamp() }));
+await ok  ("本人:留底欄位可以寫",                updateDoc(note(alice, "n1"), { replaced: "被換掉的那份" }));
+await ok  ("本人:刪筆記",                        deleteDoc(note(alice, "n1")));
+await ok  ("筆記剛好到上限可以寫",                setDoc(note(alice, "n2"), { notes: "字".repeat(100000) }));
+await deny("筆記超過上限被拒",                    setDoc(note(alice, "n2"), { notes: "字".repeat(100001) }));
+await deny("留底超過上限被拒",                    updateDoc(note(alice, "n2"), { replaced: "x".repeat(100001) }));
+await deny("筆記不是文字被拒",                    setDoc(note(alice, "n3"), { notes: 123 }));
+await deny("沒有 notes 欄位被拒",                 setDoc(note(alice, "n3"), { updatedAt: serverTimestamp() }));
+await deny("多塞別的欄位被拒",                    setDoc(note(alice, "n3"), { notes: "x", title: "y" }));
+
+// 搬舊筆記 = 同一批「寫新位置 + 拿掉書文件的欄位」;新位置被拒,舊欄位就要原封不動
+const moveNote = (id, text) => {
+  const b = writeBatch(alice);
+  b.set(note(alice, id), { notes: text, updatedAt: serverTimestamp() });
+  b.update(doc(alice, `users/alice/books/${id}`), { notes: deleteField() });
+  return b.commit();
+};
+await ok  ("搬舊筆記(同一批)", moveNote("m1", "舊筆記"));
+await check("搬完:別人讀公開的書,文件裡沒有筆記", (async () => {
+  const s = await getDoc(doc(carol, "users/alice/books/m1"));
+  if (!s.exists() || "notes" in s.data()) throw new Error(JSON.stringify(s.data()));
+})());
+await deny("新位置被拒 → 整批失敗", moveNote("m2", "x".repeat(100001)));
+await check("整批失敗後舊筆記還在書文件裡", (async () => {
+  const s = await getDoc(doc(alice, "users/alice/books/m2"));
+  if ((s.data().notes || "").length !== 100001) throw new Error("筆記不見了");
+})());
 
 await env.cleanup();
 console.log(`\nrules: ${pass} passed, ${fail} failed`);
