@@ -1,13 +1,24 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://concento.io/</loc><lastmod>2026-10-28</lastmod></url>
+  <url><loc>https://concento.io/</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://concento.io/privacy.html</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://concento.io/terms.html</loc><lastmod>2026-06-11</lastmod></url>
+  <url><loc>https://concento.io/en/</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://concento.io/en/guide/compatibility/</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://concento.io/en/guide/goodreads-export/</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://concento.io/en/tools/tbr-picker/</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://concento.io/guide/</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://concento.io/guide/goodreads/</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://concento.io/guide/goodreads-zh/</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://concento.io/guide/similarity/</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://concento.io/lists/</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://concento.io/lists/honya-taisho/</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://concento.io/lists/hugo-best-novel/</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://concento.io/lists/international-booker/</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://concento.io/lists/taiwan-literature-awards/</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://concento.io/series/</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://concento.io/series/dune/</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://concento.io/series/galileo/</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://concento.io/series/higashino-keigo/</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://concento.io/series/kaga-kyoichiro/</loc><lastmod>2026-12-23</lastmod></url>
 </urlset>

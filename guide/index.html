@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<!-- 這個檔由 tools/build_pages.py 產生,不要直接改;內容在 content/,樣式在 pages.css -->
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>說明：相似度算法與 Goodreads 相關說明 | Concento</title>
+  <meta name="description" content="Concento 的說明頁總覽：閱讀相似度怎麼算、怎麼把 Goodreads 的書架匯出再匯入，以及哪些資料會保留、哪些要自己補。每一篇都寫明更新日期。" />
+  <link rel="canonical" href="https://concento.io/guide/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Concento" />
+  <meta property="og:locale" content="zh_TW" />
+  <meta property="og:url" content="https://concento.io/guide/" />
+  <meta property="og:title" content="說明" />
+  <meta property="og:description" content="Concento 的說明頁總覽：閱讀相似度怎麼算、怎麼把 Goodreads 的書架匯出再匯入，以及哪些資料會保留、哪些要自己補。每一篇都寫明更新日期。" />
+  <meta property="og:image" content="https://concento.io/assets/og/guide.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="說明" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="說明" />
+  <meta name="twitter:description" content="Concento 的說明頁總覽：閱讀相似度怎麼算、怎麼把 Goodreads 的書架匯出再匯入，以及哪些資料會保留、哪些要自己補。每一篇都寫明更新日期。" />
+  <meta name="twitter:image" content="https://concento.io/assets/og/guide.jpg" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"ItemList","name":"說明","url":"https://concento.io/guide/","numberOfItems":3,"itemListElement":[{"@type":"ListItem","position":1,"name":"Goodreads 是什麼？有中文版嗎？","url":"https://concento.io/guide/goodreads-zh/"},{"@type":"ListItem","position":2,"name":"怎麼從 Goodreads 搬家","url":"https://concento.io/guide/goodreads/"},{"@type":"ListItem","position":3,"name":"閱讀相似度怎麼算","url":"https://concento.io/guide/similarity/"}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首頁","item":"https://concento.io/"},{"@type":"ListItem","position":2,"name":"說明","item":"https://concento.io/guide/"}]}</script>
+  <meta name="theme-color" content="#F6F1E7" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700&amp;family=Noto+Serif+TC:wght@700&amp;display=swap&amp;text=%20Gadeors%E3%80%82%E4%B8%AD%E4%BB%80%E4%BC%BC%E4%BD%A0%E5%83%8F%E5%8A%A0%E5%97%8E%E5%AE%B6%E5%BA%A6%E5%BE%97%E5%BE%9E%E6%80%8E%E6%8A%8A%E6%90%AC%E6%96%87%E6%98%8E%E6%98%AF%E6%9B%B8%E6%9C%80%E6%9C%89%E6%9E%B6%E7%89%88%E7%9A%84%E7%9B%B8%E7%9C%8B%E7%AE%97%E8%AA%AA%E8%AA%B0%E8%AE%80%E8%B7%9F%E9%80%B2%E9%81%8E%E9%96%B1%E9%97%9C%E9%9D%A2%E9%A0%81%E9%BA%BC%EF%BC%8C%EF%BC%9F" rel="stylesheet" />
+  <link rel="stylesheet" href="/pages.css?v=90c8c582" />
+</head>
+<body data-pv="guide">
+<a class="skip" href="#main">跳到內容</a>
+<header class="site-head">
+  <div class="site-head-in">
+    <a class="logo" href="/"><img src="/assets/logo-402.webp" width="402" height="99" alt="Concento 首頁" /></a>
+    <nav class="site-nav" aria-label="主選單"><a href="/lists/">書單</a><a href="/series/">系列</a><a href="/guide/similarity/">相似度怎麼算</a><a href="/guide/goodreads/">從 Goodreads 搬家</a></nav>
+    <a class="lang-link" href="/en/" hreflang="en" lang="en">English</a>
+    <a class="btn" href="/" data-cta>免費開始使用</a>
+  </div>
+</header>
+<main id="main" class="page-list">
+<nav class="crumbs" aria-label="所在位置"><ol><li><a href="/">首頁</a></li><li aria-current="page">說明</li></ol></nav>
+<div class="list-head">
+<h1>說明</h1>
+<p class="lead">閱讀相似度怎麼算、Goodreads 的書怎麼搬過來，都寫在這裡。</p>
+</div>
+<ul class="toc">
+<li><h2><a href="/guide/goodreads-zh/"><span class="ph">Goodreads 是什麼？</span><span class="ph">有中文版嗎？</span></a></h2><p>Goodreads 網站介面是英文，Android App 可以改成中文選單。我們用 30 本繁體中文書查它的收錄，公開清單、日期與逐本結果，也寫怎麼匯出紀錄。</p><p class="toc-meta">更新日期 <time datetime="2026-12-23">2026 年 12 月 23 日</time></p></li>
+<li><h2><a href="/guide/goodreads/">怎麼從 Goodreads 搬家</a></h2><p>從 Goodreads 匯出 CSV，再匯入 Concento 的完整步驟，以及哪些資料會跟著過來、哪些不會：評分會放進筆記、類型要自己補、封面另外查。</p><p class="toc-meta">更新日期 <time datetime="2026-12-23">2026 年 12 月 23 日</time></p></li>
+<li><h2><a href="/guide/similarity/">閱讀相似度怎麼算</a></h2><p>閱讀相似度比三件事：兩人書架上都有的書（冷門書比重較高）、平常看的類型，以及共同評分的一致程度。這頁寫出實際的權重、顯示條件，以及它不看什麼。</p><p class="toc-meta">更新日期 <time datetime="2026-12-23">2026 年 12 月 23 日</time></p></li>
+</ul>
+<aside class="cta">
+  <p>把讀過的書加進你的書架，看看誰跟你讀得最像。</p>
+  <a class="btn btn-lg" href="/" data-cta>免費開始使用</a>
+</aside>
+<nav class="related" aria-labelledby="related-h">
+<h2 id="related-h">相關頁面</h2>
+<ul>
+<li><span>書單</span><a href="/lists/">書單：得獎作品與繁體中文版對照</a></li>
+<li><span>系列</span><a href="/series/">系列小說閱讀順序：出版順序與繁體中文版對照</a></li>
+</ul>
+</nav>
+</main>
+<footer class="site-foot">
+  <nav aria-label="頁尾">
+    <a href="/privacy.html">隱私權政策</a>
+    <a href="/terms.html">服務條款</a>
+    <a href="mailto:contact@concento.io">contact@concento.io</a>
+  </nav>
+  <p>© 2026 Concento</p>
+</footer>
+<script src="/track.js?v=342ec4c6"></script>
+<script>
+if (window.cstat) {
+  cstat.track("page_view");
+  document.addEventListener("click", function (e) { if (e.target.closest("[data-cta]")) cstat.track("page_cta"); });
+}
+</script>
+</body>
+</html>

@@ -149,6 +149,12 @@ def esc(s):
     return html.escape(str(s), quote=True)
 
 
+def title_html(t):
+    """中文標題在「:」「?」後面、「(」前面才換行,不會斷在詞中間(pages.css 把這種 span 設成 inline-block)。"""
+    parts = re.findall(r"[^\uff1a\uff1f\uff08]+[\uff1a\uff1f]?|\uff08[^\uff09]*\uff09?", t)
+    return "".join(f'<span class="ph">{esc(p)}</span>' for p in parts) if len(parts) > 1 and "".join(parts) == t else esc(t)
+
+
 def val(d, key):
     """取欄位並轉成乾淨字串;沒有 / null / 空字串一律回空字串。"""
     v = (d or {}).get(key)
@@ -565,7 +571,7 @@ def load_frags(demo):
                     alt=norm_path(meta["alt"]) if meta.get("alt") else None,
                     scripts=meta.get("scripts") or [], styles=meta.get("styles") or [])
         date = "" if is_home else updated_html(meta["updated"], lang) + "\n"
-        page.body = (f'<article class="prose">\n<h1>{esc(meta["h1"])}</h1>\n{date}'
+        page.body = (f'<article class="prose">\n<h1>{title_html(meta["h1"])}</h1>\n{date}'
                      f'{body}\n</article>\n{cta_block(meta["cta"], lang)}')
         base = {"@context": "https://schema.org"}
         common = {"description": meta["description"], "image": f"{SITE}/{page.og_file}", "inLanguage": t["html_lang"]}
@@ -588,7 +594,7 @@ def load_frags(demo):
 
 def toc_html(pages, meta_of):
     return "\n".join(
-        f'<li><h2><a href="/{p.path}/">{esc(p.h1)}</a></h2><p>{esc(p.description)}</p>'
+        f'<li><h2><a href="/{p.path}/">{title_html(p.h1)}</a></h2><p>{esc(p.description)}</p>'
         f'<p class="toc-meta">{meta_of(p)}更新日期 <time datetime="{p.lastmod}">{zh_date(p.lastmod)}</time></p></li>' for p in pages)
 
 

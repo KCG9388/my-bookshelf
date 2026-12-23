@@ -131,7 +131,7 @@ main { flex: 1; width: 100%; margin: 0 auto; padding: 28px 32px 96px; }
 
 h1 { font-size: clamp(30px, 4.2vw, 44px); line-height: 1.3; letter-spacing: .01em; }
 .list-head h1 { font-size: clamp(26px, 4.2vw, 44px); }
-.list-head h1 span { display: inline-block; }
+.list-head h1 span, .ph { display: inline-block; }
 .lead { font-size: var(--fs-18); line-height: 1.85; color: var(--ink-soft); }
 
 /* ── 說明頁內文 ── */
@@ -237,7 +237,7 @@ td { color: var(--ink-soft); font-variant-numeric: tabular-nums; }
 .toc li { padding: 26px 0; border-top: 1px solid var(--line); }
 .toc h2 { font-size: 22px; }
 .toc h2 a { color: var(--ink); text-decoration: none; }
-.toc h2 a:hover { color: var(--moss-deep); text-decoration: underline; }
+.toc h2 a:hover, .toc h2 a:hover .ph { color: var(--moss-deep); text-decoration: underline; }
 .toc p { margin-top: 6px; color: var(--ink-soft); max-width: 46em; }
 .toc .toc-meta { font-size: var(--fs-13); color: var(--ink-faint); }
 
