@@ -1985,7 +1985,7 @@ body:has(.modal-overlay.open) .book-grid { overflow: hidden; }
 }
 .exit-hint.show { opacity: 1; transform: translate(-50%, 0); }
 /* 句子比較長的短訊息:寬度自己撐開、可以換行 */
-.note-hint { width: max-content; max-width: min(calc(100vw - 32px), 440px); border-radius: var(--r-12); line-height: 1.6; text-align: center; }
+.note-hint { width: max-content; max-width: min(calc(100vw - 32px), 440px); border-radius: var(--r-12); line-height: 1.6; text-align: center; white-space: pre-line; }
 
 /* ── 隱藏的書:評分只留星星 ── */
 .priv-note { display: none; gap: 8px; font-size: var(--fs-13); line-height: 1.7; color: var(--ink-soft); }

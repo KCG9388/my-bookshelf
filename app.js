@@ -3406,19 +3406,21 @@ function paintHidAsk() {
   }
 })();
 
-// 畫面下方的短訊息,幾秒後自己消失
-let noteTimer = null;
-function showNote(text) {
+// 畫面下方的短訊息,幾秒後自己消失。前一則還在 → 接在下面,不互相蓋掉;instead = 這則要換掉的那一則
+let noteTimer = null, noteLines = [];
+function showNote(text, instead) {
   let el = document.getElementById("noteHint");
   if (!el) {
     el = document.createElement("div");
     el.id = "noteHint"; el.className = "exit-hint note-hint"; el.dataset.userText = ""; el.setAttribute("role", "status");
     document.body.appendChild(el);
   }
-  el.textContent = text;
+  noteLines = noteLines.filter(l => l !== text && l !== instead).concat(text);
+  el.textContent = noteLines.join("\n");
   requestAnimationFrame(() => el.classList.add("show"));
   clearTimeout(noteTimer);
-  noteTimer = setTimeout(() => el.classList.remove("show"), 6000);
+  noteTimer = setTimeout(() => { noteLines = []; el.classList.remove("show"); },
+    Math.max(6000, el.textContent.length * (currentLang === "en" ? 70 : 180)));   // 句子長就留久一點,讀得完
 }
 
 // ══════════════════════════════════════════
@@ -5239,6 +5241,7 @@ const DICT = {
   "Save rating": { "zh-TW": "儲存評分" }, "Rating saved.": { "zh-TW": "評分已儲存。" },
   "Hide this book?": { "zh-TW": "要隱藏這本書嗎?" }, "Public reviews of hidden books": { "zh-TW": "隱藏的書還有公開書評" },
   "You've posted a public review of this book. If you hide it, your review moves to your private notes and is no longer public. Replies under it will no longer be shown.": { "zh-TW": "你替這本書寫過公開書評。隱藏之後,書評會移到你的私人筆記、不再公開,底下的回覆也不會再顯示。" },
+  "Following your privacy settings, {n} older reading updates were removed from the activity feed. Your reviews are not affected.": { "zh-TW": "依照你的隱私設定,動態牆上 {n} 則舊的閱讀動態已經移除。書評不受影響。" },
   "Is this the same book?": { "zh-TW": "這是同一本書嗎?" },
   "You posted a public review under the title \"{old}\" ({n}/5). Is that this book, \"{title}\"? If yes, the review moves to this book's private notes and is no longer public.": { "zh-TW": "你用「{old}」這個書名寫過公開書評({n} 星)。它就是「{title}」這本書嗎?是的話,書評會移到這本書的私人筆記,不再公開。" },
   "You gave a public rating under the title \"{old}\" ({n}/5). Is that this book, \"{title}\"? If yes, the public rating is removed. Your shelf rating is kept.": { "zh-TW": "你用「{old}」這個書名打過公開評分({n} 星)。它就是「{title}」這本書嗎?是的話,公開評分會移除,你書架上的評分還在。" },
@@ -5657,7 +5660,8 @@ async function logActivity(type, book, extra) {
 
 // 依自己現在的隱私設定,哪幾類動態不該留著(書評一律保留)
 function ownActivityToDrop() {
-  if (!myProfile.shelfPublic) return ["finished", "now_reading"];   // 沒有這欄 = 私密,跟全站其他地方同一套判斷
+  if (myProfile.shelfPublic == null) return [];   // 沒有這欄 = 他沒選過,不替他刪(畫面上本來就不顯示);等他存過設定再照他選的
+  if (!myProfile.shelfPublic) return ["finished", "now_reading"];
   return myProfile.showReading === false ? ["now_reading"] : [];
 }
 // 刪掉自己不該再公開的舊動態。文件任何人都讀得到,只在畫面上藏起來不夠,要由本人的瀏覽器刪。
@@ -5672,7 +5676,9 @@ async function pruneOwnActivity(uid, force) {
   } catch (_) {}
   try {
     if (drop.length) {
-      await dropActivity(uid, (await ownActivityDocs(uid)).filter(d => drop.includes(d.data().type)));
+      const docs = (await ownActivityDocs(uid)).filter(d => drop.includes(d.data().type));
+      await dropActivity(uid, docs);
+      if (docs.length && !force) showNote(t("Following your privacy settings, {n} older reading updates were removed from the activity feed. Your reviews are not affected.", { n: docs.length }));   // 按存檔那次不必,設定頁已經講了
     }
     // 等待期間又改了設定 → 不記,交給後面那一次
     if (currentUser && currentUser.uid === uid && (ownActivityToDrop().join(",") || "none") === sig) {
