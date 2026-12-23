@@ -48,6 +48,10 @@ let booksUnsub   = null;
 let hiddenCol    = null;
 let hiddenUnsub  = null;
 let hiddenIds    = new Set();   // 目前「實際存放在 hiddenBooks」的 doc id(bookDoc 靠它決定寫哪邊)
+// 私人筆記另存 users/{uid}/bookNotes(同書的 id,只准本人讀寫);載入時併回每本書的 b.notes
+let notesCol     = null;
+let notesUnsub   = null;
+const NOTE_MAX   = 100000;      // 筆記字數上限,跟 firestore.rules 的 bookNotes 一致
 let booksLoaded  = false;   // 首次書庫 snapshot 是否已回來(用來分辨「載入中」vs「真的沒書」,避免 bookmark 開啟閃「沒有書」)
 let currentFilter = { status: "all", year: "all", genre: "all", search: "", format: "all" };
 let currentSort   = "createdAt_desc";
@@ -162,6 +166,7 @@ auth.onAuthStateChanged(user => {
     showLanding();          // 未登入 → 產品介紹首頁(按 CTA 才彈登入框)
     if (booksUnsub) { booksUnsub(); booksUnsub = null; }
     if (hiddenUnsub) { hiddenUnsub(); hiddenUnsub = null; }
+    if (notesUnsub) { notesUnsub(); notesUnsub = null; }
     resetShelfState();
     allBooks = [];
     booksLoaded = false;
@@ -206,6 +211,7 @@ function enterApp(user) {
   showApp();
   booksCol = db.collection("users").doc(user.uid).collection("books");
   hiddenCol = db.collection("users").doc(user.uid).collection("hiddenBooks");
+  notesCol = db.collection("users").doc(user.uid).collection("bookNotes");
   if (window.cstat && cstat.oncePerDay("login")) cstat.track("login_day");
   updateUserUI(user);
   loadSafetyState(user.uid);   // 封鎖名單 / 檢舉紀錄:越早載入越好,載完會重畫
@@ -213,7 +219,12 @@ function enterApp(user) {
   ensureProfile(user)
     .then(() => backfillCatalog(user.uid))
     .then(() => migrateRatingsOnce(user.uid))
-    .then(() => cleanupRatingNotesOnce(user.uid));
+    .then(() => cleanupRatingNotesOnce(user.uid))
+    .then(() => {   // 上面兩個一次性整理會讀寫舊筆記 → 等它們跑完才搬
+      if (currentUser?.uid !== user.uid) return;
+      notesMoveReady = true;
+      moveNotesOnce();
+    });
 }
 
 // ── 待驗證關卡 UI ──
@@ -320,6 +331,7 @@ function updateUserUI(user) {
 function startBooksListener() {
   if (booksUnsub) booksUnsub();
   if (hiddenUnsub) { hiddenUnsub(); hiddenUnsub = null; }
+  if (notesUnsub) { notesUnsub(); notesUnsub = null; }
   resetShelfState();
   booksLoaded = false;   // 重新訂閱 → 回到「載入中」,等第一筆 snapshot
   backfillChecked = false;
@@ -327,8 +339,10 @@ function startBooksListener() {
     booksSnapDocs = snapshot.docs;
     applyShelf();
     migrateHiddenOnce();
+    moveNotesOnce();
   });
   startHiddenListener();
+  startNotesListener();
 }
 
 // ── 隱藏書:第二個子集合的監聽 / 合併 / 搬移 ──
@@ -341,6 +355,8 @@ const movingBooks    = new Map();   // 切換隱藏中的書:id -> { book, hidde
 function resetShelfState() {
   booksSnapDocs = null; hiddenDocs = []; hiddenAnswered = false; hiddenMigrated = false;
   hiddenIds = new Set(); movingBooks.clear();
+  notesById = new Map(); notesAnswered = false;
+  notesMoveReady = false; notesMoveTried = false; hiddenMoveBusy = false;
 }
 
 // 規則還沒上線時會 permission-denied → 當作沒有隱藏書;監聽器被拒後就死了,不重試(搬移成功時才重開)
@@ -350,12 +366,159 @@ function startHiddenListener() {
     hiddenAnswered = true;
     applyShelf();
     migrateHiddenOnce();
+    moveNotesOnce();
   }, err => {
     console.warn("hiddenBooks listener:", err.code || err);
     hiddenUnsub = null;
     hiddenAnswered = true;
     applyShelf();
+    moveNotesOnce();
   });
+}
+
+// ── 私人筆記:第三個子集合的監聽 / 存 / 刪 / 舊資料搬移 ──
+let notesById      = new Map();   // 書 id -> 筆記文字(bookNotes 最新內容)
+let notesAnswered  = false;       // bookNotes 有回應了(成功或被拒都算)
+let notesMoveReady = false;       // 登入後的一次性整理都跑完了,可以開始搬
+let notesMoveTried = false;       // 這次登入已試過搬移
+let hiddenMoveBusy = false;       // 隱藏書正在搬(搬書會用到整份舊資料)→ 筆記等它搬完
+
+function startNotesListener() {
+  notesUnsub = notesCol.onSnapshot(snapshot => {
+    notesById = new Map(snapshot.docs.map(d => [d.id, d.data().notes || ""]));
+    notesAnswered = true;
+    applyShelf();
+    moveNotesOnce();
+  }, err => {   // 規則還沒上線 → 筆記照舊讀書文件裡的那份
+    console.warn("bookNotes listener:", err.code || err);
+    notesUnsub = null;
+    notesAnswered = true;
+    applyShelf();
+  });
+}
+
+function checkNoteLength(notes) {
+  if (notes.length > NOTE_MAX) throw new Error(t("Notes are too long (max {n} characters).", { n: NOTE_MAX }));
+}
+// 把一本書的筆記放進批次;清空 = 刪掉那份
+function putNote(batch, id, notes) {
+  if (notes) batch.set(notesCol.doc(id), { notes, updatedAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true });
+  else batch.delete(notesCol.doc(id));
+}
+// bookNotes 被拒而且監聽也被拒、又從沒搬成功過 = 規則還沒上線 → 才准退回舊做法(筆記寫在書文件裡)
+function notesRulesMissing(e) { return e.code === "permission-denied" && !notesUnsub && !myProfile.notesMoved; }
+// 之前被拒、現在寫得進去 = 規則剛上線 → 重開監聽
+function reviveNotesListener() { if (!notesUnsub && currentUser) startNotesListener(); }
+
+// 新增一本書:書和筆記同一個批次。book 可以帶 notes,不會寫進書文件
+async function addBook({ notes = "", ...book }) {
+  checkNoteLength(notes);
+  const ref = booksCol.doc();
+  if (!notes) { await ref.set(book); return ref; }
+  try {
+    const batch = db.batch();
+    batch.set(ref, book);
+    putNote(batch, ref.id, notes);
+    await batch.commit();
+    reviveNotesListener();
+  } catch (e) {
+    if (!notesRulesMissing(e)) throw e;
+    await ref.set({ ...book, notes });
+  }
+  return ref;
+}
+// 編輯一本書並改筆記(同一個批次,順手拿掉書文件裡的舊欄位);筆記沒動過就傳 null,完全不碰筆記
+async function updateBook(id, book, notes) {
+  const ref = bookDoc(id);
+  if (notes === null) { await ref.update(book); return; }
+  checkNoteLength(notes);
+  try {
+    const batch = db.batch();
+    batch.update(ref, { ...book, notes: firebase.firestore.FieldValue.delete() });
+    putNote(batch, id, notes);
+    await batch.commit();
+    reviveNotesListener();
+  } catch (e) {
+    if (!notesRulesMissing(e)) throw e;
+    await ref.update({ ...book, notes });
+  }
+}
+// 刪一本書:筆記一起刪
+async function deleteBook(id) {
+  const ref = bookDoc(id);
+  try {
+    const batch = db.batch();
+    batch.delete(ref);
+    batch.delete(notesCol.doc(id));
+    await batch.commit();
+  } catch (e) {
+    if (!notesRulesMissing(e)) throw e;
+    await ref.delete();
+  }
+}
+
+// 自己全部的筆記(id -> 文字),給一次性整理工作用;規則沒上線時回空的
+async function getOwnNotes() {
+  try { return new Map((await notesCol.get()).docs.map(d => [d.id, d.data().notes || ""])); }
+  catch (e) { if (e.code === "permission-denied") return new Map(); throw e; }
+}
+
+// 每次登入一次:把還留在書文件裡的 notes 搬到 bookNotes。找舊欄位只看監聽已載入的資料,不多花讀取;
+// 就算以前搬完過(notesMoved),舊版網頁又寫回來的也會在這裡補搬。
+// 每批一個交易:重讀最新內容後「寫新位置 + 拿掉舊欄位」一起生效,失敗就整批留在原處、下次登入再試。
+async function moveNotesOnce() {
+  if (notesMoveTried || !notesMoveReady || !booksSnapDocs || !hiddenAnswered || !notesUnsub || !notesAnswered
+      || hiddenMoveBusy || !currentUser) return;
+  notesMoveTried = true;
+  const uid = currentUser.uid, dst = notesCol, FV = firebase.firestore.FieldValue;
+  const todo = booksSnapDocs.map(d => ({ ref: d.ref, data: d.data() }))
+    .concat(hiddenDocs.map(b => ({ ref: hiddenCol.doc(b.id), data: b })))
+    .filter(x => "notes" in x.data);
+  const chunks = [];
+  let size = 0;
+  for (const x of todo) {   // 每批最多 100 本(200 筆寫入),文字總量也設限,別超過單次請求上限
+    const len = String(x.data.notes || "").length;
+    if (!chunks.length || chunks[chunks.length - 1].length >= 100 || size + len > 1000000) { chunks.push([]); size = 0; }
+    chunks[chunks.length - 1].push(x.ref);
+    size += len;
+  }
+  let done = !!hiddenUnsub;   // 隱藏書讀不到 → 不能說全部搬完
+  for (const refs of chunks) {
+    if (notesCol !== dst || !booksSnapDocs) return;   // 期間登出 / 換了帳號
+    try {
+      const left = await db.runTransaction(async tx => {
+        const rows = await Promise.all(refs.map(async ref => {
+          const book = await tx.get(ref);
+          const old  = book.exists ? book.data().notes : undefined;
+          return { ref, exists: book.exists, old, note: old ? await tx.get(dst.doc(ref.id)) : null };
+        }));
+        let n = 0;
+        for (const { ref, exists, old, note } of rows) {
+          if (!exists) { n++; continue; }          // 剛被刪掉或搬去另一邊 → 下次登入再看
+          if (old === undefined) continue;         // 別台裝置搬過了
+          if (old) {
+            const text = String(old), cur = note.exists ? note.data() : {};
+            if (!cur.notes) {
+              if (text.length > NOTE_MAX) { n++; continue; }   // 太長放不進去 → 留在原處,不截斷
+              tx.set(note.ref, { notes: text, updatedAt: FV.serverTimestamp() }, { merge: true });
+            } else if (cur.notes !== text) {       // 新位置已有不同內容 → 以它為準,被換掉的那份留底
+              const kept = [cur.replaced, text].filter(Boolean).join("\n\n");
+              if (kept.length > NOTE_MAX) { n++; continue; }
+              tx.update(note.ref, { replaced: kept });
+            }
+          }
+          tx.update(ref, { notes: FV.delete() });
+        }
+        return n;
+      });
+      if (left) { done = false; console.warn(`moveNotes: ${left} left in place`); }
+    } catch (e) { done = false; console.warn("moveNotes:", e.code || e); }
+  }
+  if (!done || myProfile.notesMoved || notesCol !== dst || currentUser?.uid !== uid) return;
+  try {
+    await db.collection("users").doc(uid).set({ notesMoved: true }, { merge: true });
+    if (currentUser?.uid === uid) myProfile.notesMoved = true;
+  } catch (e) { console.warn("moveNotes flag:", e.code || e); }
 }
 
 // 純函式:合併兩邊的書。同 id 以隱藏那份為準、隱藏那份一律 hidden:true;createdAt 新→舊(null = 剛寫入,排最前)
@@ -370,7 +533,8 @@ function mergeShelf(visible, hidden) {
 
 // 由兩邊最新資料重算 allBooks / hiddenIds 並重畫(取代原本 books snapshot 後那串動作)
 function applyShelf() {
-  if (!booksSnapDocs) return;   // books 還沒回來 → 等它,不先畫半套書架
+  // books 或筆記還沒回來 → 等它,不先畫半套書架(筆記沒到就能編輯的話,會把看不到的舊筆記蓋掉)
+  if (!booksSnapDocs || !notesAnswered) return;
   let visible = booksSnapDocs.map(doc => ({ id: doc.id, ...doc.data() }));
   let hidden  = hiddenDocs;
   const ids   = new Set(hidden.map(b => b.id));
@@ -387,7 +551,7 @@ function applyShelf() {
     else visible.push({ ...book, hidden: false });
   }
   hiddenIds   = ids;
-  allBooks    = mergeShelf(visible, hidden);
+  allBooks    = mergeShelf(visible, hidden).map(b => notesById.has(b.id) ? { ...b, notes: notesById.get(b.id) } : b);
   booksLoaded = hiddenAnswered;   // 兩邊都回應過 → 之後若空才是「真的沒書」
   rebuildSidebarFilters();
   rebuildFormatFilter();
@@ -442,6 +606,7 @@ async function migrateHiddenOnce() {
   const docs = booksSnapDocs.filter(d => d.data().hidden === true && !d.metadata.hasPendingWrites && !movingBooks.has(d.id));
   if (!docs.length) return;
   hiddenMigrated = true;
+  hiddenMoveBusy = true;
   const src = booksCol, dst = hiddenCol;
   try {
     for (let i = 0; i < docs.length; i += 200) {
@@ -459,6 +624,9 @@ async function migrateHiddenOnce() {
       live.forEach(d => deleteOwnActivity(d.data()));   // 以前留在動態牆上的也一起收掉(盡力而為)
     }
   } catch (e) { console.warn("migrateHidden:", e.code || e); }
+  finally {
+    if (hiddenCol === dst) { hiddenMoveBusy = false; moveNotesOnce(); }
+  }
 }
 
 // 某把書目鑰匙是不是自己藏起來的書(隱藏書不發公開動態)
@@ -745,12 +913,13 @@ async function migrateRatingsOnce(uid) {
     if (prof.exists && prof.data().ratingsMigrated) return;   // 已遷移過
     const displayName = (prof.exists && prof.data().displayName) || "Reader";
     const photoURL    = (prof.exists && prof.data().photoURL)    || "";
-    const snap = await booksCol.get();   // 這裡會寫「公開評分」→ 刻意不含隱藏書
+    const snap  = await booksCol.get();   // 這裡會寫「公開評分」→ 刻意不含隱藏書
+    const notes = await getOwnNotes();
     let migrated = 0;
     for (const d of snap.docs) {
       const b     = d.data();
       if (b.hidden) continue;
-      const stars = ((b.notes || "").match(/★/g) || []).length;   // 數實心星 = 星等
+      const stars = ((notes.get(d.id) || b.notes || "").match(/★/g) || []).length;   // 數實心星 = 星等
       if (stars < 1) continue;
       const key   = b.catalogKey || catalogKeyFor(b.title, b.author);
       // 用「讀完日期」當評分時間（沒有就用現在）
@@ -1428,7 +1597,7 @@ document.getElementById("refreshBtn").addEventListener("click", async () => {
   if (toDelete.length > 0) {
     const ok = confirm(t(toDelete.length === 1 ? "Found {n} duplicate book. Remove them?" : "Found {n} duplicate books. Remove them?", { n: toDelete.length }));
     if (ok) {
-      for (const id of toDelete) await bookDoc(id).delete();
+      for (const id of toDelete) await deleteBook(id);
     }
   }
 
@@ -1851,12 +2020,12 @@ document.getElementById("saveBook").addEventListener("click", async () => {
     isbn13:      normIsbn13(document.getElementById("bookIsbn").value) || (existing?.isbn13 || ""),
     startDate,
     finishDate:  document.getElementById("bookFinishDate").value,
-    notes:       document.getElementById("bookNotes").value.trim(),
     // 年份只跟「開始讀日期」走;編輯時沒填日期 → 保留原年份，不要被刷成今年
     startYear:   startDate ? new Date(startDate).getFullYear()
                           : (existing?.startYear ?? new Date().getFullYear()),
     userId:      currentUser?.uid || null,
   };
+  const notes = document.getElementById("bookNotes").value.trim();   // 另存 bookNotes,不放進書文件
   // 有打上進度(頁數)→ 自動視為「正在閱讀」:只升級「還沒開始」的狀態(Want to Read / TBR),
   // 不覆蓋使用者明確選的 Finished / DNF / Now Reading;滿頁則視為已讀完
   if (book.currentPage > 0 && (book.status === "Want to Read" || book.status === "TBR")) {
@@ -1869,11 +2038,11 @@ document.getElementById("saveBook").addEventListener("click", async () => {
     const statusChanged = !existing || existing.status !== book.status;
     book.catalogKey = await upsertCatalog(book);   // 同步進共享書庫，並記下指向 catalog 的鑰匙
     if (isEdit) {
-      await bookDoc(currentDetailId).update({ ...book });
+      await updateBook(currentDetailId, book, notes === editNotesBase ? null : notes);
       if (window.cstat && (statusChanged || (existing.currentPage || 0) !== book.currentPage)) cstat.action();
     } else {
       const before = allBooks.length, loaded = booksLoaded;
-      const ref = await booksCol.add(book);
+      const ref = await addBook({ ...book, notes });
       trackBookAdd(before, loaded);
       // 新增書:背景補 popularity(+缺封面也補)→ 相容度算得準。失敗回 -1 不擋流程
       queueCoverFetch([{ id: ref.id, title: book.title, author: book.author, cover: book.cover, isbn13: book.isbn13, popularity: null }], true);
@@ -2645,6 +2814,7 @@ document.getElementById("markDoneBtn").addEventListener("click", async () => {
   maybePromptFinishReview(finishedId);   // 讀完→邀請評分+評論
 });
 
+let editNotesBase = "";   // 打開編輯表單時的筆記;存檔時一樣 = 沒動過,不寫筆記
 document.getElementById("editBookBtn").addEventListener("click", () => {
   const b = allBooks.find(x => x.id === currentDetailId);
   if (!b) return;
@@ -2657,15 +2827,16 @@ document.getElementById("editBookBtn").addEventListener("click", () => {
   document.getElementById("bookStartDate").value    = b.startDate || "";
   document.getElementById("bookFinishDate").value   = b.finishDate || "";
   document.getElementById("bookNotes").value        = b.notes || "";
+  editNotesBase = document.getElementById("bookNotes").value.trim();
   document.querySelector("#addModal .modal-header h2").textContent = t("Edit Book");
 });
 
 document.getElementById("deleteBookBtn").addEventListener("click", async () => {
   if (!currentDetailId || !booksCol) return;
   if (!confirm(t("Delete this book?"))) return;
-  const delRef = bookDoc(currentDetailId);
+  const deleting = deleteBook(currentDetailId);   // 先決定要刪哪一邊,再收掉暫存
   movingBooks.delete(currentDetailId);   // 剛切過隱藏就刪 → 別讓暫存的那份又冒出來
-  await delRef.delete();
+  await deleting;
   detailModal.classList.remove("open");
 });
 
@@ -2728,7 +2899,7 @@ async function closeImport() {
   resetImport();
 }
 
-// 回滾：刪掉本次匯入新增的書
+// 回滾：刪掉本次匯入新增的書(連同筆記)
 async function rollbackImport() {
   const ids = importedIds.slice();
   importedIds = []; importPhase = "idle"; importCancelled = false;
@@ -2736,7 +2907,7 @@ async function rollbackImport() {
   toast.classList.add("visible");
   toastFill.style.width = "100%";
   toastLabel.textContent = t("Cancelling import — removing {n} books...", { n: ids.length });
-  for (const id of ids) { try { await bookDoc(id).delete(); } catch {} }
+  for (const id of ids) { try { await deleteBook(id); } catch {} }
   toastLabel.textContent = t("Import cancelled. {n} books removed.", { n: ids.length });
   setTimeout(() => toast.classList.remove("visible"), 3000);
 }
@@ -3327,7 +3498,7 @@ startImportBtn.addEventListener("click", async () => {
 
     try {
       book.catalogKey = await upsertCatalog(book);   // 匯入的書也進共享書庫
-      const ref = await booksCol.add(book);
+      const ref = await addBook(book);
       importedIds.push(ref.id);                       // 記下來，跳出時可回滾
       existingTitles.add(normTitleKey(book.title)); if (book.isbn13) existingIsbns.add(book.isbn13);
       success++;
@@ -3625,7 +3796,7 @@ document.getElementById("addToShelfBtn").addEventListener("click", async () => {
       author: c.author || document.getElementById("detailAuthor").textContent || "",
       genre: c.genre || "", totalPages: c.totalPages || 0, currentPage: 0,
       status: "Want to Read", cover: c.cover || document.getElementById("detailCover").src || "",
-      startDate: "", finishDate: "", notes: "",
+      startDate: "", finishDate: "",
       startYear: new Date().getFullYear(),
       userId: currentUser.uid, catalogKey: c.key, isbn13: c.isbn13 || "",
       createdAt: firebase.firestore.FieldValue.serverTimestamp(),
@@ -3877,13 +4048,18 @@ async function cleanupRatingNotesOnce(uid) {
   try {
     const prof = await profRef.get();
     if (prof.exists && prof.data().notesCleaned) return;
-    const docs = await getAllBookDocs();
+    const strip = notes => notes.replace(/Rating:\s*[★☆]+/g, "").replace(/[★☆]+/g, "").trim();
     let cleaned = 0;
-    for (const d of docs) {
+    for (const d of await getAllBookDocs()) {   // 還沒搬走的舊筆記
       const notes = d.data().notes || "";
       if (!/[★☆]/.test(notes)) continue;
-      const stripped = notes.replace(/Rating:\s*[★☆]+/g, "").replace(/[★☆]+/g, "").trim();
-      if (stripped !== notes) { await d.ref.update({ notes: stripped }); cleaned++; }
+      await d.ref.update({ notes: strip(notes) }); cleaned++;
+    }
+    for (const [id, notes] of await getOwnNotes()) {   // 已經在 bookNotes 的
+      if (!/[★☆]/.test(notes)) continue;
+      const batch = db.batch();
+      putNote(batch, id, strip(notes));
+      await batch.commit(); cleaned++;
     }
     await profRef.set({ notesCleaned: true }, { merge: true });
     if (cleaned) console.log(`[notes] 已清理 ${cleaned} 本書的舊星等文字`);
@@ -4589,6 +4765,7 @@ const DICT = {
   "Thanks for all the feedback! Please come back later.": { "zh-TW": "感謝你的多則回饋!想再送請晚點再來。" },
   "No ratings yet": { "zh-TW": "尚無評分" }, "No books in the shared library yet": { "zh-TW": "共享書庫還沒有書" },
   "Failed to load": { "zh-TW": "載入失敗" }, "Already on your shelf": { "zh-TW": "已在你的書架" },
+  "Notes are too long (max {n} characters).": { "zh-TW": "筆記太長了(上限 {n} 字)。" },
   "Failed": { "zh-TW": "失敗" }, "Failed to save": { "zh-TW": "儲存失敗" },
   "Follow": { "zh-TW": "追蹤" }, "Following": { "zh-TW": "已追蹤" },
   "Back to Explore": { "zh-TW": "回探索" },
