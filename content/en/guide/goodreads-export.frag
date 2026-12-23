@@ -39,7 +39,25 @@
 <div data-tool="gr-check"></div>
 
 <h2>Example: what a check looks like</h2>
-<!--SAMPLE-->
+<p>No export yet? Click “Try it with a sample file” in the checker. The sample is a list we made up from 25 classic books: 12 read, 1 in progress, 10 to read and 2 on other shelves. The checker finds four things to look at:</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th scope="col">What it finds</th><th scope="col">Books in the sample</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">Read, but no finish date</th><td><cite>Wuthering Heights</cite> and <cite>Great Expectations</cite></td></tr>
+    <tr><th scope="row">Dates that look wrong</th><td><cite>A Tale of Two Cities</cite> was “finished” on 2062/03/14, which is in the future</td></tr>
+    <tr><th scope="row">Damaged ISBNs</th><td><cite>Emma</cite> and <cite>Crime and Punishment</cite> both show 9.78014E+12. The checker can work out the right number for <cite>Emma</cite> (9780141439587) from the file's other ISBN column. The other one can't be recovered from this file.</td></tr>
+    <tr><th scope="row">Garbled text</th><td>“Les MisÃ©rables” is probably <cite>Les Misérables</cite></td></tr>
+  </tbody>
+</table>
+</div>
+<p>For the 2026 reading challenge, it counts 6 books with a finish date that year. It also lists 3 books dated in another year that are worth a look:</p>
+<ul>
+  <li><cite>Frankenstein</cite>, finished December 30, 2025, just before the year began</li>
+  <li><cite>Dracula</cite>, added in October 2026 but dated as finished in October 2025</li>
+  <li><cite>A Tale of Two Cities</cite>, added in March 2026 but dated 2062</li>
+</ul>
+<p>The two books with no finish date aren't in the 6 either. One of them, <cite>Wuthering Heights</cite>, was added in 2026. If you had really finished <cite>Dracula</cite>, <cite>A Tale of Two Cities</cite> and <cite>Wuthering Heights</cite> in 2026, fixing those dates on Goodreads would bring the number of books dated 2026 from 6 to 9.</p>
 
 <h2>What the checker looks for</h2>
 <div class="table-wrap">
@@ -61,12 +79,12 @@
 
 <h2>Reading challenge short a few books?</h2>
 <p>Check the finish dates first. A book counts toward the year in its finish date, so one with a blank date or the wrong year <a href="https://booksofbrilliance.com/2026/12/16/goodreads-reading-challenge-not-counting-book/" rel="noopener">can be left out</a>.</p>
-<p>Pick a year in the checker and it shows how many books on your Read shelf have a finish date in that year. Compare that with the number on Goodreads. It also lists books worth a second look:</p>
+<p>Pick a year in the checker and it shows how many books on your Read shelf have a finish date in that year. Compare that with the number on Goodreads. It also lists books that are dated in another year but worth a second look:</p>
 <ul>
   <li>books you added that year but finished, according to the file, in a different one</li>
   <li>books finished in the December before or the January after</li>
-  <li>how many Read books have no finish date at all</li>
 </ul>
+<p>Below that, it tells you how many Read books have no finish date at all, and how many of those you added that year.</p>
 <p>These are possible causes, not confirmed errors. The export file doesn't include your challenge goal or its count, so the checker can't see what Goodreads counted.</p>
 
 <h2>What's in the file</h2>

@@ -31,7 +31,21 @@
 <p>Not on Goodreads? Paste your list with one title per line. Bullets and numbers at the start of a line are removed, and exact repeats count once. A pasted list has no page counts or dates, so the filters aren't available.</p>
 
 <h2>Example: a draw from the sample file</h2>
-<!--SAMPLE-->
+<p>You can try the picker without a file of your own: click “Try it with a sample file.” The sample is a list we made up from 25 classic books. Eleven of them are still waiting to be read: 10 on the to-read shelf and 1 on a shelf called on-hold.</p>
+<p>Set the maximum to 300 pages and 4 of the 11 match:</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th scope="col">Book</th><th scope="col">Pages</th><th scope="col">On the list since</th></tr></thead>
+  <tbody>
+    <tr><th scope="row"><cite>The Time Machine</cite></th><td>128</td><td>August 2026</td></tr>
+    <tr><th scope="row"><cite>The Strange Case of Dr. Jekyll and Mr. Hyde</cite></th><td>144</td><td>October 2022</td></tr>
+    <tr><th scope="row"><cite>The War of the Worlds</cite></th><td>192</td><td>May 2023</td></tr>
+    <tr><th scope="row"><cite>Persuasion</cite></th><td>249</td><td>November 2024</td></tr>
+  </tbody>
+</table>
+</div>
+<p>Each of the four has a one-in-four chance of coming up first. A fifth book, <cite>The Turn of the Screw</cite>, is left out because the file has no page count for it. Check “Include books with no page count” and it joins the draw.</p>
+<p>Now add “Over 3 years.” As of December 23, 2026, that leaves two: <cite>The War of the Worlds</cite> and <cite>The Strange Case of Dr. Jekyll and Mr. Hyde</cite>. More books will pass the three-year mark as time goes on, so you may see a longer list.</p>
 
 <h2>What the filters do</h2>
 <div class="table-wrap">
