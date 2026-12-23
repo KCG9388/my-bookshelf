@@ -1,0 +1,348 @@
+{
+  "kind": "series",
+  "slug": "kaga-kyoichiro",
+  "title": "加賀恭一郎系列順序：全系列書目與台灣版本對照",
+  "description": "東野圭吾的加賀恭一郎系列，照日文原作出版順序逐部列出日文書名、初版年，以及台灣繁體中文版的書名、譯者、出版社與 ISBN，並說明套書少了哪幾部。",
+  "order_basis": "日文原作出版順序",
+  "intro": [
+    "加賀恭一郎系列是東野圭吾的推理小說系列。這一頁照日文原作第一次出版的先後列出每一部，以及各自在台灣的繁體中文版。",
+    "有中文版的，列的是查得到 ISBN 的最新版本，出版年月以城邦讀書花園的商品頁為準；有查到的舊版寫在備註裡。"
+  ],
+  "criteria": "講談社 2023 年的新書公告把《卒業》到《希望の糸》算成 11 作；2024 年 Audible 有聲書的公告把《誰かが私を殺した》算成第 13 作。這一頁照這個算法收錄，只收公告算進系列的作品，不收改編影視的周邊書。",
+  "updated": "2026-12-23",
+  "notes": [
+    {
+      "text": "部數有不同算法。講談社的公告把《希望の糸》（希望之線）算進系列，所以《あなたが誰かを殺した》（你殺了誰）排第 12。台灣的城邦讀書花園活動頁則稱《你殺了誰》是第 11 冊。日本三省堂書店把《希望の糸》和《誰かが私を殺した》列在「スピンオフ」（衍生作）標題下。",
+      "sources": [
+        "https://prtimes.jp/main/html/rd/p/000005352.000001719.html",
+        "https://prtimes.jp/main/html/rd/p/000000072.000070244.html",
+        "https://www.cite.com.tw/book_fair.php?caseno=A3B4C3524",
+        "https://tsunagaru.books-sanseido.co.jp/colorfulshelf/keigo_higasino_kaga_kyoichiro_2026/"
+      ]
+    },
+    {
+      "text": "第 3 部和第 4 部的先後，照初版年月排：《どちらかが彼女を殺した》是 1996 年 6 月，《悪意》是 1996 年 9 月。",
+      "sources": [
+        "https://ndlsearch.ndl.go.jp/books/R100000002-I000002504379",
+        "https://ndlsearch.ndl.go.jp/books/R100000002-I000002526783"
+      ]
+    },
+    {
+      "text": "獨步文化現在販售的紙本套書「【套書】東野圭吾：加賀恭一郎系列(10冊)」收第 1、2、3、5、6、7、8、9、10、12 部，沒有第 4 部《惡意》，也沒有第 11 部《希望之線》。《惡意》同樣由獨步文化出版，另有單冊；《希望之線》由春天出版。",
+      "sources": [
+        "https://www.cite.com.tw/book?id=105983",
+        "https://www.cite.com.tw/book?id=106030",
+        "https://www.cite.com.tw/book?id=83560"
+      ]
+    }
+  ],
+  "related": [
+    "/series/higashino-keigo/",
+    "/series/galileo/"
+  ],
+  "sources": [
+    {
+      "label": "講談社新書公告（2023 年 8 月 4 日，PR TIMES）",
+      "url": "https://prtimes.jp/main/html/rd/p/000005352.000001719.html"
+    },
+    {
+      "label": "Audible 有聲書《誰かが私を殺した》公告（2024 年 7 月 2 日，PR TIMES）",
+      "url": "https://prtimes.jp/main/html/rd/p/000000072.000070244.html"
+    },
+    {
+      "label": "三省堂書店「加賀恭一郎」系列刊行順清單",
+      "url": "https://tsunagaru.books-sanseido.co.jp/colorfulshelf/keigo_higasino_kaga_kyoichiro_2026/"
+    },
+    {
+      "label": "日本國立國會圖書館檢索系統",
+      "url": "https://ndlsearch.ndl.go.jp/"
+    },
+    {
+      "label": "城邦讀書花園：獨步文化東野圭吾作品集",
+      "url": "https://www.cite.com.tw/publisher/series/824"
+    }
+  ],
+  "items": [
+    {
+      "no": 1,
+      "orig_year": 1986,
+      "orig_title": "卒業",
+      "orig_author": "東野圭吾",
+      "zh_status": "published",
+      "zh": {
+        "title": "畢業－雪月花殺人遊戲",
+        "author": "東野圭吾",
+        "translator": "吳得智",
+        "publisher": "獨步文化",
+        "pub_date": "2022-06",
+        "isbn13": "9786267073605"
+      },
+      "notes": "1986 年日文初版的書名是《卒業 雪月花殺人ゲーム》，現行講談社文庫版書名是《卒業》。列的是經典回歸版。2009 年的舊版 ISBN 是 9789866562334，三民網路書店標示已絕版。",
+      "sources": [
+        "https://ndlsearch.ndl.go.jp/books/R100000002-I000001803059",
+        "https://www.cite.com.tw/book?id=92645",
+        "https://www.kingstone.com.tw/basic/2018612074096/",
+        "https://tsunagaru.books-sanseido.co.jp/colorfulshelf/keigo_higasino_kaga_kyoichiro_2026/",
+        "https://www.sanmin.com.tw/product/index/000990392"
+      ]
+    },
+    {
+      "no": 2,
+      "orig_year": 1989,
+      "orig_title": "眠りの森",
+      "orig_author": "東野圭吾",
+      "zh_status": "published",
+      "zh": {
+        "title": "沉睡的森林",
+        "author": "東野圭吾",
+        "translator": "葉韋利",
+        "publisher": "獨步文化",
+        "pub_date": "2021-07",
+        "isbn13": "9789865580469"
+      },
+      "notes": "列的是經典回歸版。2010 年的舊版 ISBN 是 9789866562600，城邦讀書花園標示已絕版。",
+      "sources": [
+        "https://ndlsearch.ndl.go.jp/books/R100000002-I000001982947",
+        "https://www.cite.com.tw/book?id=88765",
+        "https://www.kingstone.com.tw/basic/2018611951237/",
+        "https://www.cite.com.tw/book?id=17408"
+      ]
+    },
+    {
+      "no": 3,
+      "orig_year": 1996,
+      "orig_title": "どちらかが彼女を殺した",
+      "orig_author": "東野圭吾",
+      "zh_status": "published",
+      "zh": {
+        "title": "誰殺了她",
+        "author": "東野圭吾",
+        "translator": "劉姿君",
+        "publisher": "獨步文化",
+        "pub_date": "2023-10",
+        "isbn13": "9786267226810"
+      },
+      "notes": "列的是經典回歸版。2012 年的舊版 ISBN 是 9789866043284，城邦讀書花園標示已絕版。",
+      "sources": [
+        "https://ndlsearch.ndl.go.jp/books/R100000002-I000002504379",
+        "https://www.cite.com.tw/book?id=97703",
+        "https://www.kingstone.com.tw/basic/2018612269461/",
+        "https://www.cite.com.tw/book?id=25601"
+      ]
+    },
+    {
+      "no": 4,
+      "orig_year": 1996,
+      "orig_title": "悪意",
+      "orig_author": "東野圭吾",
+      "zh_status": "published",
+      "zh": {
+        "title": "惡意",
+        "author": "東野圭吾",
+        "translator": "婁美蓮",
+        "publisher": "獨步文化",
+        "pub_date": "2026-01",
+        "isbn13": "9786267609996"
+      },
+      "notes": "日文初版由双葉社出版。列的是獨步20週年紀念版。2015 年的獨步九週年紀念版 ISBN 是 9789865651343，城邦讀書花園標示已絕版。",
+      "sources": [
+        "https://ndlsearch.ndl.go.jp/books/R100000002-I000002526783",
+        "https://www.cite.com.tw/book?id=106030",
+        "https://www.kingstone.com.tw/basic/2018612608321/",
+        "https://www.cite.com.tw/book?id=59294"
+      ]
+    },
+    {
+      "no": 5,
+      "orig_year": 1999,
+      "orig_title": "私が彼を殺した",
+      "orig_author": "東野圭吾",
+      "zh_status": "published",
+      "zh": {
+        "title": "我殺了他",
+        "author": "東野圭吾",
+        "translator": "劉姿君",
+        "publisher": "獨步文化",
+        "pub_date": "2024-02",
+        "isbn13": "9786267415108"
+      },
+      "notes": "列的是經典回歸版。2013 年的舊版 ISBN 是 9789866043536，城邦讀書花園標示已絕版。",
+      "sources": [
+        "https://ndlsearch.ndl.go.jp/books/R100000002-I000002755968",
+        "https://www.cite.com.tw/book?id=98862",
+        "https://www.kingstone.com.tw/basic/2018612317643/",
+        "https://www.cite.com.tw/book?id=32780"
+      ]
+    },
+    {
+      "no": 6,
+      "orig_year": 2000,
+      "orig_title": "嘘をもうひとつだけ",
+      "orig_author": "東野圭吾",
+      "zh_status": "published",
+      "zh": {
+        "title": "再一個謊言",
+        "author": "東野圭吾",
+        "translator": "鍾蕙淳",
+        "publisher": "獨步文化",
+        "pub_date": "2022-12",
+        "isbn13": "9786267073988"
+      },
+      "notes": "列的是經典回歸版。2014 年的舊版 ISBN 是 9789866043819，三民網路書店標示已絕版。",
+      "sources": [
+        "https://ndlsearch.ndl.go.jp/books/R100000002-I000002877812",
+        "https://www.cite.com.tw/book?id=94260",
+        "https://www.kingstone.com.tw/basic/2018612137135/",
+        "https://www.sanmin.com.tw/product/index/004449761"
+      ]
+    },
+    {
+      "no": 7,
+      "orig_year": 2006,
+      "orig_title": "赤い指",
+      "orig_author": "東野圭吾",
+      "zh_status": "published",
+      "zh": {
+        "title": "紅色手指",
+        "author": "東野圭吾",
+        "translator": "劉姿君",
+        "publisher": "獨步文化",
+        "pub_date": "2025-01",
+        "isbn13": "9786267609040"
+      },
+      "notes": "列的是經典回歸版。2011 年的舊版 ISBN 是 9789866562839，三民網路書店標示已絕版。",
+      "sources": [
+        "https://ndlsearch.ndl.go.jp/books/R100000002-I000008252403",
+        "https://www.cite.com.tw/book?id=102032",
+        "https://www.kingstone.com.tw/basic/2018612445001/",
+        "https://www.sanmin.com.tw/product/index/001648931"
+      ]
+    },
+    {
+      "no": 8,
+      "orig_year": 2009,
+      "orig_title": "新参者",
+      "orig_author": "東野圭吾",
+      "zh_status": "published",
+      "zh": {
+        "title": "新參者",
+        "author": "東野圭吾",
+        "translator": "阿夜",
+        "publisher": "獨步文化",
+        "pub_date": "2024-08",
+        "isbn13": "9786267415672"
+      },
+      "notes": "列的是經典回歸版。2011 年的舊版 ISBN 是 9789866562945，城邦讀書花園標示已絕版。",
+      "sources": [
+        "https://ndlsearch.ndl.go.jp/books/R100000002-I000010562442",
+        "https://www.cite.com.tw/book?id=100836",
+        "https://www.kingstone.com.tw/basic/2018612400673/",
+        "https://www.cite.com.tw/book?id=19617"
+      ]
+    },
+    {
+      "no": 9,
+      "orig_year": 2011,
+      "orig_title": "麒麟の翼",
+      "orig_author": "東野圭吾",
+      "zh_status": "published",
+      "zh": {
+        "title": "麒麟之翼",
+        "author": "東野圭吾",
+        "translator": "阿夜",
+        "publisher": "獨步文化",
+        "pub_date": "2025-06",
+        "isbn13": "9786267609569"
+      },
+      "notes": "列的是經典回歸版。2012 年的舊版 ISBN 是 9789866043345，城邦讀書花園標示已絕版。",
+      "sources": [
+        "https://ndlsearch.ndl.go.jp/books/R100000002-I000011129429",
+        "https://www.cite.com.tw/book?id=103960",
+        "https://www.kingstone.com.tw/basic/2018612527202/",
+        "https://www.cite.com.tw/book?id=26773"
+      ]
+    },
+    {
+      "no": 10,
+      "orig_year": 2013,
+      "orig_title": "祈りの幕が下りる時",
+      "orig_author": "東野圭吾",
+      "zh_status": "published",
+      "zh": {
+        "title": "當祈禱落幕時",
+        "author": "東野圭吾",
+        "translator": "劉姿君",
+        "publisher": "獨步文化",
+        "pub_date": "2024-03",
+        "isbn13": "9786267415191"
+      },
+      "notes": "列的是經典回歸版。2018 年的「同名電影原著小說」版 ISBN 是 9789865651312，城邦讀書花園標示已絕版。",
+      "sources": [
+        "https://ndlsearch.ndl.go.jp/books/R100000002-I024778528",
+        "https://www.cite.com.tw/book?id=99308",
+        "https://www.kingstone.com.tw/basic/2018612334121/",
+        "https://www.cite.com.tw/book?id=59252"
+      ]
+    },
+    {
+      "no": 11,
+      "orig_year": 2019,
+      "orig_title": "希望の糸",
+      "orig_author": "東野圭吾",
+      "zh_status": "published",
+      "zh": {
+        "title": "希望之線",
+        "author": "東野圭吾",
+        "translator": "王蘊潔",
+        "publisher": "春天出版",
+        "pub_date": "2020-02",
+        "isbn13": "9789865706739"
+      },
+      "notes": "",
+      "sources": [
+        "https://ndlsearch.ndl.go.jp/books/R100000002-I029748797",
+        "https://www.cite.com.tw/book?id=83560",
+        "https://www.kingstone.com.tw/basic/2018611787478/"
+      ]
+    },
+    {
+      "no": 12,
+      "orig_year": 2023,
+      "orig_title": "あなたが誰かを殺した",
+      "orig_author": "東野圭吾",
+      "zh_status": "published",
+      "zh": {
+        "title": "你殺了誰",
+        "author": "東野圭吾",
+        "translator": "王華懋",
+        "publisher": "獨步文化",
+        "pub_date": "2024-08",
+        "isbn13": "9786267415665"
+      },
+      "notes": "",
+      "sources": [
+        "https://ndlsearch.ndl.go.jp/books/R100000002-I033025375",
+        "https://www.cite.com.tw/book?id=100830",
+        "https://www.kingstone.com.tw/basic/2018612400543/"
+      ]
+    },
+    {
+      "no": 13,
+      "orig_year": 2024,
+      "orig_title": "誰かが私を殺した",
+      "orig_author": "東野圭吾",
+      "form_note": "原作只有有聲書：2024 年 7 月 24 日起在 Audible 獨家配信，日語。",
+      "zh_status": "none",
+      "zh": null,
+      "notes": "用直譯書名《誰殺了我》在金石堂、三民搜尋（只看結果第 1 頁），也看過城邦讀書花園的獨步文化東野圭吾書系頁，截至 2026 年 12 月 23 日沒有找到繁體中文版。博客來、誠品、讀冊、讀墨和國家圖書館的書號系統沒有查成。日文紙本：在日本國立國會圖書館的檢索系統用書名查，結果是 0 件。",
+      "sources": [
+        "https://prtimes.jp/main/html/rd/p/000000072.000070244.html",
+        "https://www.audible.co.jp/pd/B0CJC4L9YB",
+        "https://www.kingstone.com.tw/search/key/%E6%9D%B1%E9%87%8E%E5%9C%AD%E5%90%BE%20%E8%AA%B0%E6%AE%BA%E4%BA%86%E6%88%91",
+        "https://www.sanmin.com.tw/search?ct=K&K=%E8%AA%B0%E6%AE%BA%E4%BA%86%E6%88%91%20%E6%9D%B1%E9%87%8E%E5%9C%AD%E5%90%BE",
+        "https://www.cite.com.tw/publisher/series/824",
+        "https://ndlsearch.ndl.go.jp/search?cs=bib&keyword=%E8%AA%B0%E3%81%8B%E3%81%8C%E7%A7%81%E3%82%92%E6%AE%BA%E3%81%97%E3%81%9F"
+      ]
+    }
+  ]
+}
