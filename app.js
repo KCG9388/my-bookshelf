@@ -836,19 +836,23 @@ async function legacyCandidates(books, docs) {
   const uid = currentUser.uid, shelf = new Set(allBooks.flatMap(b => bookKeys(b)));
   const loose = [...new Set(docs.map(d => d.data()).filter(a => a.type === "review" && a.bookKey && !shelf.has(a.bookKey)).map(a => a.bookKey))];
   const keys = legacyKeysToCheck(loose, books);
-  const rows = await withTimeout(Promise.all(keys.map(async key => {
-    const cat = db.collection("catalog").doc(key), rev = await cat.collection("reviews").doc(uid).get({ source: "server" });
-    return rev.exists ? { key, data: rev.data(), cat: (await cat.get({ source: "server" })).data() || {} } : null;
-  })));
-  return books.flatMap(book => rows.filter(r => r && maybeSameBook(book, r.key, r.cat))
-    .map(r => ({ book, key: r.key, data: r.data, title: r.cat.title || r.key, viaOld: false })));
+  const out = [];
+  for (let i = 0; i < keys.length && out.length < 20; i += 20) {   // 限制的是問幾題,不是查幾把:書評早就刪掉、只剩動態的不能佔名額
+    const rows = await withTimeout(Promise.all(keys.slice(i, i + 20).map(async key => {
+      const cat = db.collection("catalog").doc(key), rev = await cat.collection("reviews").doc(uid).get({ source: "server" });
+      return rev.exists ? { key, data: rev.data(), cat: (await cat.get({ source: "server" })).data() || {} } : null;
+    })));
+    out.push(...books.flatMap(book => rows.filter(r => r && maybeSameBook(book, r.key, r.cat))
+      .map(r => ({ book, key: r.key, data: r.data, title: r.cat.title || r.key, viaOld: false }))));
+  }
+  return out.slice(0, 20);
 }
-// 純函式:先查哪幾把。鑰匙的後半就是作者 → 作者對得上的先查,其餘只能靠 ISBN;各最多 20 把(作者對得上的每把都要問本人,太多會問不完)
+// 純函式:先查哪幾把。鑰匙的後半就是作者 → 作者對得上的先查、全部都查;其餘只能靠 ISBN,最多 20 把
 function legacyKeysToCheck(keys, books) {
   const ends = [...new Set(books.map(b => catalogKeyFor("", b.author)))].filter(e => e.length > 1);
   keys = keys.filter(k => !books.every(b => (b.notKeys || []).includes(k)));   // 都回答過「不是」的不佔名額 → 下次輪到後面的
   const likely = keys.filter(k => ends.some(e => k.endsWith(e)));
-  return [...likely.slice(0, 20), ...keys.filter(k => !likely.includes(k)).slice(0, 20)];
+  return [...likely, ...keys.filter(k => !likely.includes(k)).slice(0, 20)];
 }
 // 純函式:書目 cat 會不會是 book 改名之前的那一本(只是候選,一定要問本人)
 function maybeSameBook(book, key, cat) {
