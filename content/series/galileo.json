@@ -1,0 +1,354 @@
+{
+  "kind": "series",
+  "slug": "galileo",
+  "title": "伽利略系列順序：全系列書目與現行台灣版本",
+  "description": "東野圭吾的伽利略（湯川學）系列，照日文原作出版順序逐部列出日文書名、初版年，以及台灣現行繁體中文版的書名、譯者、出版社與 ISBN，並註明先後由哪幾家出過。",
+  "order_basis": "日文原作出版順序",
+  "intro": [
+    "伽利略系列是東野圭吾以物理學家湯川學為主角的作品。這一頁照日文原作第一次出版的先後列出每一部，以及各自在台灣的繁體中文版。",
+    "每部列的是查得到 ISBN 的最新繁體中文版；之前由其他出版社或同一家出過的版本寫在備註裡。能不能買到，以備註所記日期當天的書店頁為準。"
+  ],
+  "criteria": "照文藝春秋伽利略系列官方頁編號 FILE.01 到 FILE.11 的作品收錄，全部列出。初版年取文藝春秋單行本頁的發售日。官方頁沒有編號的兒童版《ガリレオの事件簿》系列不收。",
+  "updated": "2026-12-23",
+  "notes": [
+    {
+      "text": "第 7 部和第 8 部在日文版換過內容。2012 年的單行本《虚像の道化師 ガリレオ7》和《禁断の魔術 ガリレオ8》各收 4 篇；2015 年出文庫版時，《禁断の魔術》的前 3 篇併入《虚像の道化師》，剩下的「猛射つ」改寫成長篇，單獨成為文庫版《禁断の魔術》。繁體中文版《虛像的丑角》和《禁忌的魔術》都是照文庫版的分法，所以兩種分法都算 2 部，全系列部數不變。",
+      "sources": [
+        "https://books.bunshun.jp/ud/book/num/9784163815701",
+        "https://books.bunshun.jp/ud/book/num/9784163816906",
+        "https://books.bunshun.jp/ud/book/num/9784167903114",
+        "https://books.bunshun.jp/ud/book/num/9784167903770",
+        "https://books.bunshun.jp/articles/-/11493",
+        "https://www.cite.com.tw/book?id=73432",
+        "https://www.cite.com.tw/book?id=77309"
+      ]
+    },
+    {
+      "text": "第 4 部《ガリレオの苦悩》和第 5 部《聖女の救済》的發售日同樣是 2008 年 10 月 24 日，先後照文藝春秋官方頁的編號排。",
+      "sources": [
+        "https://www.bunshun.co.jp/galileo/",
+        "https://books.bunshun.jp/ud/book/num/9784163276205",
+        "https://books.bunshun.jp/ud/book/num/9784163276106"
+      ]
+    },
+    {
+      "text": "2012 年 3 月獨步文化出過「湯川學特價套書」，收《偵探伽利略》《嫌疑犯X的獻身》《預知夢》《伽利略的苦惱》4 部，城邦讀書花園標示絕版。",
+      "sources": [
+        "https://www.cite.com.tw/book?id=35298"
+      ]
+    }
+  ],
+  "related": [
+    "/series/higashino-keigo/",
+    "/series/kaga-kyoichiro/"
+  ],
+  "sources": [
+    {
+      "label": "文藝春秋：東野圭吾伽利略系列官方頁",
+      "url": "https://www.bunshun.co.jp/galileo/"
+    },
+    {
+      "label": "文藝春秋「本の話」：伽利略系列 11 作解說（2026 年 11 月 25 日）",
+      "url": "https://books.bunshun.jp/articles/-/11493"
+    },
+    {
+      "label": "城邦讀書花園：皇冠東野圭吾作品集",
+      "url": "https://www.cite.com.tw/publisher/series/1463"
+    },
+    {
+      "label": "金石堂",
+      "url": "https://www.kingstone.com.tw/"
+    },
+    {
+      "label": "三民網路書店",
+      "url": "https://www.sanmin.com.tw/"
+    }
+  ],
+  "items": [
+    {
+      "no": 1,
+      "orig_year": 1998,
+      "orig_title": "探偵ガリレオ",
+      "orig_author": "東野圭吾",
+      "zh_status": "published",
+      "zh": {
+        "title": "偵探伽利略",
+        "author": "東野圭吾",
+        "translator": "王蘊潔",
+        "publisher": "皇冠",
+        "pub_date": "2019-07",
+        "isbn13": "9789573334552"
+      },
+      "notes": "列的是皇冠的「出版 20 週年全新譯本」，2026 年 12 月 23 日查看時，城邦讀書花園、金石堂、三民都能下單。舊版：商周出版 2005 年（ISBN 9789861243535）；獨步文化 2006 年（ISBN 9789866954320）；獨步文化 2009 年新版（書店頁只列商品條碼，沒有 ISBN）。這三個舊版在查到的書店頁都標示絕版。",
+      "sources": [
+        "https://www.bunshun.co.jp/galileo/",
+        "https://books.bunshun.jp/ud/book/num/9784163177205",
+        "https://www.cite.com.tw/book?id=81276",
+        "https://www.kingstone.com.tw/basic/2018611725562/",
+        "https://www.sanmin.com.tw/product/index/007288212",
+        "https://www.cite.com.tw/book?id=9453",
+        "https://www.sanmin.com.tw/product/index/001612155",
+        "https://www.cite.com.tw/book?id=11703",
+        "https://www.taaze.tw/goods/11100157647.html",
+        "https://www.taaze.tw/products/11100137627.html",
+        "https://www.sanmin.com.tw/product/index/001109787"
+      ]
+    },
+    {
+      "no": 2,
+      "orig_year": 2000,
+      "orig_title": "予知夢",
+      "orig_author": "東野圭吾",
+      "zh_status": "published",
+      "zh": {
+        "title": "預知夢",
+        "author": "東野圭吾",
+        "translator": "王蘊潔",
+        "publisher": "皇冠",
+        "pub_date": "2020-02",
+        "isbn13": "9789573335009"
+      },
+      "notes": "列的是皇冠的「伽利略 20 週年全新譯本」，2026 年 12 月 23 日查看時，城邦讀書花園、金石堂、三民都能下單。舊版：獨步文化 2007 年（ISBN 9789866954658）；獨步文化 2014 年新版（ISBN 9789866043826）。兩個舊版在查到的書店頁都標示絕版。",
+      "sources": [
+        "https://www.bunshun.co.jp/galileo/",
+        "https://books.bunshun.jp/ud/book/num/9784163192901",
+        "https://www.cite.com.tw/book?id=83555",
+        "https://www.kingstone.com.tw/basic/2018611774775/",
+        "https://www.sanmin.com.tw/product/index/007592325",
+        "https://www.cite.com.tw/book?id=12492",
+        "https://www.sanmin.com.tw/product/index/004449762",
+        "https://www.taaze.tw/products/11100700679.html"
+      ]
+    },
+    {
+      "no": 3,
+      "orig_year": 2005,
+      "orig_title": "容疑者Xの献身",
+      "orig_author": "東野圭吾",
+      "zh_status": "published",
+      "zh": {
+        "title": "嫌疑犯X的獻身",
+        "author": "東野圭吾",
+        "translator": "王蘊潔",
+        "publisher": "皇冠",
+        "pub_date": "2026-11",
+        "isbn13": "9789573344971"
+      },
+      "notes": "列的是皇冠 2026 年 11 月的「繁體中文 20 週年紀念版」。皇冠 2020 年的「15 週年紀念全新譯本」（ISBN 9789573335559）是另一個 ISBN；2026 年 12 月 23 日查看時，紀念版在城邦讀書花園、金石堂、三民都能下單，2020 年版在城邦讀書花園和金石堂也能下單。舊版：獨步文化 2006 年（ISBN 9789866954108）；獨步文化 2009 年新版（書店頁只列商品條碼，沒有 ISBN）；獨步文化 2015 年九週年紀念版（ISBN 9789865651152）。這三個舊版在查到的書店頁都標示絕版。",
+      "sources": [
+        "https://www.bunshun.co.jp/galileo/",
+        "https://books.bunshun.jp/ud/book/num/9784163238609",
+        "https://www.cite.com.tw/book?id=109464",
+        "https://www.kingstone.com.tw/basic/2018612747488/",
+        "https://www.sanmin.com.tw/product/index/015937172",
+        "https://www.cite.com.tw/book?id=85350",
+        "https://www.kingstone.com.tw/basic/2018611839238/",
+        "https://www.cite.com.tw/book?id=11674",
+        "https://www.taaze.tw/products/11100155980.html",
+        "https://www.cite.com.tw/book?id=16328",
+        "https://www.cite.com.tw/book?id=53748",
+        "https://www.sanmin.com.tw/product/index/004906059"
+      ]
+    },
+    {
+      "no": 4,
+      "orig_year": 2008,
+      "orig_title": "ガリレオの苦悩",
+      "orig_author": "東野圭吾",
+      "zh_status": "published",
+      "zh": {
+        "title": "伽利略的苦惱",
+        "author": "東野圭吾",
+        "translator": "王蘊潔",
+        "publisher": "皇冠",
+        "pub_date": "2020-11",
+        "isbn13": "9789573336358"
+      },
+      "notes": "列的是皇冠的「伽利略 20 週年全新譯本」，2026 年 12 月 23 日查看時，城邦讀書花園、金石堂、三民都能下單。舊版：獨步文化 2009 年（ISBN 9789866562372），三民標示絕版。",
+      "sources": [
+        "https://www.bunshun.co.jp/galileo/",
+        "https://books.bunshun.jp/ud/book/num/9784163276205",
+        "https://www.cite.com.tw/book?id=86896",
+        "https://www.kingstone.com.tw/basic/2018611882319/",
+        "https://www.sanmin.com.tw/product/index/007969715",
+        "https://www.sanmin.com.tw/product/index/001069806"
+      ]
+    },
+    {
+      "no": 5,
+      "orig_year": 2008,
+      "orig_title": "聖女の救済",
+      "orig_author": "東野圭吾",
+      "zh_status": "published",
+      "zh": {
+        "title": "聖女的救贖",
+        "author": "東野圭吾",
+        "translator": "王蘊潔",
+        "publisher": "皇冠",
+        "pub_date": "2021-07",
+        "isbn13": "9789573337584"
+      },
+      "notes": "列的是皇冠的「伽利略 20 週年全新譯本」，2026 年 12 月 23 日查看時，城邦讀書花園、金石堂、三民都能下單。舊版：獨步文化 2010 年（ISBN 9789866562440），城邦讀書花園、三民、讀冊都標示絕版。",
+      "sources": [
+        "https://www.bunshun.co.jp/galileo/",
+        "https://books.bunshun.jp/ud/book/num/9784163276106",
+        "https://www.cite.com.tw/book?id=89234",
+        "https://www.kingstone.com.tw/basic/2018611961854/",
+        "https://www.sanmin.com.tw/product/index/009566073",
+        "https://www.cite.com.tw/book?id=16363",
+        "https://www.sanmin.com.tw/product/index/001134356",
+        "https://www.taaze.tw/products/11100137631.html"
+      ]
+    },
+    {
+      "no": 6,
+      "orig_year": 2011,
+      "orig_title": "真夏の方程式",
+      "orig_author": "東野圭吾",
+      "zh_status": "published",
+      "zh": {
+        "title": "真夏方程式",
+        "author": "東野圭吾",
+        "translator": "王蘊潔",
+        "publisher": "皇冠",
+        "pub_date": "2022-07",
+        "isbn13": "9789573339144"
+      },
+      "notes": "列的是皇冠的「伽利略 20 週年全新譯本」，2026 年 12 月 23 日查看時，城邦讀書花園、金石堂、三民都能下單。舊版：三采文化 2012 年（ISBN 9789862297018），三采官網標示停售，城邦讀書花園、三民、讀冊標示絕版。",
+      "sources": [
+        "https://www.bunshun.co.jp/galileo/",
+        "https://books.bunshun.jp/ud/book/num/9784163805801",
+        "https://www.cite.com.tw/book?id=93032",
+        "https://www.kingstone.com.tw/basic/2018612085665/",
+        "https://www.sanmin.com.tw/product/index/010622524",
+        "https://www.suncolor.com.tw/BookPage.aspx?bokno=104010101059",
+        "https://www.cite.com.tw/book?id=24999",
+        "https://www.sanmin.com.tw/product/index/003049068",
+        "https://www.taaze.tw/products/11100617133.html"
+      ]
+    },
+    {
+      "no": 7,
+      "orig_year": 2012,
+      "orig_title": "虚像の道化師",
+      "orig_author": "東野圭吾",
+      "form_note": "文藝春秋的單行本（2012 年 8 月）收 4 篇；文庫版（2015 年 3 月）加入另外 3 篇，共 7 篇。繁體中文版有 7 章，跟文庫版的篇數相同。",
+      "zh_status": "published",
+      "zh": {
+        "title": "虛像的丑角",
+        "author": "東野圭吾",
+        "translator": "王蘊潔",
+        "publisher": "皇冠",
+        "pub_date": "2017-07",
+        "isbn13": "9789573333173"
+      },
+      "notes": "2026 年 12 月 23 日查看時，城邦讀書花園、金石堂、三民都能下單。沒有查到其他出版社的舊版。",
+      "sources": [
+        "https://www.bunshun.co.jp/galileo/",
+        "https://books.bunshun.jp/ud/book/num/9784163815701",
+        "https://books.bunshun.jp/ud/book/num/9784167903114",
+        "https://www.cite.com.tw/book?id=73432",
+        "https://www.kingstone.com.tw/basic/2018611561610/",
+        "https://www.sanmin.com.tw/product/index/006401549",
+        "https://books.bunshun.jp/articles/-/11493"
+      ]
+    },
+    {
+      "no": 8,
+      "orig_year": 2012,
+      "orig_title": "禁断の魔術",
+      "orig_author": "東野圭吾",
+      "form_note": "文藝春秋的單行本（2012 年 10 月）是收 4 篇的短篇集；文庫版（2015 年 6 月）把其中的「猛射つ」改寫成一部長篇。繁體中文版是這部長篇。",
+      "zh_status": "published",
+      "zh": {
+        "title": "禁忌的魔術",
+        "author": "東野圭吾",
+        "translator": "王蘊潔",
+        "publisher": "皇冠",
+        "pub_date": "2018-07",
+        "isbn13": "9789573333906"
+      },
+      "notes": "2026 年 12 月 23 日查看時，城邦讀書花園、金石堂、三民都能下單。沒有查到其他出版社的舊版。",
+      "sources": [
+        "https://www.bunshun.co.jp/galileo/",
+        "https://books.bunshun.jp/ud/book/num/9784163816906",
+        "https://books.bunshun.jp/ud/book/num/9784167903770",
+        "https://www.cite.com.tw/book?id=77309",
+        "https://www.kingstone.com.tw/basic/2018611641237/",
+        "https://www.sanmin.com.tw/product/index/006869844",
+        "https://books.bunshun.jp/articles/-/11493"
+      ]
+    },
+    {
+      "no": 9,
+      "orig_year": 2018,
+      "orig_title": "沈黙のパレード",
+      "orig_author": "東野圭吾",
+      "zh_status": "published",
+      "zh": {
+        "title": "沉默的遊行",
+        "author": "東野圭吾",
+        "translator": "王蘊潔",
+        "publisher": "皇冠",
+        "pub_date": "2019-07",
+        "isbn13": "9789573334545"
+      },
+      "notes": "2026 年 12 月 23 日查看時，城邦讀書花園、金石堂、三民都能下單。2022 年另有「電影書腰限量珍藏版」，書店頁列的是店內碼，不是 ISBN。沒有查到其他出版社的舊版。",
+      "sources": [
+        "https://www.bunshun.co.jp/galileo/",
+        "https://books.bunshun.jp/ud/book/num/9784163908717",
+        "https://www.cite.com.tw/book?id=81277",
+        "https://www.kingstone.com.tw/basic/2018611725432/",
+        "https://www.sanmin.com.tw/product/index/007288211",
+        "https://www.cite.com.tw/book?id=93552",
+        "https://www.sanmin.com.tw/product/index/010724822"
+      ]
+    },
+    {
+      "no": 10,
+      "orig_year": 2021,
+      "orig_title": "透明な螺旋",
+      "orig_author": "東野圭吾",
+      "zh_status": "published",
+      "zh": {
+        "title": "透明的螺旋",
+        "author": "東野圭吾",
+        "translator": "王蘊潔",
+        "publisher": "皇冠",
+        "pub_date": "2022-07",
+        "isbn13": "9789573339137"
+      },
+      "notes": "2026 年 12 月 23 日查看時，城邦讀書花園、金石堂、三民都能下單。沒有查到其他出版社的舊版。日文文庫版（2024 年）加收短篇「重命る」，繁體中文版在 2022 年出版，早於文庫版。",
+      "sources": [
+        "https://www.bunshun.co.jp/galileo/",
+        "https://books.bunshun.jp/ud/book/num/9784163914244",
+        "https://books.bunshun.jp/ud/book/num/9784167922689",
+        "https://www.cite.com.tw/book?id=93031",
+        "https://www.kingstone.com.tw/basic/2018612085535/",
+        "https://www.sanmin.com.tw/product/index/010622534"
+      ]
+    },
+    {
+      "no": 11,
+      "orig_year": 2026,
+      "orig_title": "永遠の記憶",
+      "orig_author": "東野圭吾",
+      "zh_status": "none",
+      "zh": null,
+      "notes": "用直譯書名《永遠的記憶》和日文書名在三民、金石堂搜尋，也看過城邦讀書花園的東野圭吾作者頁、皇冠和獨步文化的東野圭吾書系頁，以及三采官網的作者頁，截至 2026 年 12 月 23 日沒有找到繁體中文版。博客來、誠品、讀墨、皇冠官網和國家圖書館的書號系統這次沒有查成。據 ETtoday 2026 年 11 月 3 日報導，皇冠預計 2027 年 7 月出版繁體中文版《永遠的記憶》。",
+      "sources": [
+        "https://www.bunshun.co.jp/galileo/",
+        "https://books.bunshun.jp/ud/book/num/9784163921327",
+        "https://www.sanmin.com.tw/search?k=%E6%B0%B8%E9%81%A0%E7%9A%84%E8%A8%98%E6%86%B6%20%E6%9D%B1%E9%87%8E%E5%9C%AD%E5%90%BE",
+        "https://www.sanmin.com.tw/search?k=%E6%B0%B8%E9%81%A0%E3%81%AE%E8%A8%98%E6%86%B6%20%E6%9D%B1%E9%87%8E%E5%9C%AD%E5%90%BE",
+        "https://www.kingstone.com.tw/search/key/%E6%B0%B8%E9%81%A0%E7%9A%84%E8%A8%98%E6%86%B6%20%E6%9D%B1%E9%87%8E%E5%9C%AD%E5%90%BE",
+        "https://www.kingstone.com.tw/search/key/%E6%B0%B8%E9%81%A0%E3%81%AE%E8%A8%98%E6%86%B6",
+        "https://www.cite.com.tw/publisher/authors/6765",
+        "https://www.cite.com.tw/publisher/series/1463",
+        "https://www.cite.com.tw/publisher/series/824",
+        "https://www.suncolor.com.tw/Author.aspx?keyword=%E6%9D%B1%E9%87%8E%E5%9C%AD%E5%90%BE",
+        "https://www.ettoday.net/news/20261103/3265752.htm"
+      ]
+    }
+  ]
+}
