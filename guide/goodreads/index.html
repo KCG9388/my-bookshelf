@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<!-- 這個檔由 tools/build_pages.py 產生,不要直接改;內容在 content/,樣式在 pages.css -->
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>怎麼從 Goodreads 搬家：匯出 CSV 與匯入步驟 | Concento</title>
+  <meta name="description" content="從 Goodreads 匯出 CSV，再匯入 Concento 的完整步驟，以及哪些資料會跟著過來、哪些不會：評分會放進筆記、類型要自己補、封面另外查。" />
+  <link rel="canonical" href="https://concento.io/guide/goodreads/" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="Concento" />
+  <meta property="og:locale" content="zh_TW" />
+  <meta property="og:url" content="https://concento.io/guide/goodreads/" />
+  <meta property="og:title" content="怎麼從 Goodreads 搬家" />
+  <meta property="og:description" content="從 Goodreads 匯出 CSV，再匯入 Concento 的完整步驟，以及哪些資料會跟著過來、哪些不會：評分會放進筆記、類型要自己補、封面另外查。" />
+  <meta property="og:image" content="https://concento.io/assets/og/guide-goodreads.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="怎麼從 Goodreads 搬家" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="怎麼從 Goodreads 搬家" />
+  <meta name="twitter:description" content="從 Goodreads 匯出 CSV，再匯入 Concento 的完整步驟，以及哪些資料會跟著過來、哪些不會：評分會放進筆記、類型要自己補、封面另外查。" />
+  <meta name="twitter:image" content="https://concento.io/assets/og/guide-goodreads.jpg" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"怎麼從 Goodreads 搬家","description":"從 Goodreads 匯出 CSV，再匯入 Concento 的完整步驟，以及哪些資料會跟著過來、哪些不會：評分會放進筆記、類型要自己補、封面另外查。","image":"https://concento.io/assets/og/guide-goodreads.jpg","inLanguage":"zh-Hant","datePublished":"2026-12-23","dateModified":"2026-12-23","mainEntityOfPage":"https://concento.io/guide/goodreads/","author":{"@type":"Organization","name":"Concento","url":"https://concento.io/","logo":{"@type":"ImageObject","url":"https://concento.io/icon-512.png"}},"publisher":{"@type":"Organization","name":"Concento","url":"https://concento.io/","logo":{"@type":"ImageObject","url":"https://concento.io/icon-512.png"}}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首頁","item":"https://concento.io/"},{"@type":"ListItem","position":2,"name":"從 Goodreads 搬家","item":"https://concento.io/guide/goodreads/"}]}</script>
+  <meta name="theme-color" content="#F6F1E7" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..800;1,9..144,400..800&amp;family=Noto+Sans+TC:wght@400;500;700&amp;family=Noto+Serif+TC:wght@500;700;900&amp;display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/pages.css?v=426b1075" />
+</head>
+<body>
+<a class="skip" href="#main">跳到內容</a>
+<header class="site-head">
+  <div class="site-head-in">
+    <a class="logo" href="/"><img src="/assets/logo.png" width="800" height="197" alt="Concento 首頁" /></a>
+    <nav class="site-nav" aria-label="主選單"><a href="/lists/">書單</a><a href="/guide/similarity/">相似度怎麼算</a><a href="/guide/goodreads/" aria-current="page">從 Goodreads 搬家</a></nav>
+    <a class="btn" href="/" data-cta>免費開始使用</a>
+  </div>
+</header>
+<main id="main" class="page-guide">
+<nav class="crumbs" aria-label="所在位置"><ol><li><a href="/">首頁</a></li><li aria-current="page">從 Goodreads 搬家</li></ol></nav>
+<article class="prose">
+<h1>怎麼從 Goodreads 搬家</h1>
+<p class="updated">更新日期 <time datetime="2026-12-23">2026 年 12 月 23 日</time></p>
+<p class="lead">在 Goodreads 記了很多年的書，可以匯出成一個 CSV 檔帶走。這篇寫怎麼匯出、怎麼放進 Concento，以及哪些資料會跟著過來、哪些不會。</p>
+
+<h2>第一步：從 Goodreads 匯出</h2>
+<ol>
+  <li>用瀏覽器登入 Goodreads 網站，打開 My Books。</li>
+  <li>在 Tools 底下找到 Import and export。</li>
+  <li>按 Export Library，等檔案產生後，下載 CSV 檔。</li>
+</ol>
+
+<h2>第二步：在 Concento 匯入</h2>
+<ol>
+  <li>登入後，在「我的書架」按「匯入書籍」，停在第一個分頁 Goodreads。</li>
+  <li>把 CSV 檔拖進去，或點一下選檔。檔案不用先整理。</li>
+  <li>看預覽：會寫找到幾本書，並列出前 5 本的書名、作者、狀態和頁數。</li>
+  <li>沒問題就按「匯入書籍」，跑完再按「完成」。還沒按「完成」就關掉視窗，這次匯入的書會被移除。</li>
+</ol>
+
+<h2>哪些資料會過來</h2>
+<div class="table-wrap">
+<table>
+  <thead><tr><th scope="col">Goodreads 的資料</th><th scope="col">到 Concento 之後</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">書名</th><td>書名，結尾括號裡的系列名與集數會去掉</td></tr>
+    <tr><th scope="row">作者</th><td>作者；中文書的作者欄如果是拼音，會盡量換成檔案裡附的中文名</td></tr>
+    <tr><th scope="row">ISBN</th><td>保留，用來認出同一本書</td></tr>
+    <tr><th scope="row">書架狀態</th><td>read：已讀完<br />currently-reading：正在閱讀<br />to-read：想讀</td></tr>
+    <tr><th scope="row">讀完日期、頁數</th><td>讀完日期、總頁數</td></tr>
+    <tr><th scope="row">評分、評論</th><td>放進這本書的「筆記」，評分會寫成 ★★★★☆ 這樣的文字</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h2>哪些不會，或要自己補</h2>
+<ul>
+  <li><strong>評分不會變成正式評分。</strong>它只是筆記裡的文字，不列入<a href="/guide/similarity/">閱讀相似度</a>。想列入，要在書的詳情頁重新送出星等；送出的評分和評論是公開的。</li>
+  <li><strong>類型是空白的。</strong>補上之後，相似度才比得到類型。</li>
+  <li><strong>自己建的書架不會保留。</strong>如果你在 Goodreads 另外建了「棄讀」這種狀態，匯入後會標成「已讀完」，要自己改回來。</li>
+  <li><strong>私人筆記、重讀次數不會匯入。</strong></li>
+  <li><strong>重複的書會跳過。</strong>ISBN 或書名跟架上的書相同，就算重複。兩本不同的書剛好同名，第二本也會被跳過，要自己加。</li>
+</ul>
+
+<h2>封面從哪裡來</h2>
+<p>匯出的檔案裡沒有封面。按下「完成」後，Concento 會用書名和作者一本一本去查，這段時間請先不要關掉頁面。不是每本都查得到，中文書尤其可能缺。缺封面的書會先顯示書名，你可以在編輯畫面自己上傳圖片，或貼上圖片網址。</p>
+
+<h2>匯入後誰看得到</h2>
+<p>新帳號的書架一開始是私密的，登入後會請你選公開或私密，之後可以在隱私設定更改。選了公開，匯入的書也會跟著公開；不想給別人看的書，可以單獨隱藏。</p>
+</article>
+<aside class="cta">
+  <p>準備好 Goodreads 的 CSV 檔，登入後就可以匯入。</p>
+  <a class="btn btn-lg" href="/" data-cta>免費開始使用</a>
+</aside>
+</main>
+<footer class="site-foot">
+  <nav aria-label="頁尾">
+    <a href="/privacy.html">隱私權政策</a>
+    <a href="/terms.html">服務條款</a>
+    <a href="mailto:contact@concento.io">contact@concento.io</a>
+  </nav>
+  <p>© 2026 Concento</p>
+</footer>
+<script src="/track.js?v=f50cdba0"></script>
+<script>
+if (window.cstat) {
+  cstat.track("page_view");
+  document.addEventListener("click", function (e) { if (e.target.closest("[data-cta]")) cstat.track("page_cta"); });
+}
+</script>
+</body>
+</html>

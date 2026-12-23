@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<!-- 這個檔由 tools/build_pages.py 產生,不要直接改;內容在 content/,樣式在 pages.css -->
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>閱讀相似度怎麼算？書、類型與評分的比重 | Concento</title>
+  <meta name="description" content="閱讀相似度比三件事：兩人書架上都有的書（冷門書比重較高）、平常看的類型，以及共同評分的一致程度。這頁寫出實際的權重、顯示條件，以及它不看什麼。" />
+  <link rel="canonical" href="https://concento.io/guide/similarity/" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="Concento" />
+  <meta property="og:locale" content="zh_TW" />
+  <meta property="og:url" content="https://concento.io/guide/similarity/" />
+  <meta property="og:title" content="閱讀相似度怎麼算" />
+  <meta property="og:description" content="閱讀相似度比三件事：兩人書架上都有的書（冷門書比重較高）、平常看的類型，以及共同評分的一致程度。這頁寫出實際的權重、顯示條件，以及它不看什麼。" />
+  <meta property="og:image" content="https://concento.io/assets/og/guide-similarity.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="閱讀相似度怎麼算" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="閱讀相似度怎麼算" />
+  <meta name="twitter:description" content="閱讀相似度比三件事：兩人書架上都有的書（冷門書比重較高）、平常看的類型，以及共同評分的一致程度。這頁寫出實際的權重、顯示條件，以及它不看什麼。" />
+  <meta name="twitter:image" content="https://concento.io/assets/og/guide-similarity.jpg" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"閱讀相似度怎麼算","description":"閱讀相似度比三件事：兩人書架上都有的書（冷門書比重較高）、平常看的類型，以及共同評分的一致程度。這頁寫出實際的權重、顯示條件，以及它不看什麼。","image":"https://concento.io/assets/og/guide-similarity.jpg","inLanguage":"zh-Hant","datePublished":"2026-12-23","dateModified":"2026-12-23","mainEntityOfPage":"https://concento.io/guide/similarity/","author":{"@type":"Organization","name":"Concento","url":"https://concento.io/","logo":{"@type":"ImageObject","url":"https://concento.io/icon-512.png"}},"publisher":{"@type":"Organization","name":"Concento","url":"https://concento.io/","logo":{"@type":"ImageObject","url":"https://concento.io/icon-512.png"}}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首頁","item":"https://concento.io/"},{"@type":"ListItem","position":2,"name":"相似度怎麼算","item":"https://concento.io/guide/similarity/"}]}</script>
+  <meta name="theme-color" content="#F6F1E7" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..800;1,9..144,400..800&amp;family=Noto+Sans+TC:wght@400;500;700&amp;family=Noto+Serif+TC:wght@500;700;900&amp;display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/pages.css?v=426b1075" />
+</head>
+<body>
+<a class="skip" href="#main">跳到內容</a>
+<header class="site-head">
+  <div class="site-head-in">
+    <a class="logo" href="/"><img src="/assets/logo.png" width="800" height="197" alt="Concento 首頁" /></a>
+    <nav class="site-nav" aria-label="主選單"><a href="/lists/">書單</a><a href="/guide/similarity/" aria-current="page">相似度怎麼算</a><a href="/guide/goodreads/">從 Goodreads 搬家</a></nav>
+    <a class="btn" href="/" data-cta>免費開始使用</a>
+  </div>
+</header>
+<main id="main" class="page-guide">
+<nav class="crumbs" aria-label="所在位置"><ol><li><a href="/">首頁</a></li><li aria-current="page">相似度怎麼算</li></ol></nav>
+<article class="prose">
+<h1>閱讀相似度怎麼算</h1>
+<p class="updated">更新日期 <time datetime="2026-12-23">2026 年 12 月 23 日</time></p>
+<p class="lead">閱讀相似度是一個 0 到 100% 的數字，用來看你和另一位讀者的書架有多像。它比三件事：兩人書架上都有的書、平常看的類型，以及同一本書各打了幾顆星。</p>
+
+<h2>書架上都有的書：冷門的算得比較重</h2>
+<p>兩個人都有同一本暢銷書，說明不了太多；都有同一本少有人讀的書，線索就強得多。所以每本書先依流行度給一個權重：</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th scope="col">紀錄人數（約）</th><th scope="col">權重</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">超過 20,000</th><td>0.1</td></tr>
+    <tr><th scope="row">8,001~20,000</th><td>0.3</td></tr>
+    <tr><th scope="row">3,001~8,000</th><td>0.6</td></tr>
+    <tr><th scope="row">801~3,000</th><td>1.2</td></tr>
+    <tr><th scope="row">151~800</th><td>1.8</td></tr>
+    <tr><th scope="row">1~150</th><td>2.5</td></tr>
+    <tr><th scope="row">查不到資料</th><td>1.2</td></tr>
+  </tbody>
+</table>
+</div>
+<p>流行度參考 Open Library 的閱讀紀錄人數，版本很多的書會再往上調。很多繁體中文書在那裡查不到，一律用中間值 1.2，不當成冷門書。</p>
+<p>接著把共同的書權重加總，除以兩人書架總權重較小的那一邊，得到「書的重疊」。這一步只看書在不在架上，想讀、讀完、棄讀都算。</p>
+
+<h2>類型輪廓：平常都看哪一類</h2>
+<p>把兩人書架上各類型的本數列出來，看分布的比例像不像，跟誰的書比較多無關。沒填類型的書不列入。</p>
+
+<h2>共同評分：只做微調</h2>
+<p>兩人都打過分的書，星數越接近，一致度越高，冷門書一樣比較有份量。一致度高於 80% 會加分，低於 80% 會扣分；最多加 7 分，最多扣 28 分。共同評分滿 6 本，才會用到完整的幅度。</p>
+<p>評分只當微調，是因為大家多半替自己挑來讀的書打分，分數本來就容易接近。</p>
+
+<h2>合起來的算式</h2>
+<p class="formula"><span>書的重疊 × 55%</span> <span>+ 類型輪廓 × 45%</span> <span>± 評分微調</span></p>
+<p>例如書的重疊是 20%、類型輪廓是 80%，先得到 47%。如果評分一致度剛好 80%，不加也不減，結果就是 47%。</p>
+
+<h2>分數要跟「根據幾本書」一起看</h2>
+<p>同樣是 60%，根據 2 本共同的書，和根據 20 本，把握程度不一樣。我們不把這件事混進分數裡，而是把本數直接寫出來：分數旁邊有共同的書幾本，點進去，還會寫評分一致度是根據幾本都評過分的書算的。一本共同的書都沒有時，畫面會註明這個分數只依類型推估。</p>
+
+<h2>它不看什麼</h2>
+<ul>
+  <li>你寫的評論內容。計算只用到星數，不讀文字。</li>
+  <li>對方隱藏的書。隱藏的書放在只有本人讀得到的地方，不會進到你的計算裡。</li>
+  <li>頁數、讀完日期、追蹤人數。</li>
+</ul>
+
+<h2>常見問題</h2>
+<h3>為什麼我看不到相似度？</h3>
+<p>要先登入，自己的書架至少有 5 本書，對方的書架是公開的，而且架上有書。少一項就不會顯示。</p>
+<h3>分數會變嗎？</h3>
+<p>會。每次打開對方的書架，都用當下兩邊的書重新算一次。加書、改類型、補評分都可能讓它變動。</p>
+<h3>對方看得到我的分數嗎？</h3>
+<p>你看到的分數是在你的瀏覽器裡算的，不會存起來，也不會通知對方。你的書架公開時，對方打開它，會在自己的畫面上另外算一次。兩邊的數字可能略有不同，例如你自己隱藏的書，只會算進你看到的那一邊。</p>
+<h3>明明有同一本書，為什麼沒算到？</h3>
+<p>書加進書架時，會先用 ISBN 找是不是同一本，找不到才比對書名和作者。譯名或作者寫法不同，就可能被當成兩本書。</p>
+</article>
+<aside class="cta">
+  <p>在書架放上 5 本以上的書，再打開別人的公開書架，就能看到你們的閱讀相似度。</p>
+  <a class="btn btn-lg" href="/" data-cta>免費開始使用</a>
+</aside>
+</main>
+<footer class="site-foot">
+  <nav aria-label="頁尾">
+    <a href="/privacy.html">隱私權政策</a>
+    <a href="/terms.html">服務條款</a>
+    <a href="mailto:contact@concento.io">contact@concento.io</a>
+  </nav>
+  <p>© 2026 Concento</p>
+</footer>
+<script src="/track.js?v=f50cdba0"></script>
+<script>
+if (window.cstat) {
+  cstat.track("page_view");
+  document.addEventListener("click", function (e) { if (e.target.closest("[data-cta]")) cstat.track("page_cta"); });
+}
+</script>
+</body>
+</html>
