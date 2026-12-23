@@ -2007,15 +2007,20 @@ html.hint-en .ld-nav { top: 44px; }
 }
 .exit-hint.show { opacity: 1; transform: translate(-50%, 0); }
 /* 句子比較長的短訊息:寬度自己撐開、可以換行 */
-.note-hint { width: max-content; max-width: min(calc(100vw - 32px), 440px); border-radius: var(--r-12); line-height: 1.6; text-align: center; }
+.note-hint { width: max-content; max-width: min(calc(100vw - 32px), 440px); border-radius: var(--r-12); line-height: 1.6; text-align: center; white-space: pre-line; }
 
 /* ── 隱藏的書:評分只留星星 ── */
 .priv-note { display: none; gap: 8px; font-size: var(--fs-13); line-height: 1.7; color: var(--ink-soft); }
 .priv-note .ic { flex: none; margin-top: 4px; color: var(--ink-faint); }
 .is-private .priv-note { display: flex; }
-.write-review.is-private :is(.write-review-title, #reviewerName, #reviewText, #reviewReadInfo),
-#finishReviewModal.is-private #finishReviewText { display: none; }
+.write-review.is-private :is(.write-review-title, #reviewerName, #reviewReadInfo),
+.write-review.is-private:not(.keep-draft) #reviewText,
+#finishReviewModal.is-private:not(.keep-draft) #finishReviewText { display: none; }
+/* 字打到一半書被隱藏了:文字欄留著,上面講清楚 */
+.draft-note { display: none; padding: 10px 12px; border-radius: var(--r-12); background: var(--paper); font-size: var(--fs-13); line-height: 1.7; color: var(--ink); }
+.keep-draft .draft-note { display: block; }
 .disc-hidden-note { margin-bottom: 8px; font-size: var(--fs-13); line-height: 1.6; color: var(--ink-soft); }
+#hidRevModal .modal-footer { flex-wrap: wrap; }
 .hid-list { max-height: 30vh; overflow-y: auto; padding-left: 20px; font-size: var(--fs-14); line-height: 1.7; color: var(--ink); }
 
 /* ── 意見回饋:左側欄按鈕 + 置中彈窗 ── */

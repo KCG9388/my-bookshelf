@@ -10,7 +10,7 @@ import {
 } from "@firebase/rules-unit-testing";
 import {
   doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, addDoc, collection,
-  increment, serverTimestamp, deleteField, runTransaction, writeBatch, query, orderBy,
+  increment, arrayUnion, arrayRemove, serverTimestamp, deleteField, runTransaction, writeBatch, query, orderBy,
 } from "firebase/firestore";
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -305,6 +305,122 @@ await deny("新位置被拒 → 整批失敗", moveNote("m2", "x".repeat(100001)
 await check("整批失敗後舊筆記還在書文件裡", (async () => {
   const s = await getDoc(doc(alice, "users/alice/books/m2"));
   if ((s.data().notes || "").length !== 100001) throw new Error("筆記不見了");
+})());
+
+// ── ⑦ 隱藏一本書 + 收回自己的公開評分(同一筆交易,2026-12 S2)──────────
+// 寫入形狀跟 app.js 的 setBookHidden / retirePublicReview 一樣。每個案例自己一本書,互不影響。
+const REVIEW = "很好看 ★\n第二段 <&> 📚";
+const at = (db, p) => doc(db, p);
+async function seedRetire(id, { noteOwner = "alice", oldNote } = {}) {
+  await env.withSecurityRulesDisabled(async (ctx) => {
+    const db = ctx.firestore();
+    await setDoc(at(db, "users/alice"), { reviewCount: 5 }, { merge: true });
+    await setDoc(at(db, `users/alice/books/${id}`), { title: id, catalogKey: id, rating: 4, createdAt: new Date(2026, 1, 1) });
+    await setDoc(at(db, `catalog/${id}`), { title: id, ratingSum: 7, ratingCount: 2 });
+    await setDoc(at(db, `catalog/${id}/reviews/alice`), { uid: "alice", rating: 4, text: REVIEW, createdAt: new Date() });
+    await setDoc(at(db, `catalog/${id}/reviews/bob`),   { uid: "bob",   rating: 3, text: "Bob 的書評", createdAt: new Date() });
+    if (oldNote) await setDoc(at(db, `users/${noteOwner}/bookNotes/${id}`), { notes: oldNote });
+  });
+}
+// victim = 要刪誰的書評;noteOwner = 寫進誰的筆記;notes = 筆記內容
+const hideAndRetire = (id, { db = alice, me = "alice", victim = me, noteOwner = me, notes = "— 原本的公開書評(4 星)—\n" + REVIEW, extra } = {}) =>
+  runTransaction(db, async (tx) => {
+    const src = at(db, `users/${me}/books/${id}`), cat = at(db, `catalog/${id}`);
+    const book = await tx.get(src), c = await tx.get(cat), rev = await tx.get(at(db, `catalog/${id}/reviews/${victim}`));
+    if (noteOwner === me) await tx.get(at(db, `users/${me}/bookNotes/${id}`));   // 別人的筆記連讀都不行 → 只測寫入那一下
+    tx.set(at(db, `users/${noteOwner}/bookNotes/${id}`), { notes, updatedAt: serverTimestamp(), ...extra }, { merge: true });
+    tx.delete(rev.ref);
+    tx.set(cat, { ratingSum: Math.max(0, c.data().ratingSum - rev.data().rating), ratingCount: Math.max(0, c.data().ratingCount - 1), updatedAt: serverTimestamp() }, { merge: true });
+    tx.set(at(db, `users/${me}`), { reviewCount: increment(-1) }, { merge: true });
+    tx.set(at(db, `users/${me}/hiddenBooks/${id}`), { ...book.data(), hidden: true });
+    tx.delete(src);
+  });
+const readRetire = async (id) => {
+  let out;
+  await env.withSecurityRulesDisabled(async (ctx) => {
+    const db = ctx.firestore(), g = async (p) => (await getDoc(at(db, p))).data();
+    out = { book: await g(`users/alice/books/${id}`), hid: await g(`users/alice/hiddenBooks/${id}`),
+            note: await g(`users/alice/bookNotes/${id}`), noteBob: await g(`users/bob/bookNotes/${id}`), noteCarol: await g(`users/carol/bookNotes/${id}`),
+            cat: await g(`catalog/${id}`), mine: await g(`catalog/${id}/reviews/alice`), bob: await g(`catalog/${id}/reviews/bob`),
+            count: (await g("users/alice")).reviewCount };
+  });
+  return out;
+};
+const same = (what, got, want) => { if (JSON.stringify(got) !== JSON.stringify(want)) throw new Error(`${what}: got ${JSON.stringify(got)} want ${JSON.stringify(want)}`); };
+// 整筆被拒之後:每一份文件都要跟種資料時一樣
+const untouched = async (id, note) => {
+  const r = await readRetire(id);
+  same("books 還在", !!r.book, true); same("沒進 hiddenBooks", !!r.hid, false);
+  same("自己的書評還在", r.mine && r.mine.text, REVIEW); same("別人的書評還在", r.bob && r.bob.text, "Bob 的書評");
+  same("平均分沒動", [r.cat.ratingSum, r.cat.ratingCount], [7, 2]); same("reviewCount 沒動", r.count, 5);
+  same("自己的筆記沒動", r.note && r.note.notes, note); same("別人的筆記沒被寫", [!!r.noteBob, !!r.noteCarol], [false, false]);
+};
+
+await seedRetire("r1", { oldNote: "舊筆記" });
+await ok   ("隱藏 + 收回自己的書評(同一筆交易)", hideAndRetire("r1", { notes: "舊筆記\n\n" + REVIEW }));
+await check("收回後:搬到隱藏區、筆記有全文、平均分與 reviewCount 各扣一次、別人的書評不動", (async () => {
+  const r = await readRetire("r1");
+  same("books", !!r.book, false); same("hiddenBooks", [r.hid.hidden, r.hid.rating], [true, 4]);
+  same("公開書評", !!r.mine, false); same("筆記", r.note.notes, "舊筆記\n\n" + REVIEW);
+  same("平均分", [r.cat.ratingSum, r.cat.ratingCount], [3, 1]); same("reviewCount", r.count, 4); same("Bob", r.bob.rating, 3);
+})());
+
+await seedRetire("r2");
+await deny ("同一筆但刪的是別人的書評",       hideAndRetire("r2", { victim: "bob" }));
+await check("被拒後整筆沒動(刪別人的書評)", untouched("r2"));
+await seedRetire("r3");
+await deny ("同一筆但寫的是別人的筆記",       hideAndRetire("r3", { noteOwner: "bob" }));
+await check("被拒後整筆沒動(寫別人的筆記)", untouched("r3"));
+await seedRetire("r4", { oldNote: "舊筆記" });
+await deny ("同一筆但筆記超過上限",           hideAndRetire("r4", { notes: "字".repeat(100001) }));
+await check("被拒後整筆沒動(筆記太長)",     untouched("r4", "舊筆記"));
+await seedRetire("r5");
+await deny ("同一筆但筆記多塞欄位",           hideAndRetire("r5", { extra: { title: "x" } }));
+await check("被拒後整筆沒動(多塞欄位)",     untouched("r5"));
+
+// 舊資料:書已經在隱藏區,只收回書評
+await seedRetire("r6");
+await env.withSecurityRulesDisabled(async (ctx) => {
+  await setDoc(at(ctx.firestore(), "users/alice/hiddenBooks/r6"), { title: "r6", hidden: true, rating: 2 });
+  await deleteDoc(at(ctx.firestore(), "users/alice/books/r6"));
+});
+await ok("已隱藏的書:只收回書評", runTransaction(alice, async (tx) => {
+  const rev = await tx.get(at(alice, "catalog/r6/reviews/alice"));
+  tx.set(at(alice, "users/alice/bookNotes/r6"), { notes: rev.data().text, updatedAt: serverTimestamp() }, { merge: true });
+  tx.delete(rev.ref);
+  tx.set(at(alice, "catalog/r6"), { ratingSum: 3, ratingCount: 1 }, { merge: true });
+  tx.set(at(alice, "users/alice"), { reviewCount: increment(-1) }, { merge: true });
+  tx.update(at(alice, "users/alice/hiddenBooks/r6"), { notes: deleteField() });
+}));
+
+// 改書名留下的舊鑰匙(oldKeys)、「不是同一本」的記號(notKeys)
+await seedRetire("k1");
+await ok  ("本人在 books 寫 oldKeys",        updateDoc(at(alice, "users/alice/books/k1"), { oldKeys: arrayUnion("old_auth") }));
+await ok  ("本人在 hiddenBooks 寫 oldKeys / notKeys", updateDoc(at(alice, "users/alice/hiddenBooks/r6"), { oldKeys: arrayUnion("a_b"), notKeys: arrayRemove("a_b") }));
+await deny("別人改我的 oldKeys",             updateDoc(at(bob, "users/alice/books/k1"), { oldKeys: ["x"] }));
+await deny("別人改我隱藏書的 notKeys",       updateDoc(at(bob, "users/alice/hiddenBooks/r6"), { notKeys: ["x"] }));
+
+// 公開書評送出:先讀自己的書(沒被隱藏才寫),書評、平均分、書架評分、書評數、一則動態同一筆交易
+const postReview = (id, { db = alice, me = "alice", owner = me } = {}) => runTransaction(db, async (tx) => {
+  const cat = await tx.get(at(db, `catalog/${id}`)), rev = await tx.get(at(db, `catalog/${id}/reviews/${me}`));
+  const book = await tx.get(at(db, `users/${me}/books/${id}`)), user = await tx.get(at(db, `users/${me}`));
+  tx.set(rev.ref, { uid: me, rating: 5, text: "新的書評", createdAt: serverTimestamp() });
+  tx.set(cat.ref, { ratingSum: cat.data().ratingSum + 5, ratingCount: cat.data().ratingCount + 1, updatedAt: serverTimestamp() }, { merge: true });
+  if (book.exists()) tx.update(book.ref, { rating: 5, ratedAt: serverTimestamp() });
+  tx.set(user.ref, { reviewCount: (user.data()?.reviewCount || 0) + 1 }, { merge: true });
+  tx.set(at(db, `activity/post_${id}_${me}`), { uid: owner, type: "review", bookKey: id, rating: 5, text: "新的書評", createdAt: serverTimestamp() });
+});
+await seedRetire("p1");
+await env.withSecurityRulesDisabled((ctx) => deleteDoc(at(ctx.firestore(), "catalog/p1/reviews/alice")));
+await deny("送出書評:動態掛別人的名字 → 整筆被拒", postReview("p1", { owner: "bob" }));
+await check("被拒後書評、書架評分、平均分都沒動", (async () => {
+  const r = await readRetire("p1");
+  same("書評", !!r.mine, false); same("書架", [r.book.rating, !!r.book.ratedAt], [4, false]); same("平均分", [r.cat.ratingSum, r.cat.ratingCount], [7, 2]); same("reviewCount", r.count, 5);
+})());
+await ok  ("送出書評:五份文件同一筆交易", postReview("p1"));
+await check("送出後:書評、書架評分、平均分、書評數一起生效", (async () => {
+  const r = await readRetire("p1");
+  same("書評", r.mine.text, "新的書評"); same("書架", [r.book.rating, !!r.book.ratedAt], [5, true]); same("平均分", [r.cat.ratingSum, r.cat.ratingCount], [12, 3]); same("reviewCount", r.count, 6);
 })());
 
 await env.cleanup();
