@@ -4392,6 +4392,7 @@ const DICT = {
   "Concento compares shared books, genres, and ratings to show a compatibility score with any reader — recommendations finally come with context.": { "zh-TW": "Concento 比對你們的共同書目、類型與評分,算出你跟任何讀者的閱讀相似度——推薦終於有了脈絡。" },
   "Start building your shelf today": { "zh-TW": "今天就開始建立你的書架" },
   // 頁尾 / 法律頁
+  "Reading lists": { "zh-TW": "書單" }, "How similarity works": { "zh-TW": "相似度怎麼算" },
   "Privacy Policy": { "zh-TW": "隱私權政策" }, "Terms of Service": { "zh-TW": "服務條款" },
   "Privacy": { "zh-TW": "隱私權" }, "Terms": { "zh-TW": "條款" }, "Contact": { "zh-TW": "聯絡我們" },
   // 詳情 / 評論
