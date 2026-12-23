@@ -15,7 +15,7 @@
   "cta": "Start a shelf. It stays private until you choose to share it."
 }
 -->
-<p class="lead">Concento is a free web app for keeping a bookshelf. Log what you've read, what you're reading and what's next. When you open another reader's public shelf, you see a percentage for how closely your taste matches theirs.</p>
+<p class="lead">Concento is a free web app for keeping a bookshelf. Log what you've read, what you're reading and what's next. Once you've added at least 5 books, you can open another reader's public shelf and see a percentage for how closely your taste matches theirs.</p>
 <p><a href="/?lang=en">Open the app in English</a></p>
 
 <h2>Have a Goodreads export? Try these first</h2>
@@ -34,14 +34,14 @@
 </ul>
 
 <h2>Who can see your books</h2>
-<p>A new shelf is private until you make it public. You can switch it back at any time, and you can hide single books on a public shelf. Ratings, reviews and discussion comments are always public, even if your shelf is private.</p>
+<p>A new shelf is private until you make it public. You can switch it back at any time, and you can hide individual books on a public shelf. Ratings, reviews and discussion comments are always public, even if your shelf is private or you've hidden the book.</p>
 
 <h2>Good to know before you sign up</h2>
 <ul>
-  <li><strong>It's a small site.</strong> There aren't many public shelves to compare with yet. The score is most useful if you and a friend both add your books.</li>
-  <li><strong>The app works in English and Chinese.</strong> The reading lists on this website are only in Traditional Chinese for now.</li>
+  <li><strong>It's a small site.</strong> There aren't many public shelves to compare with yet, so it helps to bring a friend. You each add your books, and at least one of you makes your shelf public.</li>
+  <li><strong>The app works in English and Traditional Chinese.</strong> The reading lists on this website are only in Traditional Chinese for now.</li>
   <li><strong>It runs in a web browser,</strong> on a phone or a computer. You sign in with Google or an email address.</li>
-  <li><strong>A Goodreads import doesn't bring everything.</strong> Star ratings arrive as text in your notes, and genres are blank until you add them.</li>
+  <li><strong>A Goodreads import doesn't bring everything over.</strong> Star ratings arrive as text in your notes, and genres are blank until you add them.</li>
 </ul>
 
 <p>Concento is an independent site. It is not affiliated with Goodreads or StoryGraph.</p>
