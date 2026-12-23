@@ -2848,7 +2848,7 @@ function guardBookIds(key) { return allBooks.filter(b => !b.hidden && bookKeys(b
 // guardIds = 書架上的這本書(見 guardBookIds):交易裡先讀它。別的分頁剛把它隱藏 → 丟 now-hidden,整筆不寫;
 // 沒有的話評分同時寫回書架。兩邊都改同一份書文件,所以「隱藏」和「公開書評」不可能同時成功。
 // activity = 要一起寫的書評動態;放在同一筆交易,才不會在書被隱藏、動態清完之後才冒出來。
-// seen = 他在畫面上看到的自己原本的文字。伺服器上其實是別的內容(沒載到 / 別台裝置剛寫)→ 空白就沿用原文,有打字就丟 unseen-review 讓他決定
+// seen = 他看過的自己的文字(陣列:畫面預填的、這個視窗送過的)。伺服器上其實是別的內容(沒載到 / 別台裝置剛寫)→ 空白就沿用原文,有打字就丟 unseen-review 讓他決定
 // 站長的一次性遷移不傳這三個(只寫公開評分,不加 reviewCount)
 async function applyReviewToCatalog(catalogKey, uid, reviewData, guardIds = [], activity = null, seen = null) {
   const catRef = db.collection("catalog").doc(catalogKey);
@@ -2877,7 +2877,7 @@ async function applyReviewToCatalog(catalogKey, uid, reviewData, guardIds = [], 
     }
     const data = { ...reviewData };
     const old = (revSnap.exists && revSnap.data().text) || "";
-    if (seen !== null && old && old !== seen && data.text !== old) {
+    if (seen !== null && old && !seen.includes(old) && data.text !== old) {
       if (data.text) throw Object.assign(new Error("unseen-review"), { code: "unseen-review", text: old });
       data.text = old;
     }
@@ -2903,7 +2903,7 @@ async function postReview(title, seen, catalogKey, uid, ...rest) {
     catch (e) {
       if (e.code !== "unseen-review") throw e;
       if (currentUser?.uid !== uid || !confirm(t("You already reviewed “{title}”:\n\n{text}\n\nReplace it with the new review?", { title, text: e.text }))) return null;
-      seen = e.text;
+      seen = [...seen, e.text];
     }
   }
 }
@@ -3113,7 +3113,7 @@ document.getElementById("submitReviewBtn").addEventListener("click", async () =>
   try {
     if (await ratingIsPrivate(catalogKey, false) === null) { btn.disabled = false; paintHiddenBook(); return; }
     const guardIds = guardBookIds(catalogKey);
-    const posted = await postReview(about.title, "", catalogKey, currentUser.uid, {
+    const posted = await postReview(about.title, [], catalogKey, currentUser.uid, {
       uid:          currentUser.uid,
       reviewerName: name,
       tag:          myTag(),
@@ -3226,7 +3226,7 @@ async function maybePromptFinishReview(bookId) {
     const snap = await db.collection("catalog").doc(key).collection("reviews").doc(currentUser.uid).get();
     if (snap.exists) existing = snap.data();
   } catch (e) {}   // 查不到 → 空白邀請;其實有寫過的話,送出時 postReview 會擋
-  finishReviewCtx = { key, title: b.title, cover: b.cover, seen: (existing && existing.text) || "" };
+  finishReviewCtx = { key, title: b.title, cover: b.cover, seen: [(existing && existing.text) || ""] };
   finishStarRating = (existing && existing.rating) || 0;          // 已評過 → 預填原星等
   buildFinishStars();                                            // 會依 finishStarRating 畫好星星+標籤
   document.getElementById("finishReviewText").value = (existing && existing.text) || "";
@@ -3272,13 +3272,15 @@ function setFinishPrivate(on) {
         return;
       }
       const ctx = finishReviewCtx, rating = finishStarRating, guardIds = guardBookIds(ctx.key);
-      const posted = await postReview(ctx.title, ctx.seen, ctx.key, currentUser.uid, {
+      const text = document.getElementById("finishReviewText").value.trim(), seen = ctx.seen;
+      ctx.seen = [...seen, text];   // 報失敗也可能其實寫進去了 → 他改過再送時,這份算他看過的
+      const posted = await postReview(ctx.title, seen, ctx.key, currentUser.uid, {
         uid:          currentUser.uid,
         reviewerName: (currentUser.displayName || (myProfile && myProfile.displayName) || "Reader"),
         tag:          myTag(),
         photoURL:     myPhoto(),
         rating,
-        text:         document.getElementById("finishReviewText").value.trim(),
+        text,
         readPercent:  100,
         // 沒有 createdAt 的評論不會出現在書頁(loadReviews 依 createdAt 排序)→ 這條路之前漏了
         createdAt:    firebase.firestore.FieldValue.serverTimestamp(),
@@ -3379,7 +3381,7 @@ document.getElementById("editBookBtn").addEventListener("click", () => {
 
 document.getElementById("deleteBookBtn").addEventListener("click", async () => {
   if (!currentDetailId || !booksCol) return;
-  const notes = String(allBooks.find(x => x.id === currentDetailId)?.notes || "").trim();
+  const notes = [allBooks.find(x => x.id === currentDetailId)?.notes, oldNotesById.get(currentDetailId)].join("\n").trim();   // 另外保存的那份也會一起刪
   if (!confirm(t(notes.search(MOVED_REVIEW_RE) >= 0
       ? "Delete this book? Its private notes include a review you moved there. They will be deleted too and can't be recovered."
       : notes ? "Delete this book? Its private notes will be deleted too." : "Delete this book?"))) return;
@@ -6287,7 +6289,8 @@ function resetSafetyState() {
   discPosts = [];
   shownProfile = null;
   hidAsk = null;
-  ["visModal", "blkModal", "rptModal", "hidRevModal", "publicProfileModal", "moreMenu"].forEach(id => document.getElementById(id).classList.remove("open"));
+  ["visModal", "blkModal", "rptModal", "hidRevModal", "publicProfileModal", "moreMenu", "detailModal", "addModal", "finishReviewModal", "profileModal"].forEach(id => document.getElementById(id).classList.remove("open"));
+  document.querySelectorAll("#detailModal .detail-notes").forEach(el => { el.textContent = ""; });   // 私人筆記不留在畫面上
 }
 async function loadSafetyState(uid) {
   blkMap = new Map();
