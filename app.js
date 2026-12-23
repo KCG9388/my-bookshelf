@@ -35,6 +35,10 @@ if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) && /[?&]emu=1(&|$)/.tes
   auth.useEmulator("http://127.0.0.1:9099", { disableWarnings: true });
 }
 
+// Google 圖書的簡介全文不長期存在我們的資料庫(2026-12),看書頁時即時取。
+// 這個開關 = 登入的人打開一本書時,順手把共享書庫裡以前存的非維基簡介欄位拿掉;設成 false 就完全不刪。
+const PURGE_STORED_GB_DESC = true;
+
 // ── State ──
 let allBooks = [];
 let currentUser  = null;
@@ -570,10 +574,10 @@ function cleanDesc(d) {
 // 把一本書 upsert 進共享 catalog（匿名，不含任何使用者資訊）。
 // 有 ISBN 時先用 ISBN 找既有書目:同一本書的另一個譯名/作者拼音版本會被指回同一份 catalog
 //(相容度才算得到「共讀」);沒命中才用書名+作者鑰匙。既有書目缺 isbn13 就順手補上,之後別人再匯入就對得起來。
-async function upsertCatalog(book, desc) {
+// 簡介不從這裡寫:Google 圖書的簡介全文不存,只有維基百科的會存(見 loadDescription)。
+async function upsertCatalog(book) {
   let key = catalogKeyFor(book.title, book.author);
   const isbn13 = normIsbn13(book.isbn13);
-  const d = cleanDesc(desc);
   if (isbn13) {
     try {
       const hit = await db.collection("catalog").where("isbn13", "==", isbn13).limit(1).get();
@@ -590,7 +594,6 @@ async function upsertCatalog(book, desc) {
         genre:      book.genre  || "",
         totalPages: book.totalPages || 0,
         cover:      book.cover  || "",
-        description: d,
         isbn13,
         ratingCount: 0,
         ratingSum:   0,
@@ -598,11 +601,10 @@ async function upsertCatalog(book, desc) {
         updatedAt:  firebase.firestore.FieldValue.serverTimestamp(),
       });
     } else {
-      // 已存在：只補「原本沒有的封面/簡介/ISBN」，絕不覆蓋評分聚合
+      // 已存在：只補「原本沒有的封面/ISBN」，絕不覆蓋評分聚合
       const cur   = snap.data();
       const patch = { updatedAt: firebase.firestore.FieldValue.serverTimestamp() };
       if (!cur.cover && book.cover) patch.cover = book.cover;
-      if (!cur.description && d)    patch.description = d;
       if (!cur.isbn13 && isbn13)    patch.isbn13 = isbn13;
       await ref.set(patch, { merge: true });
     }
@@ -1464,8 +1466,13 @@ function closeAddModal() { addModal.classList.remove("open"); }
 document.getElementById("fetchBookBtn").addEventListener("click", fetchBookInfo);
 document.getElementById("bookSearchInput").addEventListener("keydown", e => { if (e.key === "Enter") fetchBookInfo(); });
 
-// 從搜尋結果挑書時暫存的簡介(隨儲存寫進共享書庫)
-let pendingBookDesc = "";
+// ── Google 圖書的來源標示(API 規定:要標明來源,並連到那本書的 Google 圖書頁)──
+// Google 圖書頁網址:有 Google 編號用編號,沒有就用 ISBN(會轉到對的書),都沒有回空字串
+function googleBookUrl(gbId, isbn13) {
+  if (gbId)   return "https://books.google.com/books?id=" + encodeURIComponent(gbId);
+  if (isbn13) return "https://books.google.com/books?vid=ISBN" + encodeURIComponent(isbn13);
+  return "";
+}
 
 async function fetchBookInfo() {
   const query = document.getElementById("bookSearchInput").value.trim();
@@ -1480,7 +1487,8 @@ async function fetchBookInfo() {
   try {
     const r = await apiJSON("/v1/search", { q: query, lang: currentLang || "" });
     results = (r.items || []).map(b => ({ isbn13: b.isbn13 || "", title: b.title || "", author: b.author || "", genre: b.genre || "",
-      totalPages: b.pages || "", cover: b.cover || "", year: b.year || "", description: b.description || "" }));
+      totalPages: b.pages || "", cover: b.cover || "", year: b.year || "",
+      src: b.source === "gb" ? "google" : b.source === "ol" ? "openlibrary" : "proxy", gbId: "" }));   // 代理目前不回 Google 編號
   } catch {}
 
   // 主來源 Google Books(封面/metadata 最齊)。抓多筆,讓使用者自己挑,不再盲填第一筆(=之前跳成別本書的根因)
@@ -1499,7 +1507,8 @@ async function fetchBookInfo() {
         totalPages: info.pageCount || "",
         cover: info.imageLinks ? tidyCover(info.imageLinks.thumbnail || info.imageLinks.smallThumbnail || "") : "",
         year: (info.publishedDate || "").slice(0, 4),
-        description: cleanDesc(info.description || ""),
+        src: "google",
+        gbId: it.id || "",
       });
     });
   } catch {}
@@ -1521,6 +1530,8 @@ async function fetchBookInfo() {
           totalPages: doc.number_of_pages_median || "",
           cover: doc.cover_i ? `https://covers.openlibrary.org/b/id/${doc.cover_i}-M.jpg` : "",
           year: doc.first_publish_year || "",
+          src: "openlibrary",
+          gbId: "",
         });
       });
     } catch {}
@@ -1535,18 +1546,28 @@ async function fetchBookInfo() {
 function renderSearchResults(list) {
   const overlay = document.getElementById("bsrOverlay");
   const grid    = document.getElementById("bsrGrid");
-  grid.innerHTML = list.map((r, i) => `
+  const fromGoogle = r => r.src !== "openlibrary";   // proxy(來源不明的代理結果)上游也是 Google
+  const link = (url, text, cls = "") => `<a${cls ? ` class="${cls}"` : ""} href="${escHtml(url)}" target="_blank" rel="noopener">${escHtml(text)}</a>`;
+  grid.innerHTML = list.map((r, i) => {
+    const gUrl = fromGoogle(r) ? googleBookUrl(r.gbId, r.isbn13) : "";
+    return `
     <div class="bsr-item" data-i="${i}">
       ${r.cover ? `<img class="bsr-cover" ${coverAttrs(r.cover)} alt="" loading="lazy" referrerpolicy="no-referrer" onerror="if(window.__coverFallback(this))return; if(window.__retryProxy(this))return; this.style.display='none'">` : `<div class="bsr-cover bsr-nocover">${icon("book-open")}</div>`}
       <div class="bsr-meta">
         <div class="bsr-title">${escHtml(r.title)}</div>
         <div class="bsr-sub">${escHtml(r.author || "?")}${r.year ? " · " + escHtml(String(r.year)) : ""}${r.totalPages ? " · " + r.totalPages + "p" : ""}</div>
+        ${gUrl ? link(gUrl, "Google Books", "bsr-gb") : ""}
       </div>
-    </div>`).join("");
+    </div>`;
+  }).join("");
+  document.getElementById("bsrSource").innerHTML = [
+    list.some(fromGoogle) ? link("https://books.google.com/", "Powered by Google") : "",
+    list.some(r => r.src === "openlibrary") ? link("https://openlibrary.org/", "Open Library") : "",
+  ].filter(Boolean).join("<span>·</span>");
+  grid.querySelectorAll(".bsr-gb").forEach(a => a.addEventListener("click", e => e.stopPropagation()));   // 開 Google 圖書頁不等於選這本
   grid.querySelectorAll(".bsr-item").forEach(item => item.addEventListener("click", () => {
     const r = list[parseInt(item.dataset.i)];
     fillForm({ title: r.title, author: r.author, genre: r.genre, totalPages: r.totalPages, cover: r.cover, isbn13: r.isbn13 });
-    pendingBookDesc = r.description || "";   // 暫存簡介,儲存時跟著進共享書庫(不進私人書 doc,避免每本書都拖一大段文字)
     closeSearchResults();
     fetchStatus.textContent = t("Selected") + `: "${r.title}"`;
   }));
@@ -1804,7 +1825,6 @@ function resetAddForm() {
   document.getElementById("bookFormat").value = "";
   setCover(""); closePicker();
   fetchStatus.textContent = "";
-  pendingBookDesc = "";
   closeSearchResults();
   syncGenreSelect("");
 }
@@ -1847,8 +1867,7 @@ document.getElementById("saveBook").addEventListener("click", async () => {
 
   try {
     const statusChanged = !existing || existing.status !== book.status;
-    book.catalogKey = await upsertCatalog(book, pendingBookDesc);   // 同步進共享書庫，並記下指向 catalog 的鑰匙
-    pendingBookDesc = "";
+    book.catalogKey = await upsertCatalog(book);   // 同步進共享書庫，並記下指向 catalog 的鑰匙
     if (isEdit) {
       await bookDoc(currentDetailId).update({ ...book });
       if (window.cstat && (statusChanged || (existing.currentPage || 0) !== book.currentPage)) cstat.action();
@@ -1877,22 +1896,24 @@ document.getElementById("saveBook").addEventListener("click", async () => {
 //  DETAIL MODAL
 // ══════════════════════════════════════════
 
-// ── 簡介:渲染(折疊 + 顯示更多;wiki 來源附出處連結)──
-function renderDescription(text, srcUrl) {
+// ── 簡介:渲染(折疊 + 顯示更多 + 出處連結)。desc = { text, source: "wikipedia" | "google", url } 或 null ──
+function renderDescription(desc) {
   const card = document.getElementById("detailDescCard");
   const p    = document.getElementById("detailDesc");
   const btn  = document.getElementById("descMoreBtn");
   const src  = document.getElementById("descSrc");
-  const txt  = (text || "").trim();
+  const txt  = ((desc && desc.text) || "").trim();
   card.style.display = txt ? "" : "none";
   p.classList.remove("expanded");
   p.textContent = txt;
   btn.textContent = t("Read more");
   btn.style.display = "none";
   if (src) {
-    src.style.display = txt && srcUrl ? "" : "none";
-    src.href = srcUrl || "#";
-    src.textContent = t("Source: Wikipedia (CC BY-SA)");
+    const label = desc && desc.source === "wikipedia" ? "Source: Wikipedia (CC BY-SA)" : "Source: Google Books";
+    src.style.display = txt && desc.url ? "" : "none";
+    src.href = (desc && desc.url) || "#";
+    src.dataset.i18nKey = label;   // 出處會隨書換,切語言時要認現在這一個
+    src.textContent = t(label);
   }
   if (!txt) return;
   // 等版面排好才量得到高度 → 折疊後有溢出才需要「顯示更多」鈕
@@ -1933,44 +1954,65 @@ async function fetchWikiDesc(title, author) {
   return null;
 }
 
-// ── 簡介:載入。優先用手上資料 → 讀 catalog → Google Books → 中文維基,查到就寫回 catalog 快取
-//   (第一個點開的人觸發補抓,之後全站直接讀;與封面/catalog 自我修復同套路)
-let descReqKey = null;   // 防止快速連點兩本書時,慢的那筆回來蓋掉新的
-async function loadDescription(key, title, author, preset, presetUrl) {
+// ── 簡介:載入。共享書庫只存維基百科的簡介;Google 圖書的不存,每次開站第一次看這本書時即時取:
+//   書庫裡的維基簡介 → 書目代理 → Google Books → 中文維基(維基查到就寫回書庫,之後全站直接讀)
+let descReqKey = null;     // 防止快速連點兩本書時,慢的那筆回來蓋掉新的
+const descCache = new Map();   // 書的 key → 簡介(null = 真的查無);只活在這次開站,同一本重開不重打 API
+// 書目資料裡存著的簡介能不能用:只有明確記著來自維基百科的才算數(沒記來源的舊資料都是 Google 來的)
+function storedWikiDesc(c) {
+  const text = c && c.descSource === "wikipedia" ? cleanDesc(c.description) : "";
+  return text ? { text, source: "wikipedia", url: c.descUrl || "" } : null;
+}
+// b = 書目資料 { title, author, isbn13, description?, descSource?, descUrl? }(自己書架上的書沒有後三個)
+async function loadDescription(key, b) {
   descReqKey = key;
-  if (preset && preset.trim()) { renderDescription(preset, presetUrl); return; }
-  renderDescription("");
-  let desc = "", srcUrl = "";
+  const title = b.title || "", firstAuthor = (b.author || "").split(",")[0].trim();
+  let desc = storedWikiDesc(b) || descCache.get(key);
+  if (desc !== undefined) { renderDescription(desc); return; }
+  renderDescription(null);
+  const ref = db.collection("catalog").doc(key);
+  let isbn13 = normIsbn13(b.isbn13), failed = false;
   try {
-    const snap = await db.collection("catalog").doc(key).get();
+    const snap = await ref.get();
     if (snap.exists) {
-      desc   = cleanDesc(snap.data().description || "");
-      srcUrl = desc ? (snap.data().descUrl || "") : "";
+      const c = snap.data();
+      desc = storedWikiDesc(c);
+      isbn13 = isbn13 || normIsbn13(c.isbn13);
+      if (PURGE_STORED_GB_DESC && currentUser && c.description && c.descSource !== "wikipedia") {
+        // 只拿掉這一個欄位,評分聚合、封面等都不碰
+        ref.update({ description: firebase.firestore.FieldValue.delete() })
+          .catch(e => console.warn("purge stored description:", e.code || e));
+      }
     }
   } catch {}
+  const fromGoogle = (text, gbId, isbn) => ({ text, source: "google",
+    url: googleBookUrl(gbId, isbn) || "https://www.google.com/search?tbm=bks&q=" + encodeURIComponent(title) });
   if (!desc && title) {
     try {   // 先問書目代理(有快取):只採用書名對得上的那筆的簡介
-      const r = await apiJSON("/v1/search", { q: `${title} ${author ? author.split(",")[0].trim() : ""}`.trim(), lang: currentLang || "" });
-      const m = (r.items || []).find(b => b.description && sameTitle(title, b.title));
-      if (m) desc = m.description;
+      const r = await apiJSON("/v1/search", { q: `${title} ${firstAuthor}`.trim(), lang: currentLang || "" });
+      const m = (r.items || []).find(x => x.description && sameTitle(title, x.title));
+      if (m) desc = fromGoogle(m.description, "", normIsbn13(m.isbn13) || isbn13);
     } catch {}
     if (!desc) try {
-      const q   = encodeURIComponent(`intitle:"${title}"` + (author ? ` inauthor:"${author.split(",")[0].trim()}"` : ""));
-      const res  = await fetch(`https://www.googleapis.com/books/v1/volumes?q=${q}&maxResults=1&key=${GBOOKS_KEY}`);
-      const data = await res.json();
-      desc = cleanDesc(data.items?.[0]?.volumeInfo?.description || "");
-    } catch {}
+      const q   = encodeURIComponent(`intitle:"${title}"` + (firstAuthor ? ` inauthor:"${firstAuthor}"` : ""));
+      const res = await fetch(`https://www.googleapis.com/books/v1/volumes?q=${q}&maxResults=5&key=${GBOOKS_KEY}`);
+      if (!res.ok) throw new Error("google books " + res.status);
+      // 第一筆常是沒有簡介的舊版本 → 拿前 5 筆裡第一個「書名對得上又有簡介」的,都沒有才看第一筆
+      const items = (await res.json()).items || [];
+      const text  = x => cleanDesc(x?.volumeInfo?.description);
+      const it    = items.find(x => text(x) && sameTitle(title, x.volumeInfo.title)) || items[0];
+      if (text(it)) desc = fromGoogle(text(it), it.id, isbn13);
+    } catch { failed = true; }   // 配額用完 / 斷線:這次不記成「查無」,下次打開再試
     if (!desc) {
-      const wiki = await fetchWikiDesc(title, author);
-      if (wiki) { desc = wiki.text; srcUrl = wiki.url; }
-    }
-    if (desc && currentUser) {
-      const patch = { description: desc };
-      if (srcUrl) { patch.descSource = "wikipedia"; patch.descUrl = srcUrl; }
-      db.collection("catalog").doc(key).set(patch, { merge: true }).catch(() => {});
+      const wiki = await fetchWikiDesc(title, b.author);
+      if (wiki) {
+        desc = { text: wiki.text, source: "wikipedia", url: wiki.url };
+        if (currentUser) ref.set({ description: wiki.text, descSource: "wikipedia", descUrl: wiki.url }, { merge: true }).catch(() => {});
+      }
     }
   }
-  if (descReqKey === key) renderDescription(desc, srcUrl);
+  if (desc || !failed) descCache.set(key, desc || null);
+  if (descReqKey === key) renderDescription(desc);
 }
 
 // ── 手機版分頁籤:評論 / 讀書會 切換(桌面雙欄並排,籤列隱藏)──
@@ -2060,7 +2102,7 @@ function openDetail(id) {
 
   detailModal.classList.add("open");
   setSocialTab(false);
-  loadDescription(activeCatalogKey, b.title, b.author, "");
+  loadDescription(activeCatalogKey, { title: b.title, author: b.author, isbn13: b.isbn13 });
   loadReviews(b.catalogKey || catalogKeyFor(b.title, b.author));
   loadDiscussion(b.catalogKey || catalogKeyFor(b.title, b.author));
 
@@ -3563,7 +3605,7 @@ function openCatalogDetail(c) {
 
   detailModal.classList.add("open");
   setSocialTab(false);
-  loadDescription(c.key, c.title || "", c.author || "", c.description || "", c.descUrl || "");
+  loadDescription(c.key, c);
   loadReviews(c.key);
   loadDiscussion(c.key);
 }
@@ -4416,6 +4458,7 @@ const DICT = {
   "About this book": { "zh-TW": "簡介" },
   "Read {n}%": { "zh-TW": "讀到 {n}%" }, "Read more": { "zh-TW": "顯示更多" }, "Show less": { "zh-TW": "收合" },
   "Source: Wikipedia (CC BY-SA)": { "zh-TW": "資料來源:維基百科(CC BY-SA)" },
+  "Source: Google Books": { "zh-TW": "資料來源:Google 圖書" },
   "Reviews": { "zh-TW": "評論" }, "Book Club": { "zh-TW": "讀書會" },
   "Book Detail": { "zh-TW": "書籍詳情" }, "Progress": { "zh-TW": "進度" },
   "Update current page:": { "zh-TW": "更新目前頁數:" }, "Update": { "zh-TW": "更新" },

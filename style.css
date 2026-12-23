@@ -707,6 +707,11 @@ body:has(.modal-overlay.open) .book-grid { overflow: hidden; }
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
 }
 .bsr-sub { font-size: var(--fs-11); color: var(--ink-faint); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* 資料來源:每本的 Google 圖書連結 + 視窗底部一行 */
+.bsr-gb { display: inline-block; padding: 6px 8px 2px; font-size: var(--fs-11); color: var(--moss); text-decoration: none; }
+.bsr-gb:hover, .bsr-source a:hover { text-decoration: underline; }
+.bsr-source { display: flex; flex-wrap: wrap; gap: 4px 8px; padding: 10px 24px 12px; border-top: 1px solid var(--line); font-size: var(--fs-12); color: var(--ink-faint); }
+.bsr-source a { color: inherit; text-decoration: none; }
 
 .modal-form { padding: 10px 24px 20px; display: flex; flex-direction: column; gap: 16px; }
 
