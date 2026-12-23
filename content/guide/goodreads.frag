@@ -1,7 +1,10 @@
 <!--meta
 {
   "path": "guide/goodreads",
-  "note": "對應 app.js 的 parseGoodreadsCSV / showPreview / startImportBtn 的匯入流程 / ensureProfile（新帳號先私密）；改匯入欄位或流程，要同步改這頁。",
+  "alt": "en/guide/goodreads-export",
+  "scripts": ["/assets/tools/gr-core.js", "/assets/tools/gr-check.js"],
+  "styles": ["/assets/tools/tools.css"],
+  "note": "對應 app.js 的 parseGoodreadsCSV / showPreview / startImportBtn 的匯入流程 / ensureProfile（新帳號先私密）；改匯入欄位或流程，要同步改這頁。檢查檔案的段落對應 assets/tools/gr-check.js（行為見 _proposal_1222/seo_data/tool_behavior.md）；判定規則一改，也要同步改。",
   "title": "怎麼從 Goodreads 搬家：匯出 CSV 與匯入步驟 | Concento",
   "h1": "怎麼從 Goodreads 搬家",
   "crumb": "從 Goodreads 搬家",
@@ -20,6 +23,19 @@
   <li>在 Tools 底下找到 Import and export。</li>
   <li>按 Export Library，等檔案產生後，下載 CSV 檔。</li>
 </ol>
+
+<h2>匯入前先檢查檔案（可以跳過）</h2>
+<p>把剛下載的 CSV 檔放進下面的工具，就會列出已讀、想讀各有幾本，以及哪些地方要看一下。不用登入。檔案只在你的瀏覽器裡讀，不會上傳，也不會存下來。手邊還沒有檔案，可以按「用範例檔試試看」。</p>
+<div data-tool="gr-check"></div>
+<p>工具會看這些：</p>
+<ul>
+  <li><strong>讀完日期：</strong>已讀的書有沒有缺日期；日期是不是讀不懂，或比今天還晚。</li>
+  <li><strong>ISBN：</strong>有沒有壞掉。用試算表打開再存檔，ISBN 可能變成科學記號，或少了開頭的 0。能推算回來的，會寫出正確的 ISBN13。</li>
+  <li><strong>文字和欄位：</strong>書名、作者有沒有變成亂碼，欄位有沒有錯位或缺少。</li>
+  <li><strong>某一年讀完幾本：</strong>選一個年份，看讀完日期在那一年的有幾本，並列出日期落在別年、值得看一下的書。這些只是可能的原因，不一定有錯。</li>
+</ul>
+<p>工具只列出問題，不會改你的檔案，也不會改 Goodreads 上的紀錄。匯出檔裡每本書只有一個讀完日期，所以看不出重讀；閱讀挑戰的目標和計數也不在檔案裡。它只認得 Goodreads 的匯出檔。檢查完要匯入，請照下一步在 Concento 裡再選一次檔案。</p>
+<p>Concento 跟 Goodreads 沒有合作關係。還沒用過 Goodreads，可以先看<a href="/guide/goodreads-zh/">Goodreads 是什麼、有沒有中文版</a>。</p>
 
 <h2>第二步：在 Concento 匯入</h2>
 <ol>
