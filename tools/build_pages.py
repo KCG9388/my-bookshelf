@@ -402,7 +402,7 @@ def item_html(it, labels=None):
     return "\n".join(out)
 
 
-def item_ld(it, pos):
+def item_ld(it, pos, shared_isbn=()):
     zh = (it.get("zh") or {}) if it["zh_status"] == "published" else {}
     orig = val(it, "orig_title")
     book = {"@type": "Book", "name": val(zh, "title") or orig}
@@ -417,7 +417,8 @@ def item_ld(it, pos):
         book["publisher"] = {"@type": "Organization", "name": val(zh, "publisher")}
     if re.fullmatch(r"\d{4}(-\d{2}){0,2}", val(zh, "pub_date")):
         book["datePublished"] = val(zh, "pub_date")
-    if val(zh, "isbn13"):
+    # 兩本書共用一個套書 ISBN 時,結構化資料不寫 isbn(一個 ISBN 不能代表兩本不同的書)
+    if val(zh, "isbn13") and val(zh, "isbn13") not in shared_isbn:
         book["isbn"] = val(zh, "isbn13").replace("-", "")
     if zh:
         book["inLanguage"] = "zh-Hant"
@@ -463,9 +464,11 @@ def list_page(data):
     parts += [f'<p>書目資料逐筆對照出版資訊整理；發現錯誤請來信 <a href="mailto:{MAIL}">{MAIL}</a>。</p>', "</section>",
               cta_block(LIST_CTA)]
     page.body = "\n".join(parts)
+    isbns = [val(it.get("zh") or {}, "isbn13") for it in items if it["zh_status"] == "published"]
+    shared = {x for x in isbns if x and isbns.count(x) > 1}
     page.ld = [{"@context": "https://schema.org", "@type": "ItemList", "name": title, "description": data["description"],
                 "url": page.url, "numberOfItems": n, "itemListOrder": "https://schema.org/ItemListOrderDescending",
-                "itemListElement": [item_ld(it, i) for i, it in enumerate(items, 1)]}]
+                "itemListElement": [item_ld(it, i, shared) for i, it in enumerate(items, 1)]}]
     page.count = n
     return page
 
