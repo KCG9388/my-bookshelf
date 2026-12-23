@@ -42,7 +42,7 @@ LISTS_META = {
     "cta": "把讀過的書加進你的書架，看看誰跟你讀得最像。",
 }
 LIST_CTA = "讀過其中幾本？把它們加進你的書架，看看誰跟你讀得最像。"
-ZH_NOTE = {"none": "尚無繁體中文版", "unknown": "未查到繁體中文版資料"}
+ZH_NOTE = {"none": "截至更新日未查到繁體中文版", "unknown": "繁體中文版資料待確認"}
 
 warnings = []
 
@@ -324,11 +324,13 @@ def check_list(data, name):
         if not val(it, "orig_title"):
             if st != "published" or not val(zh, "title"):
                 sys.exit(f"錯誤:{tag} 原文書名與繁中書名都沒有")
-            warn(f"{tag}:沒有原文書名")
+            if not data.get("original_zh"):   # 原本就是中文創作的書單,沒有原文書名與譯者是正常的
+                warn(f"{tag}:沒有原文書名")
         if not val(it, "year"):
             warn(f"{tag}:沒有年份")
         if st == "published":
-            miss = [k for k in ("author", "translator", "publisher", "pub_date", "isbn13") if not val(zh, k)]
+            need = ("author", "publisher", "pub_date", "isbn13") if data.get("original_zh") else ("author", "translator", "publisher", "pub_date", "isbn13")
+            miss = [k for k in need if not val(zh, k)]
             if miss:
                 warn(f"{tag}:繁中版缺 {'、'.join(miss)}")
             isbn = val(zh, "isbn13").replace("-", "")
@@ -366,8 +368,8 @@ def item_html(it):
         rows.append(("譯者", esc(val(zh, "translator"))))
     if val(zh, "publisher"):
         rows.append(("出版社", esc(val(zh, "publisher"))))
-    if val(zh, "pub_date"):
-        rows.append(("出版年月", esc(zh_month(val(zh, "pub_date")))))
+    if val(zh, "pub_date"):   # 只印年:各來源的月份常差一個月,年是對得起來的
+        rows.append(("出版年", esc(val(zh, "pub_date")[:4])))
     if val(zh, "isbn13"):
         rows.append(("ISBN", esc(val(zh, "isbn13"))))
     small = " is-small" if re.search(r"[A-Za-z\u00c0-\u024f]{10,}", title) else ""   # 長單字縮小,免得從中間斷開
@@ -381,6 +383,8 @@ def item_html(it):
         out.append(f'    <p class="bk-author">{esc(author)}</p>')
     if st != "published":
         out.append(f'    <p class="bk-status">{ZH_NOTE[st]}</p>')
+    elif zh.get("out_of_print"):
+        out.append('    <p class="bk-status">繁體中文版已絕版</p>')
     if rows:
         out.append('    <dl class="bk-facts">' + "".join(f"<div><dt>{k}</dt><dd>{v}</dd></div>" for k, v in rows) + "</dl>")
     if val(it, "notes"):
@@ -426,9 +430,9 @@ def list_page(data):
     if count["published"]:
         stats.append(f"有繁體中文版 {count['published']} 本")
     if count["none"]:
-        stats.append(f"尚無 {count['none']} 本")
+        stats.append(f"未查到繁體中文版 {count['none']} 本")
     if count["unknown"]:
-        stats.append(f"未查到 {count['unknown']} 本")
+        stats.append(f"待確認 {count['unknown']} 本")
     intro = data.get("intro") or []
     if isinstance(intro, str):
         intro = [p for p in re.split(r"\n+", intro) if p.strip()]

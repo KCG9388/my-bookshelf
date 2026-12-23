@@ -1,0 +1,187 @@
+{
+  "slug": "taiwan-literature-awards",
+  "title": "臺灣文學獎金典獎年度大獎：歷屆得獎書單（2019~2026）",
+  "description": "臺灣文學獎金典獎從 2019 年設立年度大獎以來，每一屆的得獎作品共 8 本，逐本列出作者、出版社與 ISBN。",
+  "intro": [
+    "臺灣文學獎由國立臺灣文學館主辦。金典獎從 2019 年起，每年選出一部年度大獎。這份書單列出每一屆的年度大獎作品。",
+    "每本書列的是目前查得到的最新版本；跟得獎當時的版本不同時，寫在備註裡。"
+  ],
+  "criteria": "臺灣文學獎金典獎 2019 年到 2026 年每一屆的年度大獎作品，全部列出。2018 年以前的金典獎分文類頒獎，沒有年度大獎，所以不在這份書單內。只列年度大獎，不含同屆其他得獎作品。",
+  "updated": "2026-12-23",
+  "sources": [
+    {
+      "label": "國立臺灣文學館",
+      "url": "https://www.nmtl.gov.tw/News_Content.aspx?n=3891&s=264432"
+    },
+    {
+      "label": "文化部",
+      "url": "https://www.moc.gov.tw/en/News_Content2.aspx?n=467&s=15626"
+    }
+  ],
+  "items": [
+    {
+      "year": "2026",
+      "award_note": "",
+      "orig_title": "",
+      "orig_author": "劉梓潔",
+      "zh_status": "published",
+      "zh": {
+        "title": "再生",
+        "author": "劉梓潔",
+        "publisher": "皇冠",
+        "pub_date": "2026",
+        "isbn13": "9789573344179"
+      },
+      "notes": "",
+      "sources": [
+        "https://www.nmtl.gov.tw/News_Content.aspx?n=3891&s=264432",
+        "https://www.sanmin.com.tw/product/index/015342599",
+        "https://www.books.com.tw/products/0011050569"
+      ]
+    },
+    {
+      "year": "2025",
+      "award_note": "",
+      "orig_title": "",
+      "orig_author": "林俊頴",
+      "zh_status": "published",
+      "zh": {
+        "title": "七月爍爁",
+        "author": "林俊頴",
+        "publisher": "麥田",
+        "pub_date": "2025",
+        "isbn13": "9786263108011"
+      },
+      "notes": "",
+      "sources": [
+        "https://www.moc.gov.tw/News_Content2.aspx?n=105&sms=10550&s=245616",
+        "https://www.nmtl.gov.tw/News_Content.aspx?n=3891&s=246628",
+        "https://isbn.ncl.edu.tw/NEW_ISBNNet/main_DisplayRecord_Popup.php?Pact=view&Pkey=1131030*0183&KeepThis=true&TB_iframe=true&width=780&height=480",
+        "https://www.cite.com.tw/book?id=102323"
+      ]
+    },
+    {
+      "year": "2024",
+      "award_note": "",
+      "orig_title": "",
+      "orig_author": "平路",
+      "zh_status": "published",
+      "zh": {
+        "title": "夢魂之地",
+        "author": "平路",
+        "publisher": "木馬文化",
+        "pub_date": "2024",
+        "isbn13": "9786263145832"
+      },
+      "notes": "「平路台灣三部曲」的第三部。",
+      "sources": [
+        "https://www.nmtl.gov.tw/News_Content.aspx?n=3891&s=226429",
+        "https://www.bookrep.com.tw/?at=bookcontent&cl=book&id=17976&md=gwindex",
+        "https://www.books.com.tw/products/0010980396"
+      ]
+    },
+    {
+      "year": "2023",
+      "award_note": "",
+      "orig_title": "",
+      "orig_author": "陳列",
+      "zh_status": "published",
+      "zh": {
+        "title": "殘骸書",
+        "author": "陳列",
+        "publisher": "印刻",
+        "pub_date": "2023",
+        "isbn13": "9789863876342"
+      },
+      "notes": "",
+      "sources": [
+        "https://www.moc.gov.tw/News_Content.aspx?n=105&s=183723",
+        "https://www.nhrm.gov.tw/w/nhrm/Publishing_23020211463467766",
+        "https://www.sanmin.com.tw/product/index/011482706"
+      ]
+    },
+    {
+      "year": "2022",
+      "award_note": "",
+      "orig_title": "",
+      "orig_author": "賴香吟",
+      "zh_status": "published",
+      "zh": {
+        "title": "白色畫像",
+        "author": "賴香吟",
+        "publisher": "印刻",
+        "pub_date": "2022",
+        "isbn13": "9789863875079"
+      },
+      "notes": "",
+      "sources": [
+        "https://www.nmtl.gov.tw/News_Content.aspx?n=3891&sms=13121&s=129728",
+        "https://www.kingstone.com.tw/basic/2018630359755/",
+        "https://www.sanmin.com.tw/product/index/010203476"
+      ]
+    },
+    {
+      "year": "2021",
+      "award_note": "",
+      "orig_title": "",
+      "orig_author": "鍾文音",
+      "zh_status": "published",
+      "zh": {
+        "title": "別送",
+        "author": "鍾文音",
+        "publisher": "麥田",
+        "pub_date": "2026",
+        "isbn13": "9786264560092"
+      },
+      "notes": "此為 2026 年新版；得獎時是 2021 年的版本。",
+      "sources": [
+        "https://www.moc.gov.tw/News_Content2.aspx?n=105&s=57780",
+        "https://www.cite.com.tw/book?id=107266",
+        "https://www.sanmin.com.tw/product/index/015310827"
+      ]
+    },
+    {
+      "year": "2020",
+      "award_note": "",
+      "orig_title": "",
+      "orig_author": "陳思宏",
+      "zh_status": "published",
+      "zh": {
+        "title": "鬼地方",
+        "author": "陳思宏",
+        "publisher": "鏡文學",
+        "pub_date": "2019",
+        "isbn13": "9789869837330"
+      },
+      "notes": "",
+      "sources": [
+        "https://www.moc.gov.tw/en/News_Content2.aspx?n=467&s=15818",
+        "https://www.sanmin.com.tw/Product/index/007407226",
+        "https://www.cavesbooks.com.tw/zh/Shop/WSP20170911153308AW2/Goods/GDS202412110835159ZH"
+      ]
+    },
+    {
+      "year": "2019",
+      "award_note": "",
+      "orig_title": "",
+      "orig_author": "張貴興",
+      "zh_status": "published",
+      "zh": {
+        "title": "野豬渡河",
+        "author": "張貴興",
+        "publisher": "時報",
+        "pub_date": "2024",
+        "isbn13": "9786263968370"
+      },
+      "notes": "此為 2024 年時報出版的版本；得獎時是 2018 年聯經出版的版本。",
+      "sources": [
+        "https://www.moc.gov.tw/en/News_Content2.aspx?n=467&s=15611",
+        "https://www.moc.gov.tw/en/News_Content2.aspx?n=467&s=15626",
+        "https://www.sanmin.com.tw/product/index/013604202",
+        "https://www.kingstone.com.tw/basic/2018630701738/",
+        "https://www.sanmin.com.tw/product/index/006911979"
+      ]
+    }
+  ],
+  "original_zh": true
+}

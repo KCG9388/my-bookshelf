@@ -1,0 +1,513 @@
+{
+  "slug": "honya-taisho",
+  "title": "本屋大賞歷屆大賞：繁體中文版書單（2004~2026）",
+  "description": "日本本屋大賞 2004 到 2026 年每一屆的大賞作品，共 23 本，逐本列出台灣繁體中文版的書名、譯者、出版社與 ISBN。",
+  "intro": [
+    "本屋大賞由日本各地書店的店員投票選出，2004 年開始，每年一次。這份書單列出歷屆第一名（大賞）的作品，以及各自在台灣的繁體中文版。",
+    "每本書列的是目前查得到的最新繁體中文版；同一本書有其他版本時，寫在備註裡。"
+  ],
+  "criteria": "本屋大賞 2004 年（第 1 回）到 2026 年（第 23 回）每一屆的大賞作品，全部列出，不挑選、不排名。只列大賞，不含第 2 名以下的作品與其他部門。",
+  "updated": "2026-12-23",
+  "sources": [
+    {
+      "label": "本屋大賞官方網站",
+      "url": "https://www.hontai.or.jp/history/index.html"
+    }
+  ],
+  "items": [
+    {
+      "year": "2026",
+      "award_note": "第 23 回 大賞",
+      "orig_title": "イン・ザ・メガチャーチ",
+      "orig_author": "朝井リョウ",
+      "zh_status": "none",
+      "zh": null,
+      "notes": "以作者在台灣常用的譯名「朝井遼」和書名，在台灣主要網路書店搜尋，截至 2026 年 12 月 23 日沒有找到繁體中文版。",
+      "sources": [
+        "https://www.hontai.or.jp/history/hontai2026.html",
+        "https://unseen-japan.com/oshi-japanese-novel-stan-culture/"
+      ]
+    },
+    {
+      "year": "2025",
+      "award_note": "第 22 回 大賞",
+      "orig_title": "カフネ",
+      "orig_author": "阿部暁子",
+      "zh_status": "published",
+      "zh": {
+        "title": "卡芙涅",
+        "author": "阿部曉子",
+        "translator": "王蘊潔",
+        "publisher": "皇冠",
+        "pub_date": "2026",
+        "isbn13": "9789573344087"
+      },
+      "notes": "",
+      "sources": [
+        "https://www.hontai.or.jp/history/hontai2025.html",
+        "https://isbn.ncl.edu.tw/NEW_ISBNNet/main_DisplayRecord_Popup.php?Pact=view&Pkey=1150302*0168",
+        "https://www.kingstone.com.tw/basic/2018612642097/",
+        "https://www.books.com.tw/products/0011047990"
+      ]
+    },
+    {
+      "year": "2024",
+      "award_note": "第 21 回 大賞",
+      "orig_title": "成瀬は天下を取りにいく",
+      "orig_author": "宮島未奈",
+      "zh_status": "published",
+      "zh": {
+        "title": "奪取天下的少女",
+        "author": "宮島未奈",
+        "translator": "李冠潔",
+        "publisher": "圓神",
+        "pub_date": "2023",
+        "isbn13": "9789861338996"
+      },
+      "notes": "",
+      "sources": [
+        "https://www.hontai.or.jp/history/hontai2024.html",
+        "https://www.booklife.com.tw/product-detail/06600028",
+        "https://www.cite.com.tw/book?id=97825"
+      ]
+    },
+    {
+      "year": "2023",
+      "award_note": "第 20 回 大賞",
+      "orig_title": "汝、星のごとく",
+      "orig_author": "凪良ゆう",
+      "zh_status": "published",
+      "zh": {
+        "title": "宛如星辰的你",
+        "author": "凪良汐",
+        "translator": "簡捷",
+        "publisher": "皇冠",
+        "pub_date": "2023",
+        "isbn13": "9789573340898"
+      },
+      "notes": "2026 年另有限量珍藏書衣版，沒有獨立的 ISBN。",
+      "sources": [
+        "https://www.hontai.or.jp/history/hontai2023.html",
+        "https://www.kingstone.com.tw/basic/2018612279088/",
+        "https://www.sanmin.com.tw/product/index/012605218"
+      ]
+    },
+    {
+      "year": "2022",
+      "award_note": "第 19 回 大賞",
+      "orig_title": "同志少女よ、敵を撃て",
+      "orig_author": "逢坂冬馬",
+      "zh_status": "published",
+      "zh": {
+        "title": "少女同志，向敵人開槍吧",
+        "author": "逢坂冬馬",
+        "translator": "緋華璃",
+        "publisher": "尖端",
+        "pub_date": "2022",
+        "isbn13": "9786263386365"
+      },
+      "notes": "2025 年有「本屋大賞系列」新裝版，ISBN 相同。",
+      "sources": [
+        "https://www.hontai.or.jp/history/hontai2022.html",
+        "https://isbn.ncl.edu.tw/NEW_ISBNNet/main_DisplayRecord_Popup.php?Pact=view&Pkey=1110922*0215",
+        "https://www.cite.com.tw/book?id=94280",
+        "https://www.sanmin.com.tw/product/index/011500919"
+      ]
+    },
+    {
+      "year": "2021",
+      "award_note": "第 18 回 大賞",
+      "orig_title": "52ヘルツのクジラたち",
+      "orig_author": "町田そのこ",
+      "zh_status": "published",
+      "zh": {
+        "title": "52赫茲的鯨魚們",
+        "author": "町田苑香",
+        "translator": "王蘊潔",
+        "publisher": "春天出版",
+        "pub_date": "2022",
+        "isbn13": "9789577416094"
+      },
+      "notes": "",
+      "sources": [
+        "https://www.hontai.or.jp/history/hontai2021.html",
+        "https://www.cite.com.tw/book?id=94809",
+        "https://www.kingstone.com.tw/basic/2018612150455/"
+      ]
+    },
+    {
+      "year": "2020",
+      "award_note": "第 17 回 大賞",
+      "orig_title": "流浪の月",
+      "orig_author": "凪良ゆう",
+      "zh_status": "published",
+      "zh": {
+        "title": "流浪的月",
+        "author": "凪良汐",
+        "translator": "王華懋",
+        "publisher": "悅知文化",
+        "pub_date": "2026",
+        "isbn13": "9786267873755"
+      },
+      "notes": "此為 2026 年新版；另有 2021、2022、2024 年的版本，ISBN 不同。",
+      "sources": [
+        "https://www.hontai.or.jp/history/hontai2020.html",
+        "https://www.sanmin.com.tw/product/index/015861667",
+        "https://www.kingstone.com.tw/basic/2018612720900/",
+        "https://www.kingstone.com.tw/basic/2018612407917/",
+        "https://www.cite.com.tw/book?id=87583"
+      ]
+    },
+    {
+      "year": "2019",
+      "award_note": "第 16 回 大賞",
+      "orig_title": "そして、バトンは渡された",
+      "orig_author": "瀬尾まいこ",
+      "zh_status": "published",
+      "zh": {
+        "title": "接棒家族",
+        "author": "瀨尾麻衣子",
+        "translator": "王蘊潔",
+        "publisher": "尖端",
+        "pub_date": "2020",
+        "isbn13": "9789571090405"
+      },
+      "notes": "2025 年有「本屋大賞系列」新裝版，ISBN 相同。",
+      "sources": [
+        "https://www.hontai.or.jp/history/hontai2019.html",
+        "https://www.cite.com.tw/book?id=104872",
+        "https://www.sanmin.com.tw/product/index/014842918",
+        "https://www.cite.com.tw/book?id=85660"
+      ]
+    },
+    {
+      "year": "2018",
+      "award_note": "第 15 回 大賞",
+      "orig_title": "かがみの孤城",
+      "orig_author": "辻村深月",
+      "zh_status": "published",
+      "zh": {
+        "title": "鏡之孤城",
+        "author": "辻村深月",
+        "translator": "劉愛夌",
+        "publisher": "皇冠",
+        "pub_date": "2018",
+        "isbn13": "9789573333913"
+      },
+      "notes": "",
+      "sources": [
+        "https://www.hontai.or.jp/history/hontai2018.html",
+        "https://www.sanmin.com.tw/product/index/006873637",
+        "https://www.kingstone.com.tw/basic/2018611642289/"
+      ]
+    },
+    {
+      "year": "2017",
+      "award_note": "第 14 回 大賞",
+      "orig_title": "蜜蜂と遠雷",
+      "orig_author": "恩田陸",
+      "zh_status": "published",
+      "zh": {
+        "title": "蜜蜂與遠雷",
+        "author": "恩田陸",
+        "translator": "楊明綺",
+        "publisher": "圓神",
+        "pub_date": "2018",
+        "isbn13": "9789861336510"
+      },
+      "notes": "",
+      "sources": [
+        "https://www.hontai.or.jp/history/hontai2017.html",
+        "https://www.sanmin.com.tw/product/index/006732448",
+        "https://www.kingstone.com.tw/basic/2018611621703/"
+      ]
+    },
+    {
+      "year": "2016",
+      "award_note": "第 13 回 大賞",
+      "orig_title": "羊と鋼の森",
+      "orig_author": "宮下奈都",
+      "zh_status": "published",
+      "zh": {
+        "title": "羊與鋼之森",
+        "author": "宮下奈都",
+        "translator": "王蘊潔",
+        "publisher": "尖端",
+        "pub_date": "2017",
+        "isbn13": "9789571074047"
+      },
+      "notes": "2025 年有「本屋大賞系列」新裝版，ISBN 相同。",
+      "sources": [
+        "https://www.hontai.or.jp/history/hontai2016.html",
+        "https://www.kingstone.com.tw/basic/2018611541636/",
+        "https://www.sanmin.com.tw/product/index/006316408",
+        "https://www.cite.com.tw/book?id=72578"
+      ]
+    },
+    {
+      "year": "2015",
+      "award_note": "第 12 回 大賞",
+      "orig_title": "鹿の王",
+      "orig_author": "上橋菜穂子",
+      "zh_status": "published",
+      "zh": {
+        "title": "鹿王（上：倖存者／下：回歸者）",
+        "author": "上橋菜穗子",
+        "translator": "詹慕如",
+        "publisher": "圓神",
+        "pub_date": "2016",
+        "isbn13": "9789861335926"
+      },
+      "notes": "上下兩冊套書，此為套書的 ISBN。2022 年有動畫電影版書衣，ISBN 相同。",
+      "sources": [
+        "https://www.hontai.or.jp/history/hontai2015.html",
+        "https://www.booklife.com.tw/product-detail/06600003",
+        "https://www.sanmin.com.tw/product/index/010419965",
+        "https://share.readmoo.com/book/687034"
+      ]
+    },
+    {
+      "year": "2014",
+      "award_note": "第 11 回 大賞",
+      "orig_title": "村上海賊の娘",
+      "orig_author": "和田竜",
+      "zh_status": "published",
+      "zh": {
+        "title": "村上海賊的女兒",
+        "author": "和田龍",
+        "translator": "劉格安、蔡世桓",
+        "publisher": "楓書坊",
+        "pub_date": "2016",
+        "isbn13": "9789863771586",
+        "out_of_print": true
+      },
+      "notes": "上下兩冊套書，此為套書的 ISBN。",
+      "sources": [
+        "https://www.hontai.or.jp/history/hontai2014.html",
+        "https://www.maplebook.com.tw/books/N031.html",
+        "https://www.sanmin.com.tw/product/index/005587630"
+      ]
+    },
+    {
+      "year": "2013",
+      "award_note": "第 10 回 大賞",
+      "orig_title": "海賊とよばれた男",
+      "orig_author": "百田尚樹",
+      "zh_status": "published",
+      "zh": {
+        "title": "名叫海賊的男人",
+        "author": "百田尚樹",
+        "translator": "王蘊潔",
+        "publisher": "春天出版",
+        "pub_date": "2016",
+        "isbn13": "9789865607890",
+        "out_of_print": true
+      },
+      "notes": "上下冊合售，此為合售的 ISBN。",
+      "sources": [
+        "https://www.hontai.or.jp/history/hontai2013.html",
+        "https://www.cite.com.tw/book?id=70494",
+        "https://share.readmoo.com/book/706245"
+      ]
+    },
+    {
+      "year": "2012",
+      "award_note": "第 9 回 大賞",
+      "orig_title": "舟を編む",
+      "orig_author": "三浦しをん",
+      "zh_status": "published",
+      "zh": {
+        "title": "編舟記",
+        "author": "三浦紫苑",
+        "translator": "黃碧君",
+        "publisher": "新經典文化",
+        "pub_date": "2022",
+        "isbn13": "9786267061329"
+      },
+      "notes": "此為 2022 年的十週年紀念新版；2013 年的舊版書名是《啟航吧！編舟計畫》。",
+      "sources": [
+        "https://www.hontai.or.jp/history/hontai2012.html",
+        "https://www.sanmin.com.tw/product/index/010638370",
+        "https://www.kingstone.com.tw/basic/2018612090102/",
+        "https://www.cite.com.tw/book?id=32998"
+      ]
+    },
+    {
+      "year": "2011",
+      "award_note": "第 8 回 大賞",
+      "orig_title": "謎解きはディナーのあとで",
+      "orig_author": "東川篤哉",
+      "zh_status": "published",
+      "zh": {
+        "title": "推理要在晚餐後",
+        "author": "東川篤哉",
+        "translator": "黃健育",
+        "publisher": "尖端",
+        "pub_date": "2011",
+        "isbn13": "9789571045603"
+      },
+      "notes": "",
+      "sources": [
+        "https://www.hontai.or.jp/history/hontai2011.html",
+        "https://www.cite.com.tw/book?id=20197",
+        "https://www.kingstone.com.tw/basic/2018610839420/"
+      ]
+    },
+    {
+      "year": "2010",
+      "award_note": "第 7 回 大賞",
+      "orig_title": "天地明察",
+      "orig_author": "冲方丁",
+      "zh_status": "published",
+      "zh": {
+        "title": "天地明察",
+        "author": "冲方丁",
+        "translator": "徐旻鈺",
+        "publisher": "新經典文化",
+        "pub_date": "2013",
+        "isbn13": "9789868885462"
+      },
+      "notes": "",
+      "sources": [
+        "https://www.hontai.or.jp/history/hontai2010.html",
+        "https://www.sanmin.com.tw/product/index/003667206",
+        "https://www.kingstone.com.tw/basic/2018610979829/"
+      ]
+    },
+    {
+      "year": "2009",
+      "award_note": "第 6 回 大賞",
+      "orig_title": "告白",
+      "orig_author": "湊かなえ",
+      "zh_status": "published",
+      "zh": {
+        "title": "告白",
+        "author": "湊佳苗",
+        "translator": "丁世佳",
+        "publisher": "時報",
+        "pub_date": "2023",
+        "isbn13": "9786263537026"
+      },
+      "notes": "此為 2023 年的十五週年紀念新版；另有舊版，ISBN 不同。",
+      "sources": [
+        "https://www.hontai.or.jp/history/hontai2009.html",
+        "https://www.sanmin.com.tw/product/index/011953481",
+        "https://www.kingstone.com.tw/basic/2018612219336/",
+        "https://www.cite.com.tw/book?id=18564",
+        "https://www.sanmin.com.tw/product/index/014672006"
+      ]
+    },
+    {
+      "year": "2008",
+      "award_note": "第 5 回 大賞",
+      "orig_title": "ゴールデンスランバー",
+      "orig_author": "伊坂幸太郎",
+      "zh_status": "published",
+      "zh": {
+        "title": "Golden Slumbers：宅配男與披頭四搖籃曲",
+        "author": "伊坂幸太郎",
+        "translator": "李彥樺",
+        "publisher": "獨步文化",
+        "pub_date": "2023",
+        "isbn13": "9786267226742"
+      },
+      "notes": "此為 2023 年新版；另有 2009 年的舊版。",
+      "sources": [
+        "https://www.hontai.or.jp/history/hontai2008.html",
+        "https://www.sanmin.com.tw/product/index/012426889",
+        "https://www.kingstone.com.tw/basic/2018612256898/",
+        "https://www.kingstone.com.tw/basic/2018610622817/"
+      ]
+    },
+    {
+      "year": "2007",
+      "award_note": "第 4 回 大賞",
+      "orig_title": "一瞬の風になれ",
+      "orig_author": "佐藤多佳子",
+      "zh_status": "published",
+      "zh": {
+        "title": "轉瞬為風",
+        "author": "佐藤多佳子",
+        "translator": "丁雍、王蘊潔",
+        "publisher": "麥田",
+        "pub_date": "2017",
+        "isbn13": "9789863444480"
+      },
+      "notes": "此為 2017 年的十週年紀念版；另有 2008 年的舊版。",
+      "sources": [
+        "https://www.hontai.or.jp/history/hontai2007.html",
+        "https://www.sanmin.com.tw/product/index/006290075",
+        "https://www.kingstone.com.tw/basic/2018611534645/",
+        "https://www.cite.com.tw/book?id=72359",
+        "https://www.cite.com.tw/book?id=14230"
+      ]
+    },
+    {
+      "year": "2006",
+      "award_note": "第 3 回 大賞",
+      "orig_title": "東京タワー オカンとボクと、時々、オトン",
+      "orig_author": "リリー・フランキー",
+      "zh_status": "published",
+      "zh": {
+        "title": "東京鐵塔：老媽和我，有時還有老爸",
+        "author": "Lily Franky",
+        "translator": "曹姮",
+        "publisher": "時報",
+        "pub_date": "2019",
+        "isbn13": "9789571375991"
+      },
+      "notes": "此為 2019 年的版本；另有 2007 年的舊版。",
+      "sources": [
+        "https://www.hontai.or.jp/history/hontai2006.html",
+        "https://www.kingstone.com.tw/basic/2018611670466/",
+        "https://www.cite.com.tw/book?id=79859",
+        "https://www.kingstone.com.tw/basic/2018610449223/"
+      ]
+    },
+    {
+      "year": "2005",
+      "award_note": "第 2 回 大賞",
+      "orig_title": "夜のピクニック",
+      "orig_author": "恩田陸",
+      "zh_status": "published",
+      "zh": {
+        "title": "夜間遠足",
+        "author": "恩田陸",
+        "translator": "王華懋",
+        "publisher": "野人",
+        "pub_date": "2015",
+        "isbn13": "9789863840404",
+        "out_of_print": true
+      },
+      "notes": "另有 2007 年方智出版的舊版。",
+      "sources": [
+        "https://www.hontai.or.jp/history/hontai2005.html",
+        "https://www.bookrep.com.tw/?md=gwindex&cl=book&at=bookcontent&id=4899",
+        "https://www.sanmin.com.tw/product/index/005083370",
+        "https://www.sanmin.com.tw/product/index/000519477"
+      ]
+    },
+    {
+      "year": "2004",
+      "award_note": "第 1 回 大賞",
+      "orig_title": "博士の愛した数式",
+      "orig_author": "小川洋子",
+      "zh_status": "published",
+      "zh": {
+        "title": "博士熱愛的算式",
+        "author": "小川洋子",
+        "translator": "王蘊潔",
+        "publisher": "麥田",
+        "pub_date": "2021",
+        "isbn13": "9786263100770"
+      },
+      "notes": "此為 2021 年的版本；另有 2008 年、2011 年的舊版。",
+      "sources": [
+        "https://www.hontai.or.jp/history/hontai2004.html",
+        "https://www.sanmin.com.tw/product/index/009776071",
+        "https://www.kingstone.com.tw/basic/2018611980046/",
+        "https://share.readmoo.com/book/263015"
+      ]
+    }
+  ]
+}
