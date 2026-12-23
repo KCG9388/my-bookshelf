@@ -6674,6 +6674,19 @@ function fbWaitSec() { return Math.max(0, Math.ceil((fbLastSent + FB_COOLDOWN_MS
 // ── 更新日誌:資料驅動。新增更新 → 在最上面加一個 { date, zh:[...], en:[...] } 即可 ──
 const CHANGELOG = [
   { date: "2026-12-23", zh: [
+      "新增「相似度怎麼算」「怎麼從 Goodreads 搬家」兩篇說明,以及書單頁",
+      "書架設為私密後,動態牆不再出現你的「讀完」「正在讀」,過去的紀錄也會移除",
+      "私人筆記改存到只有你自己讀得到的位置",
+      "隱藏的書,評分只有你自己看得到;之前公開的評分會收回",
+      "用 Google 圖書搜尋時標示資料來源;書籍簡介改成即時讀取",
+    ], en: [
+      "New pages: how similarity is calculated, how to move from Goodreads, and book lists (in Chinese)",
+      "When your shelf is private, “finished” and “now reading” no longer appear in the activity feed, and earlier entries are removed",
+      "Private notes are now stored where only you can read them",
+      "Ratings on hidden books are visible only to you; ratings that were public are withdrawn",
+      "Google Books results now show their source, and book descriptions are loaded live",
+    ] },
+  { date: "2026-12-23", zh: [
       "整站外觀重新整理:顏色、字體、按鈕與圖示統一成同一套,書牆封面更大、畫面更乾淨",
       "新帳號註冊後由你自己選擇書架公開或私密,選擇之前一律是私密(已註冊的帳號設定不變)",
       "可以封鎖使用者:封鎖後你不會再看到對方的書評、留言與動態,對方登入時也看不到你的書架、不能追蹤你或回覆你的書評",
