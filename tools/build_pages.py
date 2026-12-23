@@ -324,12 +324,13 @@ def check_list(data, name):
         if not val(it, "orig_title"):
             if st != "published" or not val(zh, "title"):
                 sys.exit(f"錯誤:{tag} 原文書名與繁中書名都沒有")
-            if not data.get("original_zh"):   # 原本就是中文創作的書單,沒有原文書名與譯者是正常的
+            if not (data.get("original_zh") or it.get("original_zh")):   # 原本就是中文創作,沒有原文書名與譯者是正常的
                 warn(f"{tag}:沒有原文書名")
         if not val(it, "year"):
             warn(f"{tag}:沒有年份")
         if st == "published":
-            need = ("author", "publisher", "pub_date", "isbn13") if data.get("original_zh") else ("author", "translator", "publisher", "pub_date", "isbn13")
+            zh_orig = data.get("original_zh") or it.get("original_zh")
+            need = ("author", "publisher", "pub_date", "isbn13") if zh_orig else ("author", "translator", "publisher", "pub_date", "isbn13")
             miss = [k for k in need if not val(zh, k)]
             if miss:
                 warn(f"{tag}:繁中版缺 {'、'.join(miss)}")
@@ -345,7 +346,8 @@ def year_key(it):
     return -int(m[0]) if m else 1
 
 
-def item_html(it):
+def item_html(it, labels=None):
+    labels = labels or {}
     st = it["zh_status"]
     zh = (it.get("zh") or {}) if st == "published" else {}
     orig, orig_author = val(it, "orig_title"), val(it, "orig_author")
@@ -361,9 +363,9 @@ def item_html(it):
     when = (f'<span class="bk-year">{esc(year)}</span>' if year else "") + (f'<span class="bk-award">{esc(award)}</span>' if award else "")
     rows = []
     if title != orig and orig:
-        rows.append(("原文書名", esc(orig)))
+        rows.append((val(it, "orig_title_label") or labels.get("orig_title") or "原文書名", esc(orig)))
     if author != orig_author and orig_author:
-        rows.append(("原文作者", esc(orig_author)))
+        rows.append((val(it, "orig_author_label") or labels.get("orig_author") or "原文作者", esc(orig_author)))
     if val(zh, "translator"):
         rows.append(("譯者", esc(val(zh, "translator"))))
     if val(zh, "publisher"):
@@ -454,7 +456,7 @@ def list_page(data):
               f'<span>{"・".join(stats)}</span></p>',
               "</section>", "</div>",
               '<section aria-labelledby="books-h">', '<h2 id="books-h" class="books-h">完整書單</h2>',
-              '<ol class="books">', *[item_html(it) for it in items], "</ol>", "</section>",
+              '<ol class="books">', *[item_html(it, data.get("labels")) for it in items], "</ol>", "</section>",
               '<section class="sources" aria-labelledby="sources-h">', '<h2 id="sources-h">資料來源</h2>']
     if srcs:
         parts.append(f"<ul>{srcs}</ul>")
