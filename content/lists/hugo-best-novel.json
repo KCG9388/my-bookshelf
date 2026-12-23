@@ -1,0 +1,258 @@
+{
+  "slug": "hugo-best-novel",
+  "title": "雨果獎最佳長篇小說：繁體中文版書單（2012~2026）",
+  "description": "雨果獎最佳長篇小說 2012 到 2026 年的得獎作品，共 15 本，逐本列出台灣繁體中文版的書名、譯者、出版社與 ISBN，也標出還沒查到繁體中文版的書。",
+  "intro": [
+    "雨果獎是科幻與奇幻領域的年度獎項，由世界科幻大會（Worldcon）的會員投票選出。這份書單列出最近 15 屆「最佳長篇小說」的得獎作品，以及各自在台灣的繁體中文版。",
+    "每本書列的是查得到 ISBN 的最新繁體中文版，出版年是那個 ISBN 第一次出版的年份。標示「未查到」的書，是用可能的中文書名和作者譯名在三民、金石堂、讀墨搜尋後沒有結果，不代表沒有出版計畫。"
+  ],
+  "criteria": "雨果獎最佳長篇小說（Best Novel）2012 年到 2026 年共 15 屆的得獎作品，全部列出，不挑選、不排名。只列最佳長篇，不含其他類別與入圍作品。",
+  "updated": "2026-12-23",
+  "sources": [
+    {
+      "label": "雨果獎官方網站",
+      "url": "https://www.thehugoawards.org/hugo-history/"
+    }
+  ],
+  "items": [
+    {
+      "year": "2026",
+      "award_note": "",
+      "orig_title": "The Everlasting",
+      "orig_author": "Alix E. Harrow",
+      "zh_status": "none",
+      "zh": null,
+      "notes": "",
+      "sources": [
+        "https://www.thehugoawards.org/hugo-history/2026-hugo-awards/"
+      ]
+    },
+    {
+      "year": "2025",
+      "award_note": "",
+      "orig_title": "The Tainted Cup",
+      "orig_author": "Robert Jackson Bennett",
+      "zh_status": "none",
+      "zh": null,
+      "notes": "",
+      "sources": [
+        "https://www.thehugoawards.org/hugo-history/2025-hugo-awards/"
+      ]
+    },
+    {
+      "year": "2024",
+      "award_note": "",
+      "orig_title": "Some Desperate Glory",
+      "orig_author": "Emily Tesh",
+      "zh_status": "none",
+      "zh": null,
+      "notes": "",
+      "sources": [
+        "https://www.thehugoawards.org/hugo-history/2024-hugo-awards/"
+      ]
+    },
+    {
+      "year": "2023",
+      "award_note": "",
+      "orig_title": "Nettle & Bone",
+      "orig_author": "T. Kingfisher",
+      "zh_status": "none",
+      "zh": null,
+      "notes": "",
+      "sources": [
+        "https://www.thehugoawards.org/hugo-history/2023-hugo-awards/"
+      ]
+    },
+    {
+      "year": "2022",
+      "award_note": "",
+      "orig_title": "A Desolation Called Peace",
+      "orig_author": "Arkady Martine",
+      "zh_status": "published",
+      "zh": {
+        "title": "名為和平的荒蕪",
+        "author": "阿卡蒂．馬婷",
+        "translator": "葉旻臻",
+        "publisher": "獨步文化",
+        "pub_date": "2022",
+        "isbn13": "9786267073599"
+      },
+      "notes": "台灣以《泰斯凱蘭二部曲》雙書套書販售（與《名為帝國的記憶》合售），此為套書的 ISBN。",
+      "sources": [
+        "https://www.thehugoawards.org/hugo-history/2022-hugo-awards/",
+        "https://www.sanmin.com.tw/product/index/010497735",
+        "https://www.kingstone.com.tw/basic/2018700307556/"
+      ]
+    },
+    {
+      "year": "2021",
+      "award_note": "",
+      "orig_title": "Network Effect",
+      "orig_author": "Martha Wells",
+      "zh_status": "published",
+      "zh": {
+        "title": "厭世機器人III:外星入侵應變對策",
+        "author": "瑪莎．威爾斯",
+        "translator": "翁雅如",
+        "publisher": "高寶",
+        "pub_date": "2022",
+        "isbn13": "9789865064709"
+      },
+      "notes": "《厭世機器人》系列的第三冊。",
+      "sources": [
+        "https://www.thehugoawards.org/hugo-history/2021-hugo-awards/",
+        "https://www.sanmin.com.tw/product/index/010680682",
+        "https://www.kingstone.com.tw/basic/2018741094880/"
+      ]
+    },
+    {
+      "year": "2020",
+      "award_note": "",
+      "orig_title": "A Memory Called Empire",
+      "orig_author": "Arkady Martine",
+      "zh_status": "published",
+      "zh": {
+        "title": "名為帝國的記憶",
+        "author": "阿卡蒂．馬婷",
+        "translator": "葉旻臻",
+        "publisher": "獨步文化",
+        "pub_date": "2022",
+        "isbn13": "9786267073599"
+      },
+      "notes": "台灣以《泰斯凱蘭二部曲》雙書套書販售（與《名為和平的荒蕪》合售），此為套書的 ISBN。",
+      "sources": [
+        "https://www.thehugoawards.org/hugo-history/2020-hugo-awards/",
+        "https://www.sanmin.com.tw/product/index/010497735",
+        "https://www.kingstone.com.tw/basic/2018700307556/"
+      ]
+    },
+    {
+      "year": "2019",
+      "award_note": "",
+      "orig_title": "The Calculating Stars",
+      "orig_author": "Mary Robinette Kowal",
+      "zh_status": "none",
+      "zh": null,
+      "notes": "",
+      "sources": [
+        "https://www.thehugoawards.org/hugo-history/2019-hugo-awards/"
+      ]
+    },
+    {
+      "year": "2018",
+      "award_note": "",
+      "orig_title": "The Stone Sky",
+      "orig_author": "N. K. Jemisin",
+      "zh_status": "none",
+      "zh": null,
+      "notes": "",
+      "sources": [
+        "https://www.thehugoawards.org/hugo-history/2018-hugo-awards/"
+      ]
+    },
+    {
+      "year": "2017",
+      "award_note": "",
+      "orig_title": "The Obelisk Gate",
+      "orig_author": "N. K. Jemisin",
+      "zh_status": "none",
+      "zh": null,
+      "notes": "",
+      "sources": [
+        "https://www.thehugoawards.org/hugo-history/2017-hugo-awards/"
+      ]
+    },
+    {
+      "year": "2016",
+      "award_note": "",
+      "orig_title": "The Fifth Season",
+      "orig_author": "N. K. Jemisin",
+      "zh_status": "none",
+      "zh": null,
+      "notes": "",
+      "sources": [
+        "https://www.thehugoawards.org/hugo-history/2016-hugo-awards/"
+      ]
+    },
+    {
+      "year": "2015",
+      "award_note": "",
+      "orig_title": "The Three-Body Problem",
+      "orig_author": "Cixin Liu",
+      "zh_status": "published",
+      "zh": {
+        "title": "三體",
+        "author": "劉慈欣",
+        "publisher": "貓頭鷹",
+        "pub_date": "2023",
+        "isbn13": "9789862626146"
+      },
+      "notes": "原著就是中文，沒有譯者；得獎的是英譯本。此為 2023 年的版本；另有 2011 年的舊版。",
+      "sources": [
+        "https://www.thehugoawards.org/hugo-history/2015-hugo-awards/",
+        "https://www.sanmin.com.tw/product/index/011521727",
+        "https://www.kingstone.com.tw/basic/2018563112465/",
+        "https://books.google.com/books?id=tlED0AEACAAJ"
+      ],
+      "original_zh": true,
+      "orig_title_label": "英譯書名",
+      "orig_author_label": "英文姓名"
+    },
+    {
+      "year": "2014",
+      "award_note": "",
+      "orig_title": "Ancillary Justice",
+      "orig_author": "Ann Leckie",
+      "zh_status": "none",
+      "zh": null,
+      "notes": "",
+      "sources": [
+        "https://www.thehugoawards.org/hugo-history/2014-hugo-awards/"
+      ]
+    },
+    {
+      "year": "2013",
+      "award_note": "",
+      "orig_title": "Redshirts: A Novel with Three Codas",
+      "orig_author": "John Scalzi",
+      "zh_status": "published",
+      "zh": {
+        "title": "星艦求生日誌",
+        "author": "約翰．史卡奇",
+        "translator": "翁雅如",
+        "publisher": "高寶",
+        "pub_date": "2016",
+        "isbn13": "9789863613565"
+      },
+      "notes": "",
+      "sources": [
+        "https://www.thehugoawards.org/hugo-history/2013-hugo-awards/",
+        "https://readmoo.com/book/210204453000101",
+        "https://findbook.com.tw/9789863613565",
+        "https://books.google.com/books?id=Fxe5zgEACAAJ"
+      ]
+    },
+    {
+      "year": "2012",
+      "award_note": "",
+      "orig_title": "Among Others",
+      "orig_author": "Jo Walton",
+      "zh_status": "published",
+      "zh": {
+        "title": "我不屬於他們",
+        "author": "舟．沃頓",
+        "translator": "劉曉樺",
+        "publisher": "繆思",
+        "pub_date": "2014",
+        "isbn13": "9789866026737"
+      },
+      "notes": "三民書店標示這個版本已絕版。",
+      "sources": [
+        "https://www.thehugoawards.org/hugo-history/2012-hugo-awards/",
+        "https://www.sanmin.com.tw/product/index/004400843",
+        "https://findbook.com.tw/9789866026737",
+        "https://books.google.com/books?id=dVC2oAEACAAJ"
+      ]
+    }
+  ]
+}

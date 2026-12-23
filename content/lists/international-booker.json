@@ -1,0 +1,238 @@
+{
+  "slug": "international-booker",
+  "title": "國際布克獎得獎作品：繁體中文版書單（2016~2026）",
+  "description": "國際布克獎 2016 到 2026 年每一屆的得獎作品，共 11 本，逐本列出台灣繁體中文版的書名、譯者、出版社與 ISBN，也標出還沒查到繁體中文版的書。",
+  "intro": [
+    "國際布克獎（International Booker Prize）頒給翻譯成英文的小說。2016 年起每年選出一本書；在那之前，這個獎是頒給作家的整體作品。這份書單列出 2016 年以來每一屆的得獎作品，以及各自在台灣的繁體中文版。",
+    "每本書列的是查得到 ISBN 的最新繁體中文版，出版年是那個 ISBN 第一次出版的年份。標示「未查到」的書，是用可能的中文書名和作者譯名在三民、金石堂、讀墨搜尋後沒有結果，不代表沒有出版計畫。",
+    "得獎名單逐年對照當年的得獎報導，連結在每本書的出處裡。"
+  ],
+  "criteria": "國際布克獎 2016 年到 2026 年每一屆的得獎作品，全部列出，不挑選、不排名。2016 到 2019 年這個獎的名稱是曼布克國際獎。只列得獎作品，不含入圍作品。",
+  "updated": "2026-12-23",
+  "sources": [
+    {
+      "label": "國際布克獎官方網站",
+      "url": "https://thebookerprizes.com/"
+    }
+  ],
+  "items": [
+    {
+      "year": "2026",
+      "award_note": "",
+      "orig_title": "Taiwan Travelogue",
+      "orig_author": "Yáng Shuāng-zǐ",
+      "zh_status": "published",
+      "zh": {
+        "title": "臺灣漫遊錄",
+        "author": "楊双子",
+        "publisher": "春山",
+        "pub_date": "2020",
+        "isbn13": "9789869866262"
+      },
+      "notes": "原著就是中文，沒有譯者；得獎的是英譯本。",
+      "sources": [
+        "https://www.npr.org/2026/05/19/nx-s1-5823677/2026-booker-prize-winner-taiwan-travelogue",
+        "https://www.sanmin.com.tw/product/index/007659406",
+        "https://www.kingstone.com.tw/basic/2018630164700/"
+      ],
+      "original_zh": true
+    },
+    {
+      "year": "2025",
+      "award_note": "",
+      "orig_title": "Heart Lamp: Selected Stories",
+      "orig_author": "Banu Mushtaq",
+      "zh_status": "none",
+      "zh": null,
+      "notes": "",
+      "sources": [
+        "https://www.npr.org/2025/05/20/nx-s1-5399605/international-booker-prize-winner-heart-lamp"
+      ]
+    },
+    {
+      "year": "2024",
+      "award_note": "",
+      "orig_title": "Kairos",
+      "orig_author": "Jenny Erpenbeck",
+      "zh_status": "published",
+      "zh": {
+        "title": "此時此刻",
+        "author": "珍妮．埃彭貝克",
+        "translator": "姬健梅",
+        "publisher": "潮浪文化",
+        "pub_date": "2026",
+        "isbn13": "9786267746301"
+      },
+      "notes": "",
+      "sources": [
+        "https://www.irishtimes.com/culture/books/2024/05/21/international-booker-prize-2024-jenny-erpenbeck-becomes-first-german-writer-to-win-50000-award",
+        "https://www.euronews.com/culture/2024/05/22/international-booker-prize-2024-kairos-by-jenny-erpenbeck-wins",
+        "https://www.sanmin.com.tw/product/index/015611773",
+        "https://www.kingstone.com.tw/basic/2018750114555/"
+      ]
+    },
+    {
+      "year": "2023",
+      "award_note": "",
+      "orig_title": "Time Shelter",
+      "orig_author": "Georgi Gospodinov",
+      "zh_status": "published",
+      "zh": {
+        "title": "時光庇護所",
+        "author": "吉奧基．戈斯波丁諾夫",
+        "translator": "李靜宜",
+        "publisher": "寂寞",
+        "pub_date": "2025",
+        "isbn13": "9786269943685"
+      },
+      "notes": "",
+      "sources": [
+        "https://www.rferl.org/amp/bulgaria-gospodinov-international-booker/32425226.html",
+        "https://amp.cbc.ca/books/bulgarian-writer-wins-83k-international-booker-prize-for-darkly-comic-memory-novel-1.6855656",
+        "https://www.sanmin.com.tw/product/index/014610750",
+        "https://www.kingstone.com.tw/basic/2018620179059/"
+      ]
+    },
+    {
+      "year": "2022",
+      "award_note": "",
+      "orig_title": "Tomb of Sand",
+      "orig_author": "Geetanjali Shree",
+      "zh_status": "none",
+      "zh": null,
+      "notes": "",
+      "sources": [
+        "https://www.aljazeera.com/news/2022/5/27/geetanjali-shree-first-indian-to-win-international-booker-prize"
+      ]
+    },
+    {
+      "year": "2021",
+      "award_note": "",
+      "orig_title": "At Night All Blood Is Black",
+      "orig_author": "David Diop",
+      "zh_status": "published",
+      "zh": {
+        "title": "夜晚的血都是黑的",
+        "author": "大衛．迪奧普",
+        "translator": "周桂音",
+        "publisher": "潮浪文化",
+        "pub_date": "2024",
+        "isbn13": "9786269826285"
+      },
+      "notes": "",
+      "sources": [
+        "https://www.kirkusreviews.com/news-and-features/articles/david-diop-novel-wins-international-booker-prize",
+        "https://www.sanmin.com.tw/product/index/013210431",
+        "https://www.kingstone.com.tw/basic/2018760220963/"
+      ]
+    },
+    {
+      "year": "2020",
+      "award_note": "",
+      "orig_title": "The Discomfort of Evening",
+      "orig_author": "Lucas Rijneveld",
+      "zh_status": "published",
+      "zh": {
+        "title": "無法平靜的夜晚",
+        "author": "瑪麗珂．盧卡絲．萊納菲爾德",
+        "translator": "郭騰傑",
+        "publisher": "新經典文化",
+        "pub_date": "2021",
+        "isbn13": "9789860669923"
+      },
+      "notes": "作者得獎時的署名是 Marieke Lucas Rijneveld。城邦讀書花園標示這個版本已絕版，部分書店仍有庫存。",
+      "sources": [
+        "https://www.irishtimes.com/culture/books/international-booker-prize-2020-dutch-author-marieke-lucas-rijneveld-wins-for-debut-novel-1.4339223",
+        "https://www.cite.com.tw/book?id=89708",
+        "https://www.taaze.tw/products/11100955014.html",
+        "https://tonsanbookstore.cyberbiz.co/products/9789860669923",
+        "https://readmoo.com/book/210194992000101"
+      ]
+    },
+    {
+      "year": "2019",
+      "award_note": "當時名稱：曼布克國際獎",
+      "orig_title": "Celestial Bodies",
+      "orig_author": "Jokha al-Harthi",
+      "zh_status": "none",
+      "zh": null,
+      "notes": "",
+      "sources": [
+        "https://www.aljazeera.com/features/2019/5/22/omani-author-jokha-alharthi-wins-man-booker-international-prize"
+      ]
+    },
+    {
+      "year": "2018",
+      "award_note": "當時名稱：曼布克國際獎",
+      "orig_title": "Flights",
+      "orig_author": "Olga Tokarczuk",
+      "zh_status": "published",
+      "zh": {
+        "title": "雲遊者",
+        "author": "奧爾嘉．朵卡萩",
+        "translator": "葉祉君",
+        "publisher": "大塊文化",
+        "pub_date": "2020",
+        "isbn13": "9789865406752"
+      },
+      "notes": "",
+      "sources": [
+        "https://news.yahoo.com/poland-apos-olga-tokarczuk-apos-013239413.html",
+        "https://www.wral.com/archive/17758317/",
+        "https://www.locuspublishing.com/book/detail/1660",
+        "https://www.sanmin.com.tw/product/index/007711186",
+        "https://www.kingstone.com.tw/basic/2018820029321/"
+      ]
+    },
+    {
+      "year": "2017",
+      "award_note": "當時名稱：曼布克國際獎",
+      "orig_title": "A Horse Walks into a Bar",
+      "orig_author": "David Grossman",
+      "zh_status": "published",
+      "zh": {
+        "title": "一匹馬走進酒吧",
+        "author": "大衛．格羅斯曼",
+        "translator": "陳逸軒",
+        "publisher": "大塊文化",
+        "pub_date": "2018",
+        "isbn13": "9789862138618"
+      },
+      "notes": "截至更新日，三民、金石堂、讀墨都查不到這個版本；出版社網站仍列有這本書。",
+      "sources": [
+        "https://www.irishtimes.com/culture/books/david-grossman-wins-man-booker-international-prize-1.3119986",
+        "https://global.penguinrandomhouse.com/announcements/david-grossmans-a-horse-walks-into-a-bar-wins-man-booker-international-prize/",
+        "https://www.locuspublishing.com/book/detail/1648",
+        "https://books.google.com/books?id=UpdHDwAAQBAJ",
+        "https://findbook.com.tw/9789862138618"
+      ]
+    },
+    {
+      "year": "2016",
+      "award_note": "當時名稱：曼布克國際獎",
+      "orig_title": "The Vegetarian",
+      "orig_author": "Han Kang",
+      "zh_status": "published",
+      "zh": {
+        "title": "素食者",
+        "author": "韓江",
+        "translator": "胡椒筒",
+        "publisher": "漫遊者文化",
+        "pub_date": "2023",
+        "isbn13": "9789864897773"
+      },
+      "notes": "此為 2023 年的新版（胡椒筒譯）；另有 2016 年的舊版（千日譯），ISBN 不同。",
+      "sources": [
+        "https://www.rte.ie/entertainment/2016/0517/788956-south-koreas-han-kang-wins-man-booker-international",
+        "https://global.penguinrandomhouse.com/press-release/han-kangs-the-vegetarian-wins-the-2016-man-booker-international-prize/",
+        "https://www.azothbooks.com/shop/ef8603",
+        "https://www.sanmin.com.tw/product/index/011775001",
+        "https://www.kingstone.com.tw/basic/2018620114517/"
+      ]
+    }
+  ],
+  "labels": {
+    "orig_title": "英譯書名",
+    "orig_author": "英文姓名"
+  }
+}
