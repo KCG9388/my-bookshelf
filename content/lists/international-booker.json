@@ -238,5 +238,43 @@
   "labels": {
     "orig_title": "英譯書名",
     "orig_author": "英文姓名"
-  }
+  },
+  "notes": [
+    {
+      "text": "國際布克獎和布克獎是兩個獎。國際布克獎頒給翻譯成英文的小說；布克獎頒給原本就用英文寫的小說，英譯本不能報名。兩個獎都要求作品在英國或愛爾蘭出版。《臺灣漫遊錄》的原著是中文，得的是國際布克獎。",
+      "sources": [
+        "https://www.cna.com.tw/news/acul/202607040196.aspx",
+        "https://radar.brookes.ac.uk/radar/file/670d7c92-49cb-4316-b82e-3bfe9f993f57/1/BP_1_50_1_1_rules.pdf",
+        "https://www.abc.net.au/news/2026-11-10/booker-prize-2026-m-john-harrison-the-end-of-everything/107342508"
+      ]
+    },
+    {
+      "text": "領獎的人不同。國際布克獎的獎金由作者和譯者平分；布克獎頒給作者。2026 年兩個獎的獎金都是 5 萬英鎊。",
+      "sources": [
+        "https://www.nepm.org/national-world-news/2026-05-19/taiwan-travelogue-wins-the-2026-international-booker-prize",
+        "https://radar.brookes.ac.uk/radar/file/670d7c92-49cb-4316-b82e-3bfe9f993f57/1/BP_1_50_1_1_rules.pdf",
+        "https://www.abc.net.au/news/2026-11-10/booker-prize-2026-m-john-harrison-the-end-of-everything/107342508"
+      ]
+    },
+    {
+      "text": "國際布克獎收長篇小說，也收短篇小說集，每屆選出一本書。",
+      "sources": [
+        "https://www.cna.com.tw/news/acul/202607040196.aspx",
+        "https://global.penguinrandomhouse.com/press-release/han-kangs-the-vegetarian-wins-the-2016-man-booker-international-prize/"
+      ]
+    },
+    {
+      "text": "2027 年起，國際布克獎的英文名稱改為 Bukhman International Booker Prize，得獎作品的獎金提高到 10 萬英鎊，仍由作者和譯者平分。",
+      "sources": [
+        "https://www.irishtimes.com/culture/books/2026/07/03/international-booker-prize-fund-doubles/",
+        "https://www.cna.com.tw/news/acul/202607040196.aspx"
+      ]
+    },
+    {
+      "text": "以上依據布克獎 2018 年的官方規則檔（牛津布魯克斯大學的存檔）和新聞報導。獎項官網擋自動讀取，我們沒有讀到最新一屆的規則原文；要報名或引用，請以官網為準。",
+      "sources": [
+        "https://thebookerprizes.com/"
+      ]
+    }
+  ]
 }

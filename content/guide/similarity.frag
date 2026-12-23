@@ -1,6 +1,7 @@
 <!--meta
 {
   "path": "guide/similarity",
+  "alt": "en/guide/compatibility",
   "note": "對應 app.js 的 computeCompatibility（以及 rarityWeight / genreVector / cosineSim / renderCompatHeader / compatFactsHTML）；改演算法、權重或顯示門檻，要同步改這頁。",
   "title": "閱讀相似度怎麼算？書、類型與評分的比重 | Concento",
   "h1": "閱讀相似度怎麼算",
