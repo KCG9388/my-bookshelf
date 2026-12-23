@@ -6,6 +6,9 @@
   <title>Concento — 閱讀相似度・找到跟你閱讀同頻的書友</title>
   <meta name="description" content="記錄你的書架、比對閱讀相似度，看看哪位書評人跟你品味最合，遇見讀同一本書的人。免費、中英雙語。" />
   <link rel="canonical" href="https://concento.io/" />
+  <link rel="alternate" hreflang="zh-Hant" href="https://concento.io/" />
+  <link rel="alternate" hreflang="en" href="https://concento.io/en/" />
+  <link rel="alternate" hreflang="x-default" href="https://concento.io/en/" />
 
   <!-- 分享預覽卡(IG / Threads / LINE / FB / X)-->
   <meta property="og:type" content="website" />
@@ -24,7 +27,7 @@
   {"@context":"https://schema.org","@type":"WebApplication","name":"Concento","url":"https://concento.io/",
    "description":"記錄你的書架、比對閱讀相似度，找到跟你閱讀同頻的書友。",
    "applicationCategory":"LifestyleApplication","operatingSystem":"Web, iOS, Android",
-   "inLanguage":["zh-TW","en"],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
+   "inLanguage":"zh-Hant","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
   </script>
 
   <!-- PWA / 加到主畫面(iOS + Android)-->
@@ -49,30 +52,63 @@
   <link rel="dns-prefetch" href="https://covers.openlibrary.org" />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..800;1,9..144,400..800&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@500;700;900&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css?v=20261223b" />
+  <script>
+    /* 第一次畫面出來之前先看本機痕跡。介紹頁預設看得到(爬蟲、關 JS、新訪客),只有兩種人先收起來:
+       wait-auth = 這台登入過(等 app.js 確認,免得閃一下介紹頁);wait-lang = 要看英文(等 app.js 翻完)。
+       兩個都由 app.js 解除;app.js 沒跑起來或等太久,由這裡解除,不會卡在空白畫面。 */
+    (function () {
+      var html = document.documentElement, lang = null, seen = null;
+      try {
+        lang = localStorage.getItem("lang");
+        seen = localStorage.getItem("signedIn");      // "1" 登入中 / "0" 已登出(app.js 寫)
+        if (seen === null)                            // 這個欄位上線前就登入的人:看登入後才會有的舊紀錄
+          for (var i = 0; i < localStorage.length; i++)
+            if (localStorage.key(i).indexOf("coverBackfill:") === 0) seen = "1";
+        // 舊會員沒按過語言鈕、瀏覽器又不是中文 → 以前看到的是英文,記下來,別讓介面突然變中文
+        if (localStorage.getItem("signedIn") === null && seen === "1" && !lang && !/^zh/i.test(navigator.language || ""))
+          localStorage.setItem("lang", lang = "en");
+      } catch (e) {}
+      var q = /[?&]lang=(en|zh-TW)(?:&|$)/.exec(location.search);
+      if (q) lang = q[1];
+      if (lang === "en") html.classList.add("wait-lang");
+      else if (lang !== "zh-TW" && !/^zh/i.test(navigator.language || "")) html.classList.add("hint-en");
+      if (seen === "1") html.classList.add("wait-auth");
+      function reveal() { html.classList.remove("wait-lang", "wait-auth"); }
+      window.addEventListener("load", function () { if (!window.__appReady) reveal(); });
+      setTimeout(reveal, 8000);
+    })();
+  </script>
 </head>
 <body>
-<!-- ── Landing(未登入訪客的產品介紹首頁;登入後隱藏直接進 app)── -->
-<div id="landingView" style="display:none">
+<!-- ── Landing(未登入訪客的產品介紹首頁;登入後隱藏直接進 app)──
+     原始碼固定中文、預設看得到(不靠 JS)。單純文字:data-i18n-key = DICT 的英文 key;
+     含標籤的區塊:data-i18n-html,英文放在 app.js 的 HTML_DICT。改中文要兩邊一起改(smoke 會比對)。 -->
+<div id="landingView">
+  <!-- 只給「瀏覽器不是中文、又沒選過語言」的人看;要不要顯示由 <head> 那段決定(html.hint-en)-->
+  <div class="ld-enhint" lang="en">
+    <a href="/en/" hreflang="en">View in English</a>
+    <button type="button" id="ldKeepZh" lang="zh-Hant" aria-label="繼續看中文"><svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-x"/></svg></button>
+  </div>
   <nav class="ld-nav">
     <div class="ld-brand"><img class="ld-brand-logo" src="assets/logo-cream.png" alt="Concento" /></div>
     <div class="ld-nav-right">
-      <button class="ld-lang" id="ldLangBtn">EN</button>
-      <button class="ld-signin" id="ldSignInBtn">Sign In</button>
+      <a class="ld-lang" id="ldLangBtn" href="/en/" hreflang="en" lang="en">English</a>
+      <button class="ld-signin" id="ldSignInBtn" data-i18n-key="Sign In">登入</button>
     </div>
   </nav>
 
   <section class="ld-hero ld-hero-video">
-    <video class="ld-hero-bg" autoplay muted loop playsinline preload="auto" poster="video/hero-poster.jpg" aria-hidden="true">
+    <video class="ld-hero-bg" muted loop playsinline preload="none" poster="video/hero-poster.jpg" aria-hidden="true">
       <source src="video/hero-loop.mp4" type="video/mp4" />
     </video>
     <div class="ld-hero-veil" aria-hidden="true"></div>
     <div class="ld-hero-inner">
-      <div class="ld-eyebrow">Social reading, built on trust</div>
-      <h1 class="ld-headline" data-i18n-html="ld-headline">Find readers who <em>read like you</em></h1>
-      <p class="ld-sub">Track your books, share reviews, and see how compatible another reader's taste is with yours — before you take their recommendations.</p>
+      <div class="ld-eyebrow" data-i18n-key="Social reading, built on trust">從你的書架開始的社群閱讀</div>
+      <h1 class="ld-headline" data-i18n-html="ld-headline">找到跟你<em>閱讀同頻</em>的人</h1>
+      <p class="ld-sub" data-i18n-key="Track your books, share reviews, and see how compatible another reader's taste is with yours — before you take their recommendations.">建立自己的書架,用自己的標準評分;再讓書架與評分,帶你連結品味相近的讀者。</p>
       <div class="ld-cta-row">
-        <button class="ld-cta" id="ldCtaHero">Get started — free</button>
-        <button class="ld-ghost" id="ldLearnBtn">See how it works</button>
+        <button class="ld-cta" id="ldCtaHero" data-i18n-key="Get started — free">免費開始使用</button>
+        <button class="ld-ghost" id="ldLearnBtn" data-i18n-key="See how it works">看看怎麼運作</button>
       </div>
     </div>
   </section>
@@ -86,27 +122,27 @@
       <div class="ldm-app">
         <aside class="ldm-side">
           <div class="ldm-logo"><img src="assets/logo.png" alt="" /></div>
-          <div class="ldm-group">Status</div>
-          <div class="ldm-pill active"><svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-library"/></svg><span>All</span></div>
-          <div class="ldm-pill"><svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-book-open"/></svg><span>Now Reading</span></div>
-          <div class="ldm-pill"><svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-bookmark"/></svg><span>Want to Read</span></div>
-          <div class="ldm-pill"><svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-circle-check"/></svg><span>Finished</span></div>
-          <div class="ldm-group ldm-gap">Year</div>
-          <div class="ldm-select"><span>All Years</span><svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-chevron-down"/></svg></div>
-          <div class="ldm-group ldm-gap">Genre</div>
-          <div class="ldm-select"><span>All Genres</span><svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-chevron-down"/></svg></div>
-          <div class="ldm-group ldm-gap">Format</div>
-          <div class="ldm-select"><span>All Formats</span><svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-chevron-down"/></svg></div>
-          <div class="ldm-side-btn"><svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-plus"/></svg><span>New Book</span></div>
-          <div class="ldm-side-btn ldm-side-btn-alt"><svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-upload"/></svg><span>Import Books</span></div>
+          <div class="ldm-group" data-i18n-key="Status">狀態</div>
+          <div class="ldm-pill active"><svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-library"/></svg><span data-i18n-key="All">全部</span></div>
+          <div class="ldm-pill"><svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-book-open"/></svg><span data-i18n-key="Now Reading">正在閱讀</span></div>
+          <div class="ldm-pill"><svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-bookmark"/></svg><span data-i18n-key="Want to Read">想讀</span></div>
+          <div class="ldm-pill"><svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-circle-check"/></svg><span data-i18n-key="Finished">已讀完</span></div>
+          <div class="ldm-group ldm-gap" data-i18n-key="Year">年份</div>
+          <div class="ldm-select"><span data-i18n-key="All Years">所有年份</span><svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-chevron-down"/></svg></div>
+          <div class="ldm-group ldm-gap" data-i18n-key="Genre">類型</div>
+          <div class="ldm-select"><span data-i18n-key="All Genres">所有類型</span><svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-chevron-down"/></svg></div>
+          <div class="ldm-group ldm-gap" data-i18n-key="Format">版本</div>
+          <div class="ldm-select"><span data-i18n-key="All Formats">所有版本</span><svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-chevron-down"/></svg></div>
+          <div class="ldm-side-btn"><svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-plus"/></svg><span data-i18n-key="New Book">新增書籍</span></div>
+          <div class="ldm-side-btn ldm-side-btn-alt"><svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-upload"/></svg><span data-i18n-key="Import Books">匯入書籍</span></div>
         </aside>
         <div class="ldm-main">
           <div class="ldm-top">
-            <span class="ldm-tab active">My Shelf</span>
-            <span class="ldm-tab">Explore</span>
-            <span class="ldm-tab">Feed</span>
-            <div class="ldm-search"><svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-search"/></svg><span>Search books...</span></div>
-            <span class="ldm-count">104 books</span>
+            <span class="ldm-tab active" data-i18n-key="My Shelf">我的書架</span>
+            <span class="ldm-tab" data-i18n-key="Explore">探索</span>
+            <span class="ldm-tab" data-i18n-key="Feed">動態</span>
+            <div class="ldm-search"><svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-search"/></svg><span data-i18n-key="Search books...">搜尋書籍...</span></div>
+            <span class="ldm-count" data-i18n-key="104 books">104 本書</span>
             <span class="ldm-avatar">DV</span>
           </div>
           <div class="ld-demo-shelf">
@@ -116,7 +152,7 @@
             <div class="book-title">The Shadow of the Wind</div>
             <div class="book-author">Carlos Ruiz Zafón</div>
             <div class="book-genre">Fiction</div>
-            <div class="book-status-row"><span class="status-badge status-Now Reading">Now Reading</span><span class="progress-pct">62%</span><span class="progress-bar"><span class="progress-fill" style="width:62%"></span></span></div>
+            <div class="book-status-row"><span class="status-badge status-Now Reading" data-i18n-key="Now Reading">正在閱讀</span><span class="progress-pct">62%</span><span class="progress-bar"><span class="progress-fill" style="width:62%"></span></span></div>
           </div>
         </div>
         <div class="book-card">
@@ -125,7 +161,7 @@
             <div class="book-title">Normal People</div>
             <div class="book-author">Sally Rooney</div>
             <div class="book-genre">Contemporary Fiction</div>
-            <div class="book-status-row"><span class="status-badge status-Now Reading">Now Reading</span><span class="progress-pct">28%</span><span class="progress-bar"><span class="progress-fill" style="width:28%"></span></span></div>
+            <div class="book-status-row"><span class="status-badge status-Now Reading" data-i18n-key="Now Reading">正在閱讀</span><span class="progress-pct">28%</span><span class="progress-bar"><span class="progress-fill" style="width:28%"></span></span></div>
           </div>
         </div>
         <div class="book-card">
@@ -134,7 +170,7 @@
             <div class="book-title">The Three-Body Problem</div>
             <div class="book-author">Liu Cixin</div>
             <div class="book-genre">Sci-Fi</div>
-            <div class="book-status-row"><span class="status-badge status-Now Reading">Now Reading</span><span class="progress-pct">76%</span><span class="progress-bar"><span class="progress-fill" style="width:76%"></span></span></div>
+            <div class="book-status-row"><span class="status-badge status-Now Reading" data-i18n-key="Now Reading">正在閱讀</span><span class="progress-pct">76%</span><span class="progress-bar"><span class="progress-fill" style="width:76%"></span></span></div>
           </div>
         </div>
         <div class="book-card">
@@ -143,7 +179,7 @@
             <div class="book-title">Circe</div>
             <div class="book-author">Madeline Miller</div>
             <div class="book-genre">Fantasy</div>
-            <div class="book-status-row"><span class="status-badge status-Finished">Finished</span></div>
+            <div class="book-status-row"><span class="status-badge status-Finished" data-i18n-key="Finished">已讀完</span></div>
           </div>
         </div>
         <div class="book-card">
@@ -152,7 +188,7 @@
             <div class="book-title">Project Hail Mary</div>
             <div class="book-author">Andy Weir</div>
             <div class="book-genre">Sci-Fi</div>
-            <div class="book-status-row"><span class="status-badge status-Now Reading">Now Reading</span><span class="progress-pct">38%</span><span class="progress-bar"><span class="progress-fill" style="width:38%"></span></span></div>
+            <div class="book-status-row"><span class="status-badge status-Now Reading" data-i18n-key="Now Reading">正在閱讀</span><span class="progress-pct">38%</span><span class="progress-bar"><span class="progress-fill" style="width:38%"></span></span></div>
           </div>
         </div>
         <div class="book-card">
@@ -161,7 +197,7 @@
             <div class="book-title">Sapiens</div>
             <div class="book-author">Yuval Noah Harari</div>
             <div class="book-genre">Non-fiction</div>
-            <div class="book-status-row"><span class="status-badge status-Finished">Finished</span></div>
+            <div class="book-status-row"><span class="status-badge status-Finished" data-i18n-key="Finished">已讀完</span></div>
           </div>
         </div>
         <div class="book-card">
@@ -170,7 +206,7 @@
             <div class="book-title">臺灣漫遊錄</div>
             <div class="book-author">楊双子</div>
             <div class="book-genre">歷史小說</div>
-            <div class="book-status-row"><span class="status-badge status-Want to Read">Want to Read</span></div>
+            <div class="book-status-row"><span class="status-badge status-Want to Read" data-i18n-key="Want to Read">想讀</span></div>
           </div>
         </div>
         <div class="book-card">
@@ -179,7 +215,7 @@
             <div class="book-title">The Song of Achilles</div>
             <div class="book-author">Madeline Miller</div>
             <div class="book-genre">Fantasy</div>
-            <div class="book-status-row"><span class="status-badge status-Finished">Finished</span></div>
+            <div class="book-status-row"><span class="status-badge status-Finished" data-i18n-key="Finished">已讀完</span></div>
           </div>
         </div>
         <div class="book-card">
@@ -188,7 +224,7 @@
             <div class="book-title">Piranesi</div>
             <div class="book-author">Susanna Clarke</div>
             <div class="book-genre">Fantasy</div>
-            <div class="book-status-row"><span class="status-badge status-Want to Read">Want to Read</span></div>
+            <div class="book-status-row"><span class="status-badge status-Want to Read" data-i18n-key="Want to Read">想讀</span></div>
           </div>
         </div>
         <div class="book-card">
@@ -197,7 +233,7 @@
             <div class="book-title">Klara and the Sun</div>
             <div class="book-author">Kazuo Ishiguro</div>
             <div class="book-genre">Fiction</div>
-            <div class="book-status-row"><span class="status-badge status-Now Reading">Now Reading</span><span class="progress-pct">81%</span><span class="progress-bar"><span class="progress-fill" style="width:81%"></span></span></div>
+            <div class="book-status-row"><span class="status-badge status-Now Reading" data-i18n-key="Now Reading">正在閱讀</span><span class="progress-pct">81%</span><span class="progress-bar"><span class="progress-fill" style="width:81%"></span></span></div>
           </div>
         </div>
         <div class="book-card">
@@ -206,7 +242,7 @@
             <div class="book-title">The Night Circus</div>
             <div class="book-author">Erin Morgenstern</div>
             <div class="book-genre">Fantasy</div>
-            <div class="book-status-row"><span class="status-badge status-Finished">Finished</span></div>
+            <div class="book-status-row"><span class="status-badge status-Finished" data-i18n-key="Finished">已讀完</span></div>
           </div>
         </div>
         <div class="book-card">
@@ -215,7 +251,7 @@
             <div class="book-title">Educated</div>
             <div class="book-author">Tara Westover</div>
             <div class="book-genre">Memoir</div>
-            <div class="book-status-row"><span class="status-badge status-Now Reading">Now Reading</span><span class="progress-pct">65%</span><span class="progress-bar"><span class="progress-fill" style="width:65%"></span></span></div>
+            <div class="book-status-row"><span class="status-badge status-Now Reading" data-i18n-key="Now Reading">正在閱讀</span><span class="progress-pct">65%</span><span class="progress-bar"><span class="progress-fill" style="width:65%"></span></span></div>
           </div>
         </div>
           </div>
@@ -225,35 +261,35 @@
   </section>
 
   <section class="ld-features" id="ldFeatures">
-    <div class="ld-eyebrow on-light">How it works</div>
-    <h2 class="ld-section-title">Why Concento?</h2>
+    <div class="ld-eyebrow on-light" data-i18n-key="How it works">怎麼運作</div>
+    <h2 class="ld-section-title" data-i18n-key="Why Concento?">為什麼選 Concento?</h2>
     <div class="ld-feature-grid">
       <div class="ld-feature">
         <div class="ld-feature-img"><img src="assets/feature-1.jpg" alt="" loading="lazy" /><span class="ld-feature-num">01</span></div>
         <div class="ld-feature-body">
-          <h3>Your shelf</h3>
-          <p>Track what you've read, are reading, and want to read — with progress and ratings.</p>
+          <h3 data-i18n-key="Your shelf">你的書架</h3>
+          <p data-i18n-key="Track what you've read, are reading, and want to read — with progress and ratings.">記錄讀過、正在讀、想讀的每一本書,附進度與評分。</p>
         </div>
       </div>
       <div class="ld-feature">
         <div class="ld-feature-img"><img src="assets/feature-2.jpg" alt="" loading="lazy" /><span class="ld-feature-num">02</span></div>
         <div class="ld-feature-body">
-          <h3>Discover reviewers</h3>
-          <p>Browse public shelves and follow curators whose taste you actually trust.</p>
+          <h3 data-i18n-key="Discover reviewers">探索書評人</h3>
+          <p data-i18n-key="Browse public shelves and follow curators whose taste you actually trust.">瀏覽公開書架,追蹤品味跟你對頻的選書人。</p>
         </div>
       </div>
       <div class="ld-feature">
         <div class="ld-feature-img"><img src="assets/feature-3.jpg" alt="" loading="lazy" /><span class="ld-feature-num">03</span></div>
         <div class="ld-feature-body">
-          <h3>Reading compatibility</h3>
-          <p>A trust score between you and any reviewer — see how well their taste matches yours before following their picks.</p>
+          <h3 data-i18n-key="Reading compatibility">閱讀相似度</h3>
+          <p data-i18n-key="A trust score between you and any reviewer — see how well their taste matches yours before following their picks.">你和任何書評人之間都有一個相似度分數——先看品味合不合,再決定要不要參考他的書單。</p>
         </div>
       </div>
       <div class="ld-feature">
         <div class="ld-feature-img"><img src="assets/feature-4.jpg" alt="" loading="lazy" /><span class="ld-feature-num">04</span></div>
         <div class="ld-feature-body">
-          <h3>Book clubs</h3>
-          <p>Chapter-by-chapter discussions with spoiler protection, on every book.</p>
+          <h3 data-i18n-key="Book clubs">讀書會</h3>
+          <p data-i18n-key="Chapter-by-chapter discussions with spoiler protection, on every book.">每本書都有分章節討論區,防爆雷設計,讀到哪聊到哪。</p>
         </div>
       </div>
     </div>
@@ -263,9 +299,9 @@
 
   <section class="ld-showcase ld-dark-band">
     <div class="ld-showcase-text">
-      <div class="ld-eyebrow">The trust score</div>
-      <h2>Know who to trust</h2>
-      <p>Concento compares shared books, genres, and ratings to show a compatibility score with any reader — recommendations finally come with context.</p>
+      <div class="ld-eyebrow" data-i18n-key="The trust score">閱讀相似度</div>
+      <h2 data-i18n-key="Know who to trust">品味合不合,數字告訴你</h2>
+      <p data-i18n-key="Concento compares shared books, genres, and ratings to show a compatibility score with any reader — recommendations finally come with context.">Concento 比對你們的共同書目、類型與評分,算出你跟任何讀者的閱讀相似度——推薦終於有了脈絡。</p>
     </div>
     <!-- 真元件 demo:app 的相似度面板原樣複刻 -->
     <div class="ld-shot-frame ld-shot-small" aria-hidden="true">
@@ -279,12 +315,12 @@
         </div>
         <div class="cp-main" data-i18n-html="ld-compat-demo">
           <div class="cp-head">
-            <span class="cp-title">Reading compatibility with Alex</span>
+            <span class="cp-title">與 阿哲 的閱讀相似度</span>
           </div>
           <div class="cp-facts">
-            <div class="cp-row"><svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-library"/></svg><span>12 books in common — Circe, Project Hail Mary, Klara and the Sun…</span></div>
-            <div class="cp-row"><svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-target"/></svg><span>Rating agreement: <b>86%</b> (9 co-rated)</span></div>
-            <div class="cp-row"><svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-flame"/></svg><span>You both read niche: <b>Piranesi</b></span></div>
+            <div class="cp-row"><svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-library"/></svg><span>共同讀過 12 本 — Circe、Project Hail Mary、Klara and the Sun…</span></div>
+            <div class="cp-row"><svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-target"/></svg><span>評分一致度:<b>86%</b>(共 9 本都評過)</span></div>
+            <div class="cp-row"><svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-flame"/></svg><span>你們都讀過冷門的:<b>Piranesi</b></span></div>
           </div>
         </div>
       </div>
@@ -293,25 +329,58 @@
 
   <div class="ld-fade"></div>
 
+  <section class="ld-index" id="ldIndex" data-i18n-html="ld-index">
+    <h2 class="ld-section-title">書單、系列順序與說明</h2>
+    <div class="ld-index-grid">
+      <div class="ld-index-col">
+        <h3><a href="/lists/">得獎書單</a></h3>
+        <p>歷屆得獎作品,逐本對照台灣的繁體中文版。</p>
+        <ul>
+          <li><a href="/lists/taiwan-literature-awards/">臺灣文學獎金典獎年度大獎</a></li>
+          <li><a href="/lists/international-booker/">國際布克獎</a></li>
+          <li><a href="/lists/hugo-best-novel/">雨果獎最佳長篇小說</a></li>
+          <li><a href="/lists/honya-taisho/">本屋大賞</a></li>
+        </ul>
+      </div>
+      <div class="ld-index-col">
+        <h3><a href="/series/">系列小說順序</a></h3>
+        <p>照出版順序排好,附台灣的繁體中文版。</p>
+        <ul>
+          <li><a href="/series/dune/">沙丘</a></li>
+          <li><a href="/series/kaga-kyoichiro/">加賀恭一郎系列</a></li>
+          <li><a href="/series/galileo/">伽利略系列</a></li>
+          <li><a href="/series/higashino-keigo/">東野圭吾系列作品總覽</a></li>
+        </ul>
+      </div>
+      <div class="ld-index-col">
+        <h3><a href="/guide/">說明</a></h3>
+        <p>相似度的算法,以及 Goodreads 相關說明。</p>
+        <ul>
+          <li><a href="/guide/similarity/">閱讀相似度怎麼算</a></li>
+          <li><a href="/guide/goodreads/">從 Goodreads 搬家</a></li>
+          <li><a href="/guide/goodreads-zh/">Goodreads 是什麼、有沒有中文版</a></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
   <section class="ld-bottom-cta">
     <div class="ld-cta-card">
-      <h2>Start building your shelf today</h2>
-      <p class="ld-cta-sub">One minute to set up. Free for readers.</p>
-      <button class="ld-cta" id="ldCtaBottom">Create a free account</button>
+      <h2 data-i18n-key="Start building your shelf today">今天就開始建立你的書架</h2>
+      <p class="ld-cta-sub" data-i18n-key="One minute to set up. Free for readers.">一分鐘完成設定,讀者免費使用。</p>
+      <button class="ld-cta" id="ldCtaBottom" data-i18n-key="Create a free account">免費註冊帳號</button>
     </div>
   </section>
 
   <footer class="ld-footer">
-    <div class="ld-footer-links" style="flex-wrap:wrap">
-      <a href="/lists/" target="_blank">Reading lists</a>
-      <span>·</span>
-      <a href="/guide/similarity/" target="_blank">How similarity works</a>
-      <span>·</span>
-      <a href="privacy.html" target="_blank">Privacy Policy</a>
-      <span>·</span>
-      <a href="terms.html" target="_blank">Terms of Service</a>
-      <span>·</span>
-      <a href="mailto:contact@concento.io">Contact</a>
+    <div class="ld-footer-links" data-i18n-html="ld-footer">
+      <a href="/lists/">書單</a><span>·</span>
+      <a href="/series/">系列順序</a><span>·</span>
+      <a href="/guide/similarity/">相似度怎麼算</a><span>·</span>
+      <a href="/guide/goodreads/">從 Goodreads 搬家</a><span>·</span>
+      <a href="privacy.html" target="_blank">隱私權政策</a><span>·</span>
+      <a href="terms.html" target="_blank">服務條款</a><span>·</span>
+      <a href="mailto:contact@concento.io">聯絡我們</a>
     </div>
     <div>© 2026 Concento</div>
   </footer>

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Privacy Policy — Concento</title>
+<title>隱私權政策 Privacy Policy — Concento</title>
 <meta name="description" content="Concento 隱私權政策:我們收集哪些資料、如何使用與保護,以及你如何檢視、修改或刪除自己的資料。" />
 <link rel="canonical" href="https://concento.io/privacy.html" />
 <style>
@@ -78,8 +78,8 @@
     <p>本服務使用瀏覽器 localStorage 儲存語言偏好與登入狀態(由 Firebase 管理),不使用第三方追蹤 Cookie,也沒有安裝任何第三方流量分析或廣告追蹤工具。</p>
     <p><strong>匿名使用統計。</strong>為了知道網站有沒有人在用、哪些功能有用到,我們自己記錄一組每日計數器:</p>
     <ul>
-      <li><strong>記什麼</strong>:當天的造訪次數、訪客大致從哪一類來源過來(直接輸入、搜尋引擎、社群平台、朋友分享的連結),以及某些動作發生了幾次(例如註冊、新增書籍、完成一次口味比對、隔天以後又回來使用)。</li>
-      <li><strong>不記什麼</strong>:不記你讀了哪些書、搜尋了什麼、看了誰的書架;不記 IP 位址、裝置識別碼或帳號。送到伺服器的內容只有「今天某個計數器加一」,我們無法從中還原出任何一個人的使用紀錄。</li>
+      <li><strong>記什麼</strong>:當天的造訪次數、訪客大致從哪一類來源過來(直接輸入、搜尋引擎、社群平台、朋友分享的連結),以及某些動作發生了幾次(例如註冊、新增書籍、完成一次口味比對、隔天以後又回來使用)。我們也會計算各類頁面(系列、書單、說明、工具、英文頁)被打開幾次,以及工具被使用、前往 App 的按鈕被點了幾次。</li>
+      <li><strong>不記什麼</strong>:不記你讀了哪些書、搜尋了什麼、看了誰的書架;不記 IP 位址、裝置識別碼或帳號。送到伺服器的內容只有「今天某個計數器加一」,我們無法從中還原出任何一個人的使用紀錄。這些計數不包含你在工具裡選擇的檔案或檔案內容。</li>
       <li><strong>存在你瀏覽器裡的東西</strong>:為了判斷「今天算過了沒」「是不是隔天又回來」,你的瀏覽器會在 localStorage 記下幾個日期(第一次造訪日、最近一次造訪日)。這些日期只留在你的裝置上,不會上傳。</li>
       <li><strong>不想被計入</strong>:瀏覽器開啟「不要追蹤(Do Not Track)」或「全球隱私控制(GPC)」時,我們不會計數。你也可以開一次 <code>https://concento.io/?notrack=1</code>,這個瀏覽器之後都不會被計入。</li>
     </ul>
@@ -145,8 +145,8 @@
     <p>The Service uses browser localStorage for language preference and sign-in state (managed by Firebase). We do not use third-party tracking cookies, and no third-party analytics or advertising trackers are installed.</p>
     <p><strong>Anonymous usage statistics.</strong> To know whether the site is being used and which features matter, we keep our own set of daily counters:</p>
     <ul>
-      <li><strong>What is counted</strong>: the number of visits per day, the broad kind of source a visit came from (typed directly, a search engine, a social platform, a link shared by a friend), and how many times certain actions happened (for example sign-ups, books added, a taste comparison completed, coming back on a later day).</li>
-      <li><strong>What is not recorded</strong>: which books you read, what you searched for, or whose shelf you viewed; no IP address, device identifier, or account. The only thing sent to the server is "add one to today's counter for this event", so no individual's activity can be reconstructed from it.</li>
+      <li><strong>What is counted</strong>: the number of visits per day, the broad kind of source a visit came from (typed directly, a search engine, a social platform, a link shared by a friend), and how many times certain actions happened (for example sign-ups, books added, a taste comparison completed, coming back on a later day). We also count how many times each type of page (series, lists, guides, tools, English pages) is opened, how many times a tool is used, and how many times its link to the app is clicked.</li>
+      <li><strong>What is not recorded</strong>: which books you read, what you searched for, or whose shelf you viewed; no IP address, device identifier, or account. The only thing sent to the server is "add one to today's counter for this event", so no individual's activity can be reconstructed from it. These counts never include the file you choose in a tool or anything in it.</li>
       <li><strong>What stays in your browser</strong>: to tell whether today has already been counted and whether you came back on a later day, your browser keeps a few dates in localStorage (first visit, most recent visit). They stay on your device and are never uploaded.</li>
       <li><strong>Opting out</strong>: if your browser has Do Not Track or Global Privacy Control turned on, nothing is counted. You can also open <code>https://concento.io/?notrack=1</code> once and this browser will not be counted from then on.</li>
     </ul>
@@ -174,8 +174,8 @@
 </div>
 
 <script>
-  // 與 app 共用 localStorage "lang":zh-TW / en;預設依瀏覽器語言
-  let lang = localStorage.getItem("lang") || (navigator.language.startsWith("zh") ? "zh-TW" : "en");
+  // 與 app 共用 localStorage "lang":zh-TW / en;沒選過 = 中文(跟首頁一致),從英文頁(/en/)點過來才顯示英文
+  let lang = localStorage.getItem("lang") || (document.referrer.startsWith(location.origin + "/en/") ? "en" : "zh-TW");
   function applyLang() {
     const zh = lang === "zh-TW";
     document.getElementById("zh").style.display = zh ? "" : "none";
@@ -183,7 +183,6 @@
     document.getElementById("langBtn").textContent = zh ? "English" : "中文";
     document.getElementById("termsLink").textContent = zh ? "服務條款" : "Terms of Service";
     document.documentElement.lang = zh ? "zh-TW" : "en";
-    document.title = zh ? "隱私權政策 — Concento" : "Privacy Policy — Concento";
   }
   document.getElementById("langBtn").addEventListener("click", () => {
     lang = lang === "zh-TW" ? "en" : "zh-TW";

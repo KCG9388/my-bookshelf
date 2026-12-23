@@ -157,6 +157,7 @@ auth.onAuthStateChanged(user => {
       return;
     }
     // 走到這裡:主動登出、或自救過仍失敗 → 真的落到 landing
+    markSignedIn(false);
     if (everEnteredApp && !userInitiatedSignOut) logAuthEvent("auth_drop", { recovered: false });
     userInitiatedSignOut = false;
     everEnteredApp = false;
@@ -179,8 +180,25 @@ window.addEventListener("focus",  () => pokeToken("focus"));
 window.addEventListener("online",  () => pokeToken("online"));
 
 // ── Landing(未登入首頁)──
-function showLanding() { document.getElementById("landingView").style.display = ""; }
-function hideLanding() { document.getElementById("landingView").style.display = "none"; }
+// 介紹頁在原始碼裡就看得到;登入過的人由 index.html <head> 那段先加 html.wait-auth 收起來,等這裡定案才解除。
+const landingView = document.getElementById("landingView");
+function showLanding() {
+  landingView.style.display = "";
+  document.documentElement.classList.remove("wait-auth");
+  playHeroVideo();
+}
+function hideLanding() {
+  landingView.style.display = "none";
+  document.documentElement.classList.remove("wait-auth");
+  document.querySelector(".ld-hero-bg").pause();
+}
+// 本機登入痕跡("1" 登入中 / "0" 已登出):只用來決定下次開站要不要先收起介紹頁,不代表真的有登入
+function markSignedIn(yes) { try { localStorage.setItem("signedIn", yes ? "1" : "0"); } catch (_) {} }
+// 首頁影片 2.2 MB:確定要顯示介紹頁、而且整頁載完了才開始抓;登入的人完全不抓
+function playHeroVideo() {
+  if (document.readyState !== "complete") { window.addEventListener("load", playHeroVideo, { once: true }); return; }
+  if (landingView.style.display !== "none") document.querySelector(".ld-hero-bg").play().catch(() => {});
+}
 ["ldSignInBtn", "ldCtaHero", "ldCtaBottom"].forEach(id =>
   document.getElementById(id).addEventListener("click", () => { window.cstat && cstat.track("landing_cta"); showAuthModal(); }));
 // 從 landing 打開登入框後,點背景可關回 landing
@@ -195,10 +213,13 @@ const ldObserver = new IntersectionObserver(
   entries => entries.forEach(en => { if (en.isIntersecting) en.target.classList.add("in"); }),
   { threshold: 0.12 });
 // 只動畫「內容物」,不動 section 本身(section 帶背景色,整塊藏起來會露出深底閃爍)
+// 介紹頁現在比 app.js 先出現:已經在畫面裡的不加動畫,否則會消失再淡入
 document.querySelectorAll(
-  "#landingView .ld-shot-frame, #landingView .ld-feature, #landingView .ld-section-title," +
+  "#landingView .ld-shot-frame, #landingView .ld-feature, #landingView .ld-features .ld-section-title," +
   "#landingView .ld-eyebrow.on-light, #landingView .ld-showcase-text, #landingView .ld-cta-card"
 ).forEach(el => {
+  const top = el.getBoundingClientRect().top;
+  if (landingView.offsetParent !== null && top < innerHeight) return;
   el.classList.add("ld-reveal");
   ldObserver.observe(el);
 });
@@ -207,6 +228,7 @@ document.querySelectorAll(
 function enterApp(user) {
   closeVerifyGate();
   closeAuthModal();
+  markSignedIn(true);
   hideLanding();
   showApp();
   booksCol = db.collection("users").doc(user.uid).collection("books");
@@ -232,6 +254,7 @@ let _resendCooldown = false;
 function showVerifyGate(user) {
   closeAuthModal();
   hideApp();
+  showLanding();
   const sub = document.getElementById("verifySub");
   if (sub) sub.innerHTML = `${escHtml(t("We sent a verification link to:"))}<br><strong>${escHtml(user.email || "")}</strong>`;
   const msg = document.getElementById("verifyMsg");
@@ -4497,7 +4520,8 @@ document.getElementById("publicBackBtn").addEventListener("click", () => {
 });
 
 // ══════════════════════════════════════════
-//  i18n — 多語系(英文基準 + 繁中,自動偵測 + 可切換)
+//  i18n — 多語系(英文當 key + 繁中;沒選過語言一律中文,可切換)
+//  App 介面的原始碼是英文;介紹頁(#landingView)的原始碼是中文,用 data-i18n-key 標出英文 key。
 // ══════════════════════════════════════════
 const LANGS = ["en", "zh-TW"];
 let currentLang = "en";
@@ -4815,11 +4839,48 @@ const HTML_DICT = {
   "agree-terms": {
     "zh-TW": `我已閱讀並同意本站的 <a href="terms.html" target="_blank">使用者規範</a> 與 <a href="privacy.html" target="_blank">隱私權政策</a>。`
   },
+  // 介紹頁(ld-*)的中文寫在 index.html,這裡只放英文
   "ld-headline": {
-    "zh-TW": `找到跟你<em>閱讀同頻</em>的人`
+    "en": `Find readers who <em>read like you</em>`
   },
   "ld-compat-demo": {
-    "zh-TW": `<div class="cp-head"><span class="cp-title">與 阿哲 的閱讀相似度</span></div><div class="cp-facts"><div class="cp-row">${icon("library")}<span>共同讀過 12 本 — Circe、Project Hail Mary、Klara and the Sun…</span></div><div class="cp-row">${icon("target")}<span>評分一致度:<b>86%</b>(共 9 本都評過)</span></div><div class="cp-row">${icon("flame")}<span>你們都讀過冷門的:<b>Piranesi</b></span></div></div>`
+    "en": `<div class="cp-head"><span class="cp-title">Reading compatibility with Alex</span></div><div class="cp-facts"><div class="cp-row">${icon("library")}<span>12 books in common — Circe, Project Hail Mary, Klara and the Sun…</span></div><div class="cp-row">${icon("target")}<span>Rating agreement: <b>86%</b> (9 co-rated)</span></div><div class="cp-row">${icon("flame")}<span>You both read niche: <b>Piranesi</b></span></div></div>`
+  },
+  "ld-index": {
+    "en": `<h2 class="ld-section-title">Tools and guides</h2>
+    <div class="ld-index-grid">
+      <div class="ld-index-col">
+        <h3>Tools</h3>
+        <p>Use your Goodreads export. The file stays in your browser.</p>
+        <ul>
+          <li><a href="/en/tools/tbr-picker/">TBR picker</a></li>
+        </ul>
+      </div>
+      <div class="ld-index-col">
+        <h3>Guides</h3>
+        <p>How the score is calculated, and how to bring your books over.</p>
+        <ul>
+          <li><a href="/en/guide/compatibility/">How the compatibility score works</a></li>
+          <li><a href="/en/guide/goodreads-export/">Exporting from Goodreads</a></li>
+        </ul>
+      </div>
+      <div class="ld-index-col">
+        <h3>In Chinese</h3>
+        <p>Award winners and series in order, matched to their Taiwan editions.</p>
+        <ul>
+          <li><a href="/lists/" hreflang="zh-Hant">Award reading lists</a></li>
+          <li><a href="/series/" hreflang="zh-Hant">Series in order</a></li>
+        </ul>
+      </div>
+    </div>`
+  },
+  "ld-footer": {
+    "en": `<a href="/en/tools/tbr-picker/">TBR picker</a><span>·</span>
+      <a href="/en/guide/goodreads-export/">Goodreads export</a><span>·</span>
+      <a href="/en/guide/compatibility/">How compatibility works</a><span>·</span>
+      <a href="privacy.html" target="_blank">Privacy Policy</a><span>·</span>
+      <a href="terms.html" target="_blank">Terms of Service</a><span>·</span>
+      <a href="mailto:contact@concento.io">Contact</a>`
   },
   "cover-upload-browse": {
     "zh-TW": `拖放圖片到此,或 <label for="coverFileInput" class="upload-browse">點擊瀏覽</label>`
@@ -4849,10 +4910,17 @@ const HTML_DICT = {
   },
 };
 
-function detectLang() {
+// 開站用哪個語言:網址 ?lang=(要記住)> 存過的選擇 > 中文(不看瀏覽器語言,也不寫入,
+// 否則「View in English」提示下次就不見了)
+function initLang() {
+  const url = new URL(location.href), asked = url.searchParams.get("lang");
+  if (LANGS.includes(asked)) {
+    url.searchParams.delete("lang");   // 留著的話,切換語言後重新整理又會被拉回來
+    try { history.replaceState(history.state, "", url); } catch (_) {}
+    return setLang(asked);
+  }
   const saved = localStorage.getItem("lang");
-  if (saved && LANGS.includes(saved)) return saved;
-  return (navigator.language || "en").toLowerCase().startsWith("zh") ? "zh-TW" : "en";
+  setLang(LANGS.includes(saved) ? saved : "zh-TW", false);
 }
 
 // 取翻譯;vars 可帶 {n}、{name} 等變數
@@ -4921,11 +4989,11 @@ function syncGenreSelect(genre) {
 
 // 翻譯靜態 DOM(葉節點文字 + placeholder),跳過動態書格與使用者資料
 function translateStatic(lang) {
-  // 含 HTML 標籤的整塊內容
+  // 含 HTML 標籤的整塊內容:字典沒有這個語言 = 原始碼就是這個語言,用原文
   document.querySelectorAll("[data-i18n-html]").forEach(el => {
     const key = el.dataset.i18nHtml;
     if (!el.dataset.i18nOrig) el.dataset.i18nOrig = el.innerHTML;
-    el.innerHTML = (lang !== "en" && HTML_DICT[key] && HTML_DICT[key][lang]) ? HTML_DICT[key][lang] : el.dataset.i18nOrig;
+    el.innerHTML = (HTML_DICT[key] && HTML_DICT[key][lang]) || el.dataset.i18nOrig;
   });
   document.querySelectorAll("button, label, span, option, li, h1, h2, h3, p, div, a").forEach(el => {
     if (el.children.length) return;
@@ -4956,15 +5024,30 @@ function translateStatic(lang) {
   });
 }
 
-function setLang(lang) {
+// 首頁標題與描述:中文 = index.html 原文
+const metaDesc = document.querySelector('meta[name="description"]');
+const PAGE_META = {
+  "zh-TW": { title: document.title, desc: metaDesc.content },
+  "en": { title: "Concento — Track your books and compare reading taste",
+          desc: "Track your books, compare reading compatibility, and find readers whose taste matches yours. Free, in English and Traditional Chinese." },
+};
+
+// remember = 這是使用者自己選的 → 存起來,並收掉「View in English」提示
+function setLang(lang, remember = true) {
   currentLang = lang;
-  localStorage.setItem("lang", lang);
-  document.documentElement.lang = lang === "zh-TW" ? "zh-TW" : "en";
+  const root = document.documentElement;
+  if (remember) { localStorage.setItem("lang", lang); root.classList.remove("hint-en"); }
+  root.lang = lang === "zh-TW" ? "zh-TW" : "en";
+  document.title = PAGE_META[lang].title;
+  metaDesc.content = PAGE_META[lang].desc;
   translateStatic(lang);
+  root.classList.remove("wait-lang");
   const btn = document.getElementById("langToggle");
   if (btn) btn.textContent = lang === "en" ? "中" : "EN";
-  const ldBtn = document.getElementById("ldLangBtn");
-  if (ldBtn) ldBtn.textContent = lang === "en" ? "中" : "EN";
+  const ldBtn = document.getElementById("ldLangBtn");   // 真連結(爬蟲、關 JS、開新分頁都能用);一般點擊就地切換
+  ldBtn.textContent = lang === "en" ? "中文" : "English";
+  ldBtn.href = lang === "en" ? "/?lang=zh-TW" : "/en/";
+  ldBtn.lang = ldBtn.hreflang = lang === "en" ? "zh-Hant" : "en";
   // 重新渲染含動態文字的可見區塊
   try {
     if (window.__fbSetPlaceholders) window.__fbSetPlaceholders();   // 回饋框 placeholder 跟著語言
@@ -4984,10 +5067,16 @@ function setLang(lang) {
 
 document.getElementById("langToggle").addEventListener("click", () =>
   setLang(currentLang === "en" ? "zh-TW" : "en"));
-document.getElementById("ldLangBtn").addEventListener("click", () =>
-  setLang(currentLang === "en" ? "zh-TW" : "en"));
+document.getElementById("ldLangBtn").addEventListener("click", e => {
+  if (e.ctrlKey || e.metaKey || e.shiftKey) return;
+  e.preventDefault();
+  setLang(currentLang === "en" ? "zh-TW" : "en");
+});
+// ?. = 剛部署時,快取裡的舊 index.html 可能配到新 app.js(舊頁沒有這顆),不能讓整支程式停在這裡
+document.getElementById("ldKeepZh")?.addEventListener("click", () => setLang("zh-TW"));
 
-setLang(detectLang());
+initLang();
+window.__appReady = true;   // 給 index.html <head> 那段看:app.js 有跑起來,收起來的介紹頁由這裡負責解除
 
 // ══════════════════════════════════════════
 //  PHASE B-4a — 追蹤系統(單向)
