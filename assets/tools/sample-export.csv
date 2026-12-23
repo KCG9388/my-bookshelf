@@ -1,0 +1,27 @@
+Book Id,Title,Author,Author l-f,Additional Authors,ISBN,ISBN13,My Rating,Average Rating,Publisher,Binding,Number of Pages,Year Published,Original Publication Year,Date Read,Date Added,Bookshelves,Bookshelves with positions,Exclusive Shelf,My Review,Spoiler,Private Notes,Read Count,Owned Copies
+,Pride and Prejudice,Jane Austen,"Austen, Jane",,="0141439513",="9780141439518",5,0.00,Penguin Classics,Paperback,480,,1813,2026/02/14,2025/12/28,"favorites, classics",,read,,,,2,0
+,Jane Eyre,Charlotte Brontë,"Brontë, Charlotte",,="0141441143",="9780141441146",4,0.00,Penguin Classics,Paperback,532,,1847,2026/04/03,2026/03/01,classics,,read,,,,1,0
+,Wuthering Heights,Emily Brontë,"Brontë, Emily",,="0141439556",="9780141439556",3,0.00,Penguin Classics,Paperback,416,,1847,,2026/05/11,gothic,,read,,,,1,0
+,Great Expectations,Charles Dickens,"Dickens, Charles",,="0141439564",="9780141439563",4,0.00,Penguin Classics,Paperback,544,,1861,,2023/08/19,classics,,read,,,,1,0
+,Frankenstein,Mary Shelley,"Shelley, Mary",,="0141439475",="9780141439471",5,0.00,Penguin Classics,Paperback,352,,1818,2025/12/30,2025/12/01,gothic,,read,"Finished on the train.
+The letters at the start are easy to skip, but don't. ""Beware"" indeed.",,,1,0
+,Dracula,Bram Stoker,"Stoker, Bram",,="014143984X",="9780141439846",4,0.00,Penguin Classics,Paperback,512,,1897,2025/10/31,2026/10/20,gothic,,read,,,,1,0
+,Emma,Jane Austen,"Austen, Jane",,141439580,9.78014E+12,4,0.00,Penguin Classics,Paperback,512,,1815,2026/06/21,2026/05/30,classics,,read,,,,1,0
+,The Picture of Dorian Gray,Oscar Wilde,"Wilde, Oscar",,="0141439572",="9780141439570",5,0.00,Penguin Classics,Paperback,304,,1890,2026/07/09,2026/07/01,gothic,,read,,,,1,0
+,Crime and Punishment,Fyodor Dostoevsky,"Dostoevsky, Fyodor",,,9.78014E+12,4,0.00,Penguin Classics,Paperback,720,,1866,2026/08/28,2026/07/15,classics,,read,,,,1,0
+,A Tale of Two Cities,Charles Dickens,"Dickens, Charles",,="0141439602",="9780141439600",3,0.00,Penguin Classics,Paperback,544,,1859,2062/03/14,2026/03/02,classics,,read,,,,1,0
+,Les MisÃ©rables,Victor Hugo,"Hugo, Victor",,="",="",5,0.00,,,1232,,1862,2024/09/01,2024/01/05,classics,,read,,,,1,0
+,老殘遊記,劉鶚,劉鶚,,="",="",4,0.00,,,320,,1907,2026/09/15,2026/09/01,,,read,,,,1,0
+,Middlemarch,George Eliot,"Eliot, George",,="0141439548",="9780141439549",0,0.00,Penguin Classics,Paperback,880,,1872,,2026/11/02,"currently-reading, classics",,currently-reading,,,,1,0
+,"Moby-Dick; or, The Whale",Herman Melville,"Melville, Herman",,="0142437247",="9780142437247",0,0.00,Penguin Classics,Paperback,720,,1851,,2022/06/10,did-not-finish,,did-not-finish,,,,0,0
+,The Count of Monte Cristo,Alexandre Dumas,"Dumas, Alexandre",,="",="",0,0.00,,,1276,,1846,,2020/07/04,on-hold,,on-hold,,,,0,0
+,Sense and Sensibility,Jane Austen,"Austen, Jane",,="0141439661",="9780141439662",0,0.00,Penguin Classics,Paperback,409,,1811,,2021/04/18,"to-read, classics",,to-read,,,,0,0
+,Persuasion,Jane Austen,"Austen, Jane",,="0141439688",="9780141439686",0,0.00,Penguin Classics,Paperback,249,,1817,,2024/11/30,"to-read, classics",,to-read,,,,0,0
+,Oliver Twist,Charles Dickens,"Dickens, Charles",,="0141439742",="9780141439747",0,0.00,Penguin Classics,Paperback,608,,1838,,2020/01/12,"to-read, classics",,to-read,,,,0,0
+,The Time Machine,H.G. Wells,"Wells, H.G.",,="",="",0,0.00,,,128,,1895,,2026/08/08,"to-read, science-fiction",,to-read,,,,0,0
+,The War of the Worlds,H.G. Wells,"Wells, H.G.",,="",="",0,0.00,,,192,,1898,,2023/05/27,"to-read, science-fiction",,to-read,,,,0,0
+,The Strange Case of Dr. Jekyll and Mr. Hyde,Robert Louis Stevenson,"Stevenson, Robert Louis",,="",="",0,0.00,,,144,,1886,,2022/10/05,"to-read, gothic",,to-read,,,,0,0
+,Walden,Henry David Thoreau,"Thoreau, Henry David",,="",="",0,0.00,,,352,,1854,,2019/09/09,to-read,,to-read,,,,0,0
+,The Turn of the Screw,Henry James,"James, Henry",,="",="",0,0.00,,,,,1898,,2025/10/13,"to-read, gothic",,to-read,,,,0,0
+,紅樓夢,曹雪芹,曹雪芹,,="",="",0,0.00,,,1200,,1791,,2021/02/11,to-read,,to-read,,,,0,0
+,Twenty Thousand Leagues Under the Sea,Jules Verne,"Verne, Jules",,="",="",0,0.00,,,448,,1870,,2025/03/22,"to-read, science-fiction",,to-read,,,,0,0
