@@ -59,7 +59,20 @@
       "zh_status": "unknown",
       "zh": null,
       "notes": "",
-      "sources": ["https://example.com/book/3"]
+      "sources": ["https://example.com/book/3", "https://www.example.org/book/3", "https://example.com/book/3-2"]
+    },
+    {
+      "no": null,
+      "counted": false,
+      "extra_kind": "繪本",
+      "orig_year": 2005,
+      "orig_title": "えほんの示範",
+      "orig_author": "示範作者",
+      "form_note": "示範：出自這個系列的繪本，沒有系列編號（佔位文字）。",
+      "zh_status": "published",
+      "zh": { "title": "示範繪本", "author": "示範作者", "translator": null, "publisher": "示範出版社", "pub_date": null, "isbn13": null },
+      "notes": "",
+      "sources": ["https://example.com/book/5"]
     }
   ]
 }
