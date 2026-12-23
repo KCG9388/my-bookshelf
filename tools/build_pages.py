@@ -92,6 +92,38 @@ GUIDE_META = {
     "lead": "閱讀相似度怎麼算、Goodreads 的書怎麼搬過來，都寫在這裡。",
     "cta": "把讀過的書加進你的書架，看看誰跟你讀得最像。",
 }
+TBC = "待確認"
+# 出版社欄全站印同一個通稱。左:頁面印的(照書單已用的寫法);右:資料檔可以出現的其他寫法。不在表裡的寫法會中止,確認後再加。
+PUBLISHERS = {
+    "三采文化": ("三采",),
+    "印刻": (),
+    "台灣角川": (),
+    "圓神": (),
+    "大塊文化": (),
+    "大家出版": (),
+    "寂寞": (),
+    "尖端": (),
+    "悅知文化": (),
+    "新經典文化": (),
+    "春天出版": ("春天", "春天出版國際"),
+    "春山": (),
+    "時報": (),
+    "木馬文化": (),
+    "楓書坊": (),
+    "漫遊者文化": (),
+    "潮浪文化": (),
+    "獨步文化": (),
+    "皇冠": ("皇冠文化", "皇冠文化出版有限公司"),
+    "繆思": (),
+    "貓頭鷹": (),
+    "野人": (),
+    "鏡文學": (),
+    "高寶": (),
+    "麥田": (),
+}
+PUBLISHER_OF = {x: k for k, v in PUBLISHERS.items() for x in (k, *v)}
+# robots.txt 不准我們讀的網站,不能當書目出處
+BLOCKED_HOST = re.compile(r"(?:.+\.)?(?:isbn\.ncl\.edu\.tw|readmoo\.com|cna\.com\.tw|ctee\.com\.tw|kodansha\.co\.jp)|(?:www\.)?books\.com\.tw")
 ZH_NOTE = {"none": "截至更新日未查到繁體中文版", "unknown": "繁體中文版資料待確認"}
 
 warnings = []
@@ -592,12 +624,55 @@ def check_head(data, name):
     for s in data.get("sources") or []:
         if not http_url(val(s, "url")):
             warn(f"{name}:來源網址不是 http(s):{val(s, 'label')}")
-    for i, x in enumerate(data.get("notes") or [], 1):
+    check_notes(data.get("notes"), name)
+
+
+def check_notes(notes, name):
+    for i, x in enumerate(notes or [], 1):
         if not isinstance(x, dict) or not val(x, "text") or not has_url(x.get("sources")):
             sys.exit(f"錯誤:{name} 的 notes 第 {i} 則要有 text 和至少一個 sources 網址")
 
 
-def check_items(data, name, year_field="year"):
+def tidy(data, name):
+    """書單、系列檔檢查完再過這一關:停用來源與沒看過的出版社寫法會中止;出版社換成通稱。"""
+    bad, unknown = [], []
+
+    def walk(o, where):
+        if isinstance(o, list):
+            for i, x in enumerate(o, 1):
+                walk(x, f"{where} 第 {i} 筆")
+        elif isinstance(o, dict):
+            for k, v in o.items():
+                if k == "sources":
+                    urls = [val(s, "url") if isinstance(s, dict) else str(s) for s in v or []]
+                    bad.extend(f"{where or '頂層'}:{u}" for u in urls if BLOCKED_HOST.fullmatch((urlsplit(u).hostname or "").rstrip(".")))
+                else:
+                    walk(v, f"{where} {k}".strip())
+            zh = o.get("zh")
+            pub = val(zh, "publisher") if isinstance(zh, dict) else ""
+            if pub and not name.startswith("_"):   # 示範檔的出版社是假的,不查
+                if pub not in PUBLISHER_OF:
+                    unknown.append(f"{where}:{pub}")
+                elif PUBLISHER_OF[pub] != pub:
+                    warn(f"{name} {where}:出版社寫「{pub}」,頁面統一印「{PUBLISHER_OF[pub]}」")
+                    zh["publisher"] = PUBLISHER_OF[pub]
+    walk(data, "")
+    if bad:
+        stop(f"{name} 有 {len(bad)} 條出處是停用的網站(robots.txt 不准讀),請換掉:\n  " + "\n  ".join(bad))
+    if unknown:
+        stop(f"{name} 有出版社寫法不在通稱表(PUBLISHERS)裡:\n  " + "\n  ".join(unknown))
+
+
+def stop(msg):
+    sys.exit(f"錯誤:{msg}")
+
+
+ZH_FIELDS = ("title", "author", "translator", "publisher", "pub_date", "isbn13")
+
+
+def check_items(data, name, year_field="year", strict=False):
+    """strict(總覽頁的組):少欄位、少出處也直接停,不只提醒。zh 的單一欄位可以是空值(頁面印「待確認」),但不能整個都空。"""
+    miss_field = stop if strict else warn
     if not data.get("items"):
         sys.exit(f"錯誤:{name} 沒有 items")
     for i, it in enumerate(data["items"], 1):
@@ -605,40 +680,49 @@ def check_items(data, name, year_field="year"):
         st, zh = it.get("zh_status"), it.get("zh")
         if st not in ("published", "none", "unknown"):
             sys.exit(f"錯誤:{tag} 的 zh_status 是 {st!r}")
-        if st == "published" and not val(zh, "title"):
-            warn(f"{tag}:標成有繁中版,但沒有繁中書名")
         if st != "published" and zh:
-            warn(f"{tag}:標成 {st} 卻有 zh 資料(頁面不會顯示)")
+            miss_field(f"{tag}:標成 {st} 卻有 zh 資料(頁面不會顯示)")
         if not val(it, "orig_title"):
             if st != "published" or not val(zh, "title"):
                 sys.exit(f"錯誤:{tag} 原文書名與繁中書名都沒有")
             if not (data.get("original_zh") or it.get("original_zh")):   # 原本就是中文創作,沒有原文書名與譯者是正常的
-                warn(f"{tag}:沒有原文書名")
+                miss_field(f"{tag}:沒有原文書名")
         if not val(it, year_field):
-            warn(f"{tag}:沒有年份")
+            miss_field(f"{tag}:沒有年份")
         if st == "published":
-            zh_orig = data.get("original_zh") or it.get("original_zh")
-            need = ("author", "publisher", "pub_date", "isbn13") if zh_orig else ("author", "translator", "publisher", "pub_date", "isbn13")
-            miss = [k for k in need if not val(zh, k)]
-            if miss:
-                warn(f"{tag}:繁中版缺 {'、'.join(miss)}")
+            if data.get("original_zh"):   # 原本就是中文創作,沒有譯者;頁面靠這個欄位判斷要不要印「待確認」
+                it["original_zh"] = True
+            need = [k for k in ZH_FIELDS if k != "translator" or not it.get("original_zh")]
+            if not any(val(zh, k) for k in need):
+                stop(f"{tag}:標成有繁中版,zh 卻是空的(整本查不清楚請改標 unknown)")
+            gone, empty = [k for k in need if k not in zh], [k for k in need if k in zh and not val(zh, k)]
+            if gone:
+                miss_field(f"{tag}:zh 沒有 {'、'.join(gone)} 欄位(查不到的要留著欄位、值填 null)")
+            if empty:
+                warn(f"{tag}:zh 的 {'、'.join(empty)} 是空的,頁面印「{TBC}」")
             isbn = val(zh, "isbn13").replace("-", "")
             if isbn and not isbn13_ok(isbn):
                 sys.exit(f"錯誤:{tag} 的 ISBN 不對(要 978 或 979 開頭、13 碼、檢查碼正確):{isbn}")
-        if not it.get("sources"):
-            warn(f"{tag}:沒有資料來源")
+        if not (has_url(it.get("sources")) if strict else it.get("sources")):
+            miss_field(f"{tag}:沒有資料來源")
 
 
 def has_url(sources):
     return any(http_url(str(u)) for u in sources or [])
 
 
-def src_links(sources):
-    out = []
-    for u in sources or []:
-        if http_url(str(u)):
-            host = re.sub(r"^www\.", "", urlsplit(u).netloc)
-            out.append(f'<a href="{esc(u)}" rel="noopener">{esc(host)}</a>')
+def src_links(sources, group=False):
+    """group(系列頁、總覽頁):同一段出處裡,同一個網站出現兩次以上就改成編號連結;一條都不併掉,順序照資料檔。"""
+    urls = [str(u) for u in sources or [] if http_url(str(u))]
+    hosts = [re.sub(r"^www\.", "", urlsplit(u).netloc) for u in urls]
+    out, last, seen = [], None, {}
+    for u, h in zip(urls, hosts):
+        if group and hosts.count(h) > 1:
+            seen[h] = seen.get(h, 0) + 1
+            out.append(("" if h == last else f"{esc(h)} ") + f'<a href="{esc(u)}" rel="noopener" aria-label="{esc(h)} 第 {seen[h]} 個出處">{seen[h]}</a>')
+        else:
+            out.append(f'<a href="{esc(u)}" rel="noopener">{esc(h)}</a>')
+        last = h
     return "、".join(out)
 
 
@@ -647,8 +731,8 @@ def year_key(it):
     return -int(m[0]) if m else 1
 
 
-def item_html(it, labels=None, when=None, anchor="", orig_lang=""):
-    """when / anchor / orig_lang 只有系列頁會給:第幾部與初版年、頁內連結的 id、原文書名的語言代碼。"""
+def item_html(it, labels=None, when=None, anchor="", orig_lang="", group_src=False):
+    """when 之後的只有系列頁、總覽頁會給:第幾部與初版年、頁內連結的 id、原文書名的語言代碼、同網站的出處合併。"""
     labels = labels or {}
     st = it["zh_status"]
     zh = (it.get("zh") or {}) if st == "published" else {}
@@ -664,19 +748,19 @@ def item_html(it, labels=None, when=None, anchor="", orig_lang=""):
     year, award = val(it, "year"), val(it, "award_note")
     ol = f' lang="{orig_lang}"' if orig_lang else ""
     when = when or (f'<span class="bk-year">{esc(year)}</span>' if year else "") + (f'<span class="bk-award">{esc(award)}</span>' if award else "")
-    rows = []
+    rows, tbc = [], lambda k: esc(val(zh, k)) or (TBC if zh else "")   # 有中文版但這一欄沒查到:印「待確認」
+    if zh and not val(zh, "title"):
+        rows.append(("中文書名", TBC))
+    if zh and not val(zh, "author"):
+        rows.append(("中文作者名", TBC))
     if title != orig and orig:
         rows.append((val(it, "orig_title_label") or labels.get("orig_title") or "原文書名", esc(orig), ol))
     if author != orig_author and orig_author:
         rows.append((val(it, "orig_author_label") or labels.get("orig_author") or "原文作者", esc(orig_author), ol))
-    if val(zh, "translator"):
-        rows.append(("譯者", esc(val(zh, "translator"))))
-    if val(zh, "publisher"):
-        rows.append(("出版社", esc(val(zh, "publisher"))))
-    if val(zh, "pub_date"):   # 只印年:各來源的月份常差一個月,年是對得起來的
-        rows.append(("出版年", esc(val(zh, "pub_date")[:4])))
-    if val(zh, "isbn13"):
-        rows.append(("ISBN", esc(val(zh, "isbn13"))))
+    if tbc("translator") and (val(zh, "translator") or not it.get("original_zh")):
+        rows.append(("譯者", tbc("translator")))
+    if zh:
+        rows += [("出版社", tbc("publisher")), ("出版年", tbc("pub_date")[:4]), ("ISBN", tbc("isbn13"))]   # 年只印年:各來源的月份常差一個月
     small = " is-small" if re.search(r"[A-Za-z\u00c0-\u024f]{10,}", title) else ""   # 長單字縮小,免得從中間斷開
     anchor = f' id="{anchor}"' if anchor else ""
     out = [f'<li class="bk bk-{st}"{anchor}>',
@@ -696,7 +780,7 @@ def item_html(it, labels=None, when=None, anchor="", orig_lang=""):
     for k in ("form_note", "notes"):
         if val(it, k):
             out.append(f'    <p class="bk-note">{esc(val(it, k))}</p>')
-    links = src_links(it.get("sources"))
+    links = src_links(it.get("sources"), group_src)
     if links:
         out.append(f'    <p class="bk-src">出處：{links}</p>')
     out += ["  </div>", "</li>"]
@@ -721,7 +805,7 @@ def item_ld(it, pos, shared_isbn=()):
     # 兩本書共用一個套書 ISBN 時,結構化資料不寫 isbn(一個 ISBN 不能代表兩本不同的書)
     if val(zh, "isbn13") and val(zh, "isbn13") not in shared_isbn:
         book["isbn"] = val(zh, "isbn13").replace("-", "")
-    if zh:
+    if val(zh, "title"):
         book["inLanguage"] = "zh-Hant"
     return {"@type": "ListItem", "position": pos, "item": book}
 
@@ -800,6 +884,7 @@ def load_lists(demo):
         data = json.loads(read(f))
         check_head(data, f.name)
         check_items(data, f.name)
+        tidy(data, f.name)
         if data["slug"] in seen:
             sys.exit(f"錯誤:slug 重複:{data['slug']}")
         seen.add(data["slug"])
@@ -828,10 +913,40 @@ KANA = re.compile(r"[\u3041-\u309f\u30a1-\u30fa]")
 CJK = re.compile(r"[\u3041-\u30ff\u3400-\u9fff]")
 
 
-def orig_langs(items):
-    """{no: "ja" 或 ""}。書名只有漢字時看不出是日文,所以有一本出現假名,整個系列的漢字書名都當日文。"""
-    ja = any(KANA.search(val(it, "orig_title")) for it in items)
-    return {it["no"]: "ja" if ja and CJK.search(val(it, "orig_title")) else "" for it in items}
+def has_kana(items):
+    return any(KANA.search(val(it, "orig_title")) for it in items)
+
+
+def orig_langs(items, ja=None):
+    """{錨點: "ja" 或 ""}。書名只有漢字時看不出是日文,所以有一本出現假名,整個系列的漢字書名都當日文。"""
+    ja = has_kana(items) if ja is None else ja
+    return {it["_id"]: "ja" if ja and CJK.search(val(it, "orig_title")) else "" for it in items}
+
+
+def counted(it):
+    return it.get("counted") is not False
+
+
+def in_order(items):
+    """頁面上的順序:照 no;不計入部數的排在後面(照資料檔順序)。順便給每一筆頁內錨點用的代號 _id。"""
+    main = sorted((it for it in items if counted(it)), key=lambda it: it["no"])
+    extra = [it for it in items if not counted(it)]
+    for it in main:
+        it["_id"] = str(it["no"])
+    for i, it in enumerate(extra, 1):
+        it["_id"] = f"extra-{i}"
+    return main + extra
+
+
+def extra_text(items):
+    """「另有繪本 1 本」;沒有不計數的就回空字串。"""
+    kinds = [val(it, "extra_kind") for it in items if not counted(it)]
+    return "另有" + "、".join(f"{k} {kinds.count(k)} 本" for k in dict.fromkeys(kinds)) if kinds else ""
+
+
+def group_items(g):
+    """總覽的一組裡的書目物件(格式同系列頁的 items);只列書名字串的組回空清單。"""
+    return [x for x in g.get("titles") or [] if isinstance(x, dict)]
 
 
 def check_series(data, name):
@@ -840,135 +955,261 @@ def check_series(data, name):
     if kind not in ("series", "hub"):
         sys.exit(f"錯誤:{name} 的 kind 要是 series 或 hub,現在是 {kind!r}")
     check_head(data, name)
-    if kind == "hub":
-        if not data.get("groups"):
-            sys.exit(f"錯誤:{name} 沒有 groups")
-        if data.get("items"):
-            warn(f"{name}:總覽只顯示 groups,items 不會出現在頁面上")
-        for i, g in enumerate(data["groups"], 1):
-            tag = f"{name} 第 {i} 組"
-            if not val(g, "name") or type(g.get("count")) is not int or g["count"] < 1:
-                sys.exit(f"錯誤:{tag} 要有 name 和整數 count")
-            titles = g.get("titles") or []
-            if not val(g, "path") and not titles:
-                sys.exit(f"錯誤:{tag} 要有 path 或 titles")
-            if any(not isinstance(x, str) or not x.strip() for x in titles):
-                sys.exit(f"錯誤:{tag} 的 titles 要是書名字串的清單")
-            if titles and len(titles) != g["count"]:
-                sys.exit(f"錯誤:{tag} 的 count 是 {g['count']},titles 卻有 {len(titles)} 個")
+    if kind == "series":
+        if not val(data, "order_basis"):
+            sys.exit(f"錯誤:{name} 缺 order_basis")
+        check_items(data, name, "orig_year")
+        check_nos(data["items"], name)
         return
-    if not val(data, "order_basis"):
-        sys.exit(f"錯誤:{name} 缺 order_basis")
-    check_items(data, name, "orig_year")
-    nos = [it.get("no") for it in data["items"]]
+    if not data.get("groups"):
+        sys.exit(f"錯誤:{name} 沒有 groups")
+    if data.get("items"):
+        warn(f"{name}:總覽只顯示 groups,items 不會出現在頁面上")
+    ids = set()
+    for i, g in enumerate(data["groups"], 1):
+        tag = f"{name} 第 {i} 組"
+        if not val(g, "name"):
+            stop(f"{tag} 要有 name")
+        gid = val(g, "id")
+        if not re.fullmatch(r"[a-z][a-z0-9]*(?:-[a-z0-9]+)*", gid):
+            stop(f"{tag} 要有 id(頁內錨點,英文小寫開頭,只能用小寫英數與連字號),現在是 {gid!r}")
+        if gid in ids:
+            stop(f"{tag} 的 id「{gid}」跟前面的組重複")
+        ids.add(gid)
+        titles = g.get("titles") or []
+        if not isinstance(titles, list):
+            stop(f"{tag} 的 titles 要是清單")
+        if bool(val(g, "path")) == bool(titles):
+            stop(f"{tag} 的 path(書目在分頁)和 titles(書目在這一頁)要有一個,而且只能有一個")
+        if titles and g.get("notes"):
+            check_notes(g["notes"], tag)
+        elif g.get("notes"):
+            stop(f"{tag} 只在一覽表出現一列,notes 沒有地方印,請寫到分頁的資料檔")
+        if group_items(g):
+            if len(group_items(g)) != len(titles):
+                stop(f"{tag} 的 titles 不能混用書名字串和書目物件")
+            check_items({**data, "items": titles}, tag, "orig_year", strict=True)
+            check_nos(titles, tag)
+        elif any(not isinstance(x, str) or not x.strip() for x in titles):
+            stop(f"{tag} 的 titles 要是書名字串或書目物件的清單")
+
+
+def check_nos(items, name):
+    for i, it in enumerate(items, 1):
+        tag = f"{name} 第 {i} 筆"
+        if not isinstance(it.get("counted", True), bool):
+            stop(f"{tag} 的 counted 只能是 true 或 false,現在是 {it['counted']!r}")
+        if counted(it) and val(it, "extra_kind"):
+            stop(f"{tag} 有 extra_kind,卻沒有寫 counted: false")
+        if not counted(it):
+            if it.get("no") is not None:
+                stop(f"{tag} 不計入部數,no 要是 null,現在是 {it['no']!r}")
+            for k in ("form_note", "extra_kind"):
+                if not val(it, k):
+                    stop(f"{tag} 不計入部數,一定要有 {k}")
+        if val(it, "form_note") and not has_url(it.get("sources")):
+            stop(f"{tag} 有 form_note,卻沒有出處網址")
+    nos = [it.get("no") for it in items if counted(it)]
+    if not nos:
+        stop(f"{name} 沒有任何一筆計入部數")
     if any(type(x) is not int for x in nos) or len(set(nos)) != len(nos):
         sys.exit(f"錯誤:{name} 每一筆都要有整數 no,而且不能重複")
     if sorted(nos) != list(range(1, len(nos) + 1)):
         warn(f"{name}:no 不是從 1 連續編到 {len(nos)}")
-    for it in data["items"]:
-        if val(it, "form_note") and not has_url(it.get("sources")):
-            sys.exit(f"錯誤:{name} 第 {it['no']} 部有 form_note,卻沒有出處網址")
 
 
-def series_answer(data, items):
-    """頁首那句直接回答:數字全部由資料算,資料檔不寫。"""
-    n, count = len(items), zh_count(items)
+def tally(items):
+    items = [it for it in items if counted(it)]
     gone = sum(bool((it.get("zh") or {}).get("out_of_print")) for it in items if it["zh_status"] == "published")
-    basis = re.sub(r"^[照依按]", "", val(data, "order_basis"))
-    if count["published"] == n:
+    return {"n": len(items), "gone": gone, **zh_count(items)}
+
+
+def zh_sentence(c):
+    """「其中幾部有繁體中文版、幾部未查到」,數字由 tally 算。"""
+    if c["published"] == c["n"]:
         tail = "全部都有繁體中文版"
-    elif count["published"]:
-        tail = f"其中 {count['published']} 部有繁體中文版"
+    elif c["published"]:
+        tail = f"其中 {c['published']} 部有繁體中文版"
     else:
         tail = "目前沒有查到繁體中文版"
-    out = f"照{basis}，共 {n} 部，{tail}{f'（{gone} 部已絕版）' if gone else ''}。"
-    rest = [f"{count[k]} 部{label}" for k, label in (("none", "未查到"), ("unknown", "待確認")) if count[k]]
-    if rest and count["published"]:
+    gone = f"（{c['gone']} 部已絕版）" if c["gone"] else ""
+    out = f"{tail}{gone}。"
+    rest = [f"{c[k]} 部{label}" for k, label in (("none", "未查到"), ("unknown", "待確認")) if c[k]]
+    if rest and c["published"]:
         out += f"另有 {'、'.join(rest)}。"
     return out
 
 
-def notes_html(data):
+def series_answer(data, items):
+    """頁首那句直接回答:數字全部由資料算,資料檔不寫。"""
+    basis = re.sub(r"^[照依按]", "", val(data, "order_basis"))
+    c, extra = tally(items), extra_text(items)
+    return f"照{basis}，共 {c['n']} 部，{zh_sentence(c)}" + (f"{extra}，不計入部數。" if extra else "")
+
+
+def hub_answer(rows):
+    """rows 是 fill_hub 算好的各組;只列書名字串的組不知道有沒有中文版,不能算進「其中」。"""
+    total, known = sum(r["n"] for r in rows), [r["tally"] for r in rows if r["tally"]]
+    n, published = sum(c["n"] for c in known), sum(c["published"] for c in known)
+    out = f"收錄 {len(rows)} 個系列、共 {total} 部"
+    if n != total:
+        return out + (f"；列出書目的 {n} 部中，{published} 部有繁體中文版。" if known else "。")
+    return f"{out}，" + ("全部都有繁體中文版。" if published == n else f"其中 {published} 部有繁體中文版。")
+
+
+def notes_list(notes, group_src=False):
+    return ["<ul>", *[f'<li>{esc(val(x, "text"))}<span class="bk-src">出處：{src_links(x["sources"], group_src)}</span></li>' for x in notes], "</ul>"]
+
+
+def notes_html(data, group_src=False):
     """書單頁、系列頁共用:頂層 notes([{text, sources}]),小標讀 notes_title。沒有 notes 就不印。"""
-    rows = [f'<li>{esc(val(x, "text"))}<span class="bk-src">出處：{src_links(x["sources"])}</span></li>' for x in data.get("notes") or []]
-    return ['<section class="extra" aria-labelledby="extra-h">', f'<h2 id="extra-h">{esc(val(data, "notes_title") or "補充")}</h2>', "<ul>", *rows, "</ul>", "</section>"] if rows else []
+    if not data.get("notes"):
+        return []
+    return ['<section class="extra" aria-labelledby="extra-h">', f'<h2 id="extra-h">{esc(val(data, "notes_title") or "補充")}</h2>',
+            *notes_list(data["notes"], group_src), "</section>"]
 
 
-def order_table(items, langs):
-    """一眼看完整個順序的小表;書名連到下面那一部的詳細資料。"""
+def order_table(items, langs, prefix="no-"):
+    """一眼看完整個順序的小表;書名連到下面那一部的詳細資料。不計入部數的順序欄印「—」。"""
     rows = []
     for it in items:
         zh = (it.get("zh") or {}) if it["zh_status"] == "published" else {}
-        title, la = (val(zh, "title"), "") if val(zh, "title") else (val(it, "orig_title"), ' lang="ja"' if langs[it["no"]] else "")
-        ed = {"none": "未查到", "unknown": "待確認"}.get(it["zh_status"]) or "・".join(
-            x for x in (val(zh, "publisher"), val(zh, "pub_date")[:4]) if x) or "有"
+        title, la = (val(zh, "title"), "") if val(zh, "title") else (val(it, "orig_title"), ' lang="ja"' if langs[it["_id"]] else "")
+        pub, year = val(zh, "publisher"), val(zh, "pub_date")[:4]
+        ed = {"none": "未查到", "unknown": "待確認"}.get(it["zh_status"]) or (
+            f'{pub or "出版社待確認"}・{year or "年份待確認"}' if pub or year else "有，出版資料待確認")
         if zh.get("out_of_print"):
             ed += "（已絕版）"
-        rows.append(f'<tr><td>{it["no"]}</td><th scope="row"><a href="#no-{it["no"]}"{la}>{esc(title)}</a></th>'
+        rows.append(f'<tr><td>{it["no"] if counted(it) else "—"}</td><th scope="row"><a href="#{prefix}{it["_id"]}"{la}>{esc(title)}</a></th>'
                     f'<td>{esc(val(it, "orig_year"))}</td><td>{esc(ed)}</td></tr>')
     return ['<div class="table-wrap order-table">', "<table>",
             '<thead><tr><th scope="col">順序</th><th scope="col">書名</th><th scope="col">原文初版</th><th scope="col">台灣版本</th></tr></thead>',
             "<tbody>", *rows, "</tbody>", "</table>", "</div>"]
 
 
+def book_rows(items, labels, langs, prefix="no-"):
+    out = []
+    for it in items:
+        y = val(it, "orig_year")
+        rank = f'順序 {it["no"]}' if counted(it) else f'{esc(val(it, "extra_kind"))}（不計入部數）'
+        when = f'<span class="bk-year">{rank}</span>' + (f'<span class="bk-award">原文初版 {esc(y)}</span>' if y else "")
+        out.append(item_html(it, labels, when, f'{prefix}{it["_id"]}', langs[it["_id"]], group_src=True))
+    return out
+
+
+def check_links(page, blocks):
+    """每部書、每則補充說明印出來的出處連結,要跟資料檔的 sources 一條不差、順序也一樣。blocks 照頁面順序給。"""
+    want = [[str(u) for u in b.get("sources") or []] for b in blocks if b.get("sources")]
+    got = [[html.unescape(u) for u in re.findall(r'<a href="([^"]*)"', x)]
+           for x in re.findall(r'class="bk-src">出處：(.*?)</(?:p|span)>', page.body)]
+    if want != got:
+        bad = next((i for i, (w, g) in enumerate(zip(want, got), 1) if w != g), min(len(want), len(got)) + 1)
+        stop(f"/{page.path}/ 的出處連結跟資料檔對不上(資料檔 {sum(map(len, want))} 條,頁面 {sum(map(len, got))} 條;從第 {bad} 段出處開始不同)")
+
+
 def series_page(data):
     is_hub, title = data["kind"] == "hub", data["title"]
-    items = [] if is_hub else sorted(data["items"], key=lambda it: it["no"])
-    n = len(data["groups"]) if is_hub else len(items)
-    unit = f"共 {n} 個系列" if is_hub else f"共 {n} 部"
+    items = [] if is_hub else in_order(data["items"])
+    main = [it for it in items if counted(it)]
+    unit = "<!--unit-->" if is_hub else f"共 {len(main)} 部"
     page = Page(f"series/{data['slug']}", full_title(title), data["description"], title, "", f"系列・{unit}", data["updated"],
                 crumbs=[("首頁", "/"), ("系列", "/series/"), (title, None)], cls="page-list", pv="series", related=data.get("related") or [])
-    page.unit = unit
+    page.unit, page.count = unit, len(main)
     h1 = "".join(f"<span>{esc(p)}</span>" for p in re.findall(r"[^\uff1a\uff1f\uff08]+[\uff1a\uff1f]?|\uff08[^\uff09]*\uff09?", title))
-    answer = (f"這裡整理了 {n} 個系列，合計 {sum(g['count'] for g in data['groups'])} 部。" if is_hub else series_answer(data, items))
+    answer = "<!--answer-->" if is_hub else esc(series_answer(data, items))
     order = f'<p>排序：{esc(val(data, "order_basis"))}</p>' if val(data, "order_basis") else ""
-    parts = ['<div class="list-head">', f"<h1>{h1}</h1>", f'<p class="answer">{esc(answer)}</p>',
-             *[f'<p class="intro">{p}</p>' for p in intro_paras(data)], "</div>"]
+    intro = [f'<p class="intro">{p}</p>' for p in intro_paras(data)]
+    parts = ['<div class="list-head">', f"<h1>{h1}</h1>", f'<p class="answer">{answer}</p>']
+    # 總覽:一覽表緊接在直接回答後面,第一個畫面就看得到
+    parts += ["</div>", "<!--overview-->", '<div class="list-head">', *intro] if is_hub else [*intro, "</div>"]
     scope = ['<section class="criteria" aria-labelledby="criteria-h">', '<h2 id="criteria-h">收錄範圍</h2>',
              f'<p>{esc(data["criteria"])}</p>', *([order] if order else []),
              f'<p class="criteria-meta"><span>更新日期 <time datetime="{data["updated"]}">{zh_date(data["updated"])}</time></span>'
              f"<span>{unit}</span></p>", "</section>"]
     if is_hub:
-        page.groups = data["groups"]   # 連結要等全部頁面都載入才知道存不存在,見 fill_hub
-        parts += [*scope, '<section aria-labelledby="books-h">', '<h2 id="books-h" class="books-h">各系列</h2>',
-                  "<!--groups-->", "</section>"]
-        page.ld = []
+        page.data = data   # 連結與部數要等全部系列頁都載入才知道,見 fill_hub
+        parts += [*scope, "</div>", "<!--groups-->"]
     else:
         langs = orig_langs(items)
         parts += [*order_table(items, langs), *scope,
                   '<section aria-labelledby="books-h">', '<h2 id="books-h" class="books-h">各部書目</h2>', '<ol class="books">']
-        for it in items:
-            y = val(it, "orig_year")
-            when = f'<span class="bk-year">第 {it["no"]} 部</span>' + (f'<span class="bk-award">原文初版 {esc(y)}</span>' if y else "")
-            parts.append(item_html(it, data.get("labels"), when, f'no-{it["no"]}', langs[it["no"]]))
-        parts += ["</ol>", "</section>"]
+        parts += [*book_rows(items, data.get("labels"), langs), "</ol>", "</section>"]
+        page.tally = tally(items)
         shared = shared_isbns(items)
         page.ld = [{"@context": "https://schema.org", "@type": "ItemList", "name": title, "description": data["description"],
-                    "url": page.url, "numberOfItems": n, "itemListOrder": "https://schema.org/ItemListOrderAscending",
-                    "itemListElement": [item_ld(it, it["no"], shared) for it in items]}]
-    parts += [*notes_html(data), *sources_html(data), cta_block(LIST_CTA)]
-    page.body, page.count = "\n".join(parts), n
+                    "url": page.url, "numberOfItems": len(main), "itemListOrder": "https://schema.org/ItemListOrderAscending",
+                    "itemListElement": [item_ld(it, it["no"], shared) for it in main]}]
+    page.body = "\n".join([*parts, *notes_html(data, group_src=True), *sources_html(data), cta_block(LIST_CTA)])
+    if not is_hub:
+        check_links(page, [*items, *(data.get("notes") or [])])
     return page
 
 
-def fill_hub(page, by_path):
-    """總覽裡每一組:有專頁就連過去,沒有就直接列書名。"""
-    rows, ld = [], []
-    for i, g in enumerate(page.groups, 1):
-        path, name = norm_path(val(g, "path")), esc(g["name"])
+def fill_hub(page, series):
+    """總覽:有分頁的系列只在一覽表出現、連過去;其他系列的書目直接列在這一頁。部數全部用算的。"""
+    data, by_path, rows = page.data, {p.path: p for p in series}, []
+    for g in data["groups"]:
+        items, path = in_order(group_items(g)), norm_path(val(g, "path"))
         target = by_path.get(path) if path else None
         if path and not target:
-            warn(f"/{page.path}/:「{g['name']}」的 {g['path']} 沒有產出,先不連")
-        if target and target.pv == "series" and not hasattr(target, "groups") and target.count != g["count"]:
-            sys.exit(f"錯誤:/{page.path}/ 寫「{g['name']}」{g['count']} 部,但 /{path}/ 有 {target.count} 部")
-        titles = "".join(f"<li>{esc(x)}</li>" for x in g.get("titles") or [])
-        rows.append(f'<li><h3>{f"""<a href="/{path}/">{name}</a>""" if target else name}</h3><p>共 {g["count"]} 部</p>'
-                    + (f"<ol>{titles}</ol>" if titles else "") + "</li>")
-        ld.append({"@type": "ListItem", "position": i, "item": {"@type": "BookSeries", "name": g["name"],
-                                                                **({"url": target.url} if target else {})}})
-    page.body = page.body.replace("<!--groups-->", '<ul class="toc groups">\n' + "\n".join(rows) + "\n</ul>")
+            warn(f"/{page.path}/:「{g['name']}」的 {g['path']} 沒有產出,先不列(個數與部數也不算它)")
+            continue
+        if target and not hasattr(target, "tally"):
+            stop(f"/{page.path}/「{g['name']}」的 path 要指向單一系列的頁,/{path}/ 不是")
+        c = target.tally if target else tally(items) if items else None
+        n = c["n"] if c else len(g["titles"])
+        if g.get("count") is not None and g["count"] != n:
+            stop(f"/{page.path}/「{g['name']}」的 count 寫 {g['count']},算出來是 {n} 部")
+        rows.append({"g": g, "id": val(g, "id"), "name": esc(g["name"]), "items": items, "target": target, "tally": c, "n": n})
+    if not rows:
+        stop(f"/{page.path}/ 沒有任何一個系列可以列")
+    books = [it for r in rows for it in r["items"]]
+    page.count, page.unit = len(rows), f"收錄 {len(rows)} 個系列"
+    page.og_sub = page.og_sub.replace("<!--unit-->", page.unit)
+    for mark, text in (("unit", page.unit), ("answer", esc(hub_answer(rows))), ("overview", "\n".join(hub_overview(rows))),
+                       ("groups", "\n".join(hub_groups(rows, data.get("labels"), has_kana(books))))):
+        page.body = page.body.replace(f"<!--{mark}-->" + ("" if text else "\n"), text)
+    shared, ld = shared_isbns(books), []
+    for i, r in enumerate(rows, 1):
+        item = {"@type": "BookSeries", "name": r["g"]["name"], **({"url": r["target"].url} if r["target"] else {})}
+        if r["items"]:
+            item["hasPart"] = [{**item_ld(it, it["no"], shared)["item"], "position": it["no"]} for it in r["items"] if counted(it)]
+        ld.append({"@type": "ListItem", "position": i, "item": item})
     page.ld = [{"@context": "https://schema.org", "@type": "ItemList", "name": page.h1, "description": page.description,
-                "url": page.url, "numberOfItems": len(rows), "itemListElement": ld}]
+                "url": page.url, "numberOfItems": len(ld), "itemListElement": ld}]
+    check_links(page, [b for r in rows for b in [*(r["g"].get("notes") or []), *r["items"]]] + (data.get("notes") or []))
+
+
+def hub_overview(rows):
+    """各系列一覽。有分頁的連到分頁(錨點放在這一列),其他的連到頁內那一段。"""
+    out = []
+    for r in rows:
+        at, href = (f' id="{r["id"]}"', f'/{r["target"].path}/') if r["target"] else ("", f'#{r["id"]}')
+        zh = f'{r["tally"]["published"]}&nbsp;部' if r["tally"] else "未列"
+        out.append(f'<tr{at}><th scope="row"><a href="{href}">{r["name"]}</a></th><td>{r["n"]}&nbsp;部</td><td>{zh}</td></tr>')
+    return ['<h2 id="overview-h" class="books-h" style="margin-top:32px">各系列一覽</h2>',
+            '<div class="table-wrap order-table" style="margin-top:8px">', '<table aria-labelledby="overview-h">',
+            '<thead><tr><th scope="col">系列</th><th scope="col">部數</th><th scope="col">繁體中文版</th></tr></thead>',
+            "<tbody>", *out, "</tbody>", "</table>", "</div>"]
+
+
+def hub_groups(rows, labels, ja):
+    """沒有分頁的系列各一段:順序表、這一組的補充說明、各部書目。樣式沿用系列頁的,pages.css 沒有為總覽加東西。"""
+    out = []
+    for r in rows:
+        if r["target"]:
+            continue
+        g, items, extra = r["g"], r["items"], extra_text(r["items"])
+        out += [f'<section aria-labelledby="{r["id"]}">',
+                f'<h2 id="{r["id"]}" class="books-h">{r["name"]}・{r["n"]} 部{"，" + extra if extra else ""}</h2>']
+        langs, prefix = orig_langs(items, ja), f'{r["id"]}-no-'
+        out += order_table(items, langs, prefix) if items else ['<div class="prose"><ol>', *[f"<li>{esc(x)}</li>" for x in g["titles"]], "</ol></div>"]
+        if g.get("notes"):
+            out += ['<div class="extra" style="max-width:720px;padding-top:0;border-top:0">', *notes_list(g["notes"], group_src=True), "</div>"]
+        if items:
+            out += ['<ol class="books" style="margin-top:32px">', *book_rows(items, labels, langs, prefix), "</ol>"]
+        out.append("</section>")
+    return out
 
 
 def load_series(demo):
@@ -976,10 +1217,14 @@ def load_series(demo):
     for f in content_files("series", "*.json", demo):
         data = json.loads(read(f))
         check_series(data, f.name)
+        tidy(data, f.name)
         if data["slug"] in seen:
             sys.exit(f"錯誤:slug 重複:{data['slug']}")
         seen.add(data["slug"])
         out.append(series_page(data))
+    for p in out:
+        if hasattr(p, "data"):
+            fill_hub(p, out)
     return sorted(out, key=lambda p: (p.lastmod, p.path), reverse=True)
 
 
@@ -1118,6 +1363,12 @@ def check_html(page, text):
         for x in attr.split():
             if re.search(r"(?:^|[-_])(?:ads?|social|banner|sponsor)(?:$|[-_])", x, re.I):
                 sys.exit(f"錯誤:/{page.path}/ 的 class / id「{x}」會被廣告攔截器藏掉,請改名")
+    ids = re.findall(r'\sid="([^"]*)"', text)
+    for x in {x for x in ids if ids.count(x) > 1}:
+        stop(f"/{page.path}/ 的 id「{x}」重複")
+    for x in re.findall(r'\shref="#([^"]+)"', text):
+        if x not in ids:
+            stop(f"/{page.path}/ 有連到 #{x} 的連結,頁面上卻沒有這個 id")
 
 
 def main():
@@ -1149,9 +1400,6 @@ def main():
         if out == ROOT:
             sys.exit("錯誤:" + msg)
         warn(msg)
-    for p in series:
-        if hasattr(p, "groups"):
-            fill_hub(p, by_path)
     ctx = {"pages": pages, "by_path": by_path, "index_html": read(ROOT / "index.html"), "paper": re.search(r"--paper: (#\w+);", css)[1],
            "css_v": hashlib.sha256(css.encode("utf-8")).hexdigest()[:8],
            "track_v": hashlib.sha256(read(ROOT / "track.js").encode("utf-8")).hexdigest()[:8]}
