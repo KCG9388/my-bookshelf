@@ -21,8 +21,9 @@
 
 <h2>介面有沒有中文</h2>
 <ul>
-  <li><strong>網站：英文。</strong>Goodreads 交給紐約州檢察長的 <a href="https://ag.ny.gov/sites/default/files/social-media-policy-report/2025-q4-amazon.com-inc-policy_0.pdf" rel="noopener">2025 年第 4 季報告</a>寫，網站功能只提供英文。我們把偏好語言設成繁體中文，打開一本書的頁面，選單和按鈕還是英文。搜尋結果裡也有網址帶 zh-TW 的 Goodreads 頁面，我們沒有打開，不知道畫面是不是中文。</li>
+  <li><strong>網站：英文。</strong>Goodreads 交給紐約州檢察長的 <a href="https://ag.ny.gov/sites/default/files/social-media-policy-report/2025-q4-amazon.com-inc-policy_0.pdf" rel="noopener">2025 年第 4 季報告</a>寫，網站功能只提供英文。我們用程式讀一本書的頁面，請求裡把語言設成繁體中文，拿到的選單還是英文。搜尋結果裡也有網址帶 zh-TW 的 Goodreads 頁面，我們沒有打開，不知道畫面是不是中文。</li>
   <li><strong>Android App 和 Kindle 閱讀器：可以改成中文選單。</strong>同一份報告寫，在這些裝置上改語言設定，就能看到中文的選單和提示。報告沒有寫是繁體還是簡體，也沒有提到 iPhone。</li>
+  <li><strong>iPhone App：只列英文。</strong>美國 <a href="https://apps.apple.com/us/app/goodreads-book-reviews/id355833469" rel="noopener">App Store 的頁面</a>，語言欄只寫 English。</li>
 </ul>
 <p>介面是英文，不影響書的資料是中文。例如<a href="https://www.goodreads.com/book/show/53287534" rel="noopener">《臺灣漫遊錄》的書頁</a>，書名、簡介和出版社都是中文，作者則同時列出拼音和中文。</p>
 
@@ -51,16 +52,16 @@
 </ul>
 
 <h3>ISBN 只測到 3 本</h3>
-<p>我們本來要拿 30 個 ISBN 逐一打開 Goodreads 的書頁，每次間隔 8 秒以上。前 3 本（《宛如星辰的你》《臺灣漫遊錄》《納瓦爾寶典》）的 ISBN 都對得到書頁，接著網站就不再給程式看內容，我們便停手，改用上面的查法。其他 27 本的 ISBN 沒有測。</p>
-<p>讀到完整內容的只有《臺灣漫遊錄》一頁。ISBN 和出版社跟書店資料一致，也有封面；裝訂寫的是電子書，書店用同一個 ISBN 賣的是紙本。所以加書時，除了書名，也看一下版本。</p>
+<p>我們本來要拿 30 個 ISBN 逐一打開 Goodreads 的書頁，每次間隔 8 秒以上。前 3 本（《宛如星辰的你》《臺灣漫遊錄》《納瓦爾寶典》）的 ISBN 都會轉到一個書頁網址，其中只有《臺灣漫遊錄》讀到內容。第 3 本的書頁沒有正常回應，我們便停手，改用上面的查法。其他 27 本的 ISBN 沒有測。</p>
+<p>《臺灣漫遊錄》那一頁，ISBN 和出版社跟書店資料一致，也有封面；裝訂寫的是電子書，書店用同一個 ISBN 賣的是紙本。所以加書時，除了書名，也看一下版本。</p>
 
 <h2>30 本書怎麼選的</h2>
 <p>選書規則在正式開始查之前就定好，查完沒有換書。</p>
 <ul>
-  <li><strong>近年暢銷：</strong><a href="https://www.marieclaire.com.tw/lifestyle/book/97405" rel="noopener">博客來 2026 年度閱讀暢銷榜</a>第 1 到 6 名。</li>
+  <li><strong>近年暢銷：</strong><a href="https://www.marieclaire.com.tw/lifestyle/book/97405" rel="noopener">博客來 2026 年度閱讀暢銷榜</a>第 1 到 6 名。第 2 名上榜的是《納瓦爾寶典》珍藏版，但書店登記的珍藏版沒有 978 開頭的 ISBN，所以表裡列原版。第 4 名《蛤蟆先生去看心理師》，榜單沒有寫是哪一版；較新的旅行特別版在書店也沒有列 ISBN，所以表裡列前一版。</li>
   <li><strong>臺灣文學獎：</strong><a href="/lists/taiwan-literature-awards/">金典獎年度大獎</a> 2021 到 2026 年得獎作品。</li>
   <li><strong>翻譯小說：</strong><a href="/lists/honya-taisho/">本屋大賞</a> 2020 到 2025 年的大賞作品。2026 年那本還沒查到繁體中文版。</li>
-  <li><strong>漫畫：</strong>金漫大獎 2024、2025、2026 年得獎作品，加上日本<a href="https://shopping.bookoff.co.jp/comic/feature/mangataisho" rel="noopener">マンガ大賞</a>同三年大賞作品的第 1 集。</li>
+  <li><strong>漫畫：</strong>金漫大獎 <a href="https://n.yam.com/Article/20241024373695" rel="noopener">2024</a>、<a href="https://www.4gamers.com.tw/saged/detail/84regx7vje9r5l" rel="noopener">2025</a>、<a href="https://www.mirrormedia.mg/story/20261022-144ins-215639" rel="noopener">2026</a> 年得獎作品，加上日本<a href="https://shopping.bookoff.co.jp/comic/feature/mangataisho" rel="noopener">マンガ大賞</a>同三年大賞作品的第 1 集。</li>
   <li><strong>較舊的書：</strong>1999 年選出的<a href="https://udn.com/news/story/7272/9653929" rel="noopener">「台灣文學經典三十」</a>小說類，照名單順序取前 6 本。《鑼》和《將軍族》在金石堂查不到同名單行本，往下遞補。</li>
 </ul>
 <p>同一本書有好幾版時，用書單頁列的版本；書單頁沒有的書，用金石堂查得到 ISBN 的最新平裝單行本。</p>
@@ -102,7 +103,7 @@
     <tr><th scope="row">卡芙涅<br />阿部曉子</th><td>皇冠<br />9789573344087</td><td>沒看到，只看到日文版</td></tr>
     <tr><th scope="row">奪取天下的少女<br />宮島未奈</th><td>圓神<br />9789861338996</td><td><a href="https://www.goodreads.com/book/show/200302325" rel="noopener">有書頁</a></td></tr>
     <tr><th scope="row">宛如星辰的你<br />凪良汐</th><td>皇冠<br />9789573340898</td><td><a href="https://www.goodreads.com/book/show/202233013" rel="noopener">有書頁</a></td></tr>
-    <tr><th scope="row">少女同志，向敵人開槍吧<br />逢坂冬馬</th><td>尖端<br />9786263386365</td><td>沒看到，只看到日文版</td></tr>
+    <tr><th scope="row">少女同志，向敵人開槍吧<br />逢坂冬馬</th><td>尖端<br />9786263386365</td><td>沒看到，只看到日文版；加上譯者名再查，譯者頁有列這本</td></tr>
     <tr><th scope="row">52赫茲的鯨魚們<br />町田苑香</th><td>春天出版<br />9789577416094</td><td><a href="https://www.goodreads.com/book/show/70459345" rel="noopener">有書頁</a></td></tr>
     <tr><th scope="row">流浪的月<br />凪良汐</th><td>悅知文化<br />9786267873755</td><td><a href="https://www.goodreads.com/book/show/56924875" rel="noopener">有書頁</a></td></tr>
   </tbody>
@@ -132,7 +133,7 @@
     <tr><th scope="row">半生緣<br />張愛玲</th><td>皇冠<br />9789573335320</td><td><a href="https://www.goodreads.com/book/show/2902297" rel="noopener">有書頁</a></td></tr>
     <tr><th scope="row">家變<br />王文興</th><td>洪範<br />9789579525671</td><td><a href="https://www.goodreads.com/book/show/23263609" rel="noopener">有書頁</a></td></tr>
     <tr><th scope="row">殺夫：鹿城故事<br />李昂</th><td>聯經<br />9789570870909</td><td><a href="https://www.goodreads.com/book/show/20895180" rel="noopener">有書頁</a>，條目書名是《殺夫》</td></tr>
-    <tr><th scope="row">嫁妝一牛車<br />王禎和</th><td>洪範<br />9789576740459</td><td><a href="https://www.goodreads.com/book/show/35491817" rel="noopener">有書頁</a></td></tr>
+    <tr><th scope="row">嫁粧一牛車<br />王禎和</th><td>洪範<br />9789576740459</td><td><a href="https://www.goodreads.com/book/show/35491817" rel="noopener">有書頁</a>，條目書名用「嫁妝」，我們也是用這兩個字查的</td></tr>
   </tbody>
 </table>
 </div>
@@ -141,9 +142,10 @@
 <ul>
   <li>換 ISBN 查，印在書的封底。</li>
   <li>翻譯書改用原文書名查。《卡芙涅》這次就只看到日文版的書頁。</li>
+  <li>翻譯書加上譯者的名字查。《少女同志，向敵人開槍吧》加上譯者名之後，在<a href="https://www.goodreads.com/author/show/6981334._" rel="noopener">譯者頁</a>看得到。</li>
   <li>作者改用拼音或英文名查。有些中文書的作者是用拼音登記的。</li>
 </ul>
-<p>還是沒有，就要自己把書加進去。Goodreads 站內有一個<a href="https://www.goodreads.com/topic/show/19227951--" rel="noopener">繁體中文書討論區</a>，有一篇談匯入和新增書籍的教學。新增要先登入，我們沒有實測，那篇教學也沒有打開核對。</p>
+<p>還是沒有，可以請館員代加。依 Goodreads 館員社團的<a href="https://www.goodreads.com/topic/show/22237512-announcement-changes-to-manually-adding-books-editions-and-restricting" rel="noopener">公告</a>，2022 年 6 月 20 日起，一般會員不能自己新增書籍，只有館員和作者可以。站內的繁體中文書社團有一串<a href="https://www.goodreads.com/topic/show/22601950" rel="noopener">「請求新增書籍」</a>，可以在那裡提出。要先登入，我們沒有實測。公告和這一串，我們看的是搜尋結果的摘要，沒有打開原頁。</p>
 
 <h2>紀錄怎麼匯出</h2>
 <ol>
@@ -157,7 +159,7 @@
 <h2>這次沒有測的</h2>
 <ul>
   <li>Goodreads 站內搜尋。網站的規則檔（robots.txt）不讓一般程式讀搜尋頁，所以我們沒有用程式去查。</li>
-  <li>登入後的功能：把書放進書架、評分、手動新增書籍、匯入和匯出。</li>
+  <li>登入後的功能：把書放進書架、評分、請館員新增書籍、匯入和匯出。</li>
   <li>Android、iPhone App 和 Kindle 閱讀器的實際畫面。</li>
   <li>另外 27 本書的 ISBN，以及多數書頁的封面和版本資料對不對。</li>
 </ul>
