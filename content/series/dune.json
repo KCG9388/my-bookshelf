@@ -1,0 +1,204 @@
+{
+  "kind": "series",
+  "slug": "dune",
+  "title": "沙丘小說有幾本？原作順序與繁體中文版對照",
+  "description": "法蘭克．赫伯特本人寫的沙丘系列小說，照原文出版順序逐部列出原文書名、初版年，以及台灣繁體中文版的書名、譯者、出版社與 ISBN。",
+  "order_basis": "英文原作出版順序",
+  "intro": [
+    "這一頁列出法蘭克．赫伯特（Frank Herbert）本人寫的沙丘系列小說，照英文原作第一次成書出版的順序排列，並對照各部在台灣的繁體中文版。",
+    "有繁體中文版的，列的是在出版社或書店查得到商品頁、有 ISBN 的最新繁體中文紙本版；較早的版本、上下冊與套書寫在備註和補充說明裡。"
+  ],
+  "criteria": "只收法蘭克．赫伯特本人寫的沙丘系列小說，全部列出，不挑選、不排名。布萊恩．赫伯特等人寫的前傳與續作、電影設定集不列入。",
+  "updated": "2026-12-23",
+  "related": [
+    "/series/kaga-kyoichiro/",
+    "/series/galileo/",
+    "/series/higashino-keigo/"
+  ],
+  "notes": [
+    {
+      "text": "大家出版在 2021 年、2024 年、2026 年都出過六部曲套書。2026 年 11 月的套書收錄《沙丘（1）》到《沙丘（6）聖殿》共 6 冊，出版社頁的 ISBN 欄寫的是 8667106527217，不是 978 或 979 開頭的書號。2021 年《沙丘六部曲【套書】》的 ISBN 是 9789865562342，2024 年【電影第二部書衣珍藏版】套書是 9786267283639。",
+      "sources": [
+        "https://www.bookrep.com.tw/?md=gwindex&cl=book&at=bookcontent&id=22116",
+        "https://www.bookrep.com.tw/?md=gwindex&cl=book&at=bookcontent&id=17952",
+        "https://www.bookrep.com.tw/?md=gwindex&cl=book&at=bookcontent&id=15684"
+      ]
+    },
+    {
+      "text": "貓頭鷹出版 2007 年出過前三部的繁體中文版，其中第 1 部分上下兩冊。大家出版 2021 年出齊六部。",
+      "sources": [
+        "https://tdr.lib.ntu.edu.tw/handle/123456789/88884",
+        "https://www.cite.com.tw/book?id=12576",
+        "https://www.cite.com.tw/book?id=12788",
+        "https://www.cite.com.tw/book?id=12979",
+        "https://www.sanmin.com.tw/product/index/000749272",
+        "https://www.sanmin.com.tw/product/index/000749273",
+        "https://www.bookrep.com.tw/?md=gwindex&cl=book&at=bookcontent&id=15684"
+      ]
+    },
+    {
+      "text": "布萊恩．赫伯特（Brian Herbert）等人寫的沙丘前傳與續作，截至 2026 年 12 月 23 日，在讀書共和國（大家出版所屬集團）官網、三民和金石堂沒有查到繁體中文版。",
+      "sources": [
+        "https://www.bookrep.com.tw/?md=gwindex&cl=book&at=search&query=%E6%B2%99%E4%B8%98",
+        "https://www.sanmin.com.tw/search?ct=K&qu=%E5%B8%83%E8%90%8A%E6%81%A9+%E8%B5%AB%E4%BC%AF%E7%89%B9",
+        "https://www.kingstone.com.tw/search/key/%E5%B8%83%E8%90%8A%E6%81%A9%20%E8%B5%AB%E4%BC%AF%E7%89%B9"
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "label": "The Encyclopedia of Science Fiction：Herbert, Frank（原文書名與初版年）",
+      "url": "https://sf-encyclopedia.com/entry/herbert_frank"
+    },
+    {
+      "label": "Penguin Random House：Dune Series（系列部數與順序）",
+      "url": "https://www.penguinrandomhouse.com/series/AU8/dune/"
+    },
+    {
+      "label": "讀書共和國（大家出版）官網",
+      "url": "https://www.bookrep.com.tw/?md=gwindex&cl=book&at=search&query=%E6%B2%99%E4%B8%98"
+    }
+  ],
+  "items": [
+    {
+      "no": 1,
+      "orig_year": 1965,
+      "orig_title": "Dune",
+      "orig_author": "Frank Herbert",
+      "zh_status": "published",
+      "zh": {
+        "title": "沙丘（1）",
+        "author": "法蘭克．赫伯特",
+        "translator": "顧備",
+        "publisher": "大家出版",
+        "pub_date": "2024-01",
+        "isbn13": "9786267283622"
+      },
+      "notes": "這是【電影第二部書衣珍藏版】。出版年月照出版社官網；三民和城邦標為 2024 年 2 月。2021 年【電影書衣珍藏版】也是大家出版，ISBN 9789579542999；更早有貓頭鷹 2007 年的《沙丘魔堡》上下冊，ISBN 9789867001528、9789867001535。譯者依出版社頁；高雄科技大學圖書館的書目把 2021 年版寫成顧備、聞若婷合譯。",
+      "sources": [
+        "https://sf-encyclopedia.com/entry/herbert_frank",
+        "https://www.bookrep.com.tw/?md=gwindex&cl=book&at=bookcontent&id=17951",
+        "https://www.sanmin.com.tw/product/index/012814263",
+        "https://www.cite.com.tw/book?id=98882",
+        "https://www.bookrep.com.tw/?md=gwindex&cl=book&at=bookcontent&id=15650",
+        "https://www.sanmin.com.tw/product/index/000749272",
+        "https://www.sanmin.com.tw/product/index/000749273",
+        "https://www.lib.nkust.edu.tw/portal/custom/bookex/?btId=309"
+      ]
+    },
+    {
+      "no": 2,
+      "orig_year": 1969,
+      "orig_title": "Dune Messiah",
+      "orig_author": "Frank Herbert",
+      "zh_status": "published",
+      "zh": {
+        "title": "沙丘（2）救世主",
+        "author": "法蘭克．赫伯特",
+        "translator": "蘇益群",
+        "publisher": "大家出版",
+        "pub_date": "2026-11",
+        "isbn13": "9786267953198"
+      },
+      "notes": "這是【電影第三部書衣珍藏版】。2021 年版也是大家出版，ISBN 9789865562151；更早有貓頭鷹 2007 年的《沙丘救世主》，ISBN 9789867001610。",
+      "sources": [
+        "https://sf-encyclopedia.com/entry/herbert_frank",
+        "https://www.bookrep.com.tw/?md=gwindex&cl=book&at=bookcontent&id=22117",
+        "https://www.sanmin.com.tw/product/index/015982749",
+        "https://www.kingstone.com.tw/basic/2018741211010/",
+        "https://www.bookrep.com.tw/?md=gwindex&cl=book&at=bookcontent&id=15651",
+        "https://www.cite.com.tw/book?id=12788"
+      ]
+    },
+    {
+      "no": 3,
+      "orig_year": 1976,
+      "orig_title": "Children of Dune",
+      "orig_author": "Frank Herbert",
+      "zh_status": "published",
+      "zh": {
+        "title": "沙丘（3）沙丘之子",
+        "author": "法蘭克．赫伯特",
+        "translator": "老光",
+        "publisher": "大家出版",
+        "pub_date": "2021-09",
+        "isbn13": "9789865562120"
+      },
+      "notes": "更早有貓頭鷹 2007 年的《沙丘之子》，張建光譯，ISBN 9789867001726。譯者依出版社頁；三民和高雄科技大學圖書館的書目寫老光、聞若婷。",
+      "sources": [
+        "https://sf-encyclopedia.com/entry/herbert_frank",
+        "https://www.bookrep.com.tw/?md=gwindex&cl=book&at=bookcontent&id=15652",
+        "https://www.sanmin.com.tw/product/index/009716587",
+        "https://www.kingstone.com.tw/basic/2018741062995/",
+        "https://www.cite.com.tw/book?id=12979",
+        "https://www.lib.nkust.edu.tw/portal/custom/bookex/?btId=309"
+      ]
+    },
+    {
+      "no": 4,
+      "orig_year": 1981,
+      "orig_title": "God Emperor of Dune",
+      "orig_author": "Frank Herbert",
+      "zh_status": "published",
+      "zh": {
+        "title": "沙丘（4）神帝",
+        "author": "法蘭克．赫伯特",
+        "translator": "劉未央",
+        "publisher": "大家出版",
+        "pub_date": "2021-09",
+        "isbn13": "9789865562144"
+      },
+      "notes": "",
+      "sources": [
+        "https://sf-encyclopedia.com/entry/herbert_frank",
+        "https://www.bookrep.com.tw/?md=gwindex&cl=book&at=bookcontent&id=15653",
+        "https://www.sanmin.com.tw/product/index/009716551",
+        "https://www.kingstone.com.tw/basic/2018741063107/"
+      ]
+    },
+    {
+      "no": 5,
+      "orig_year": 1984,
+      "orig_title": "Heretics of Dune",
+      "orig_author": "Frank Herbert",
+      "zh_status": "published",
+      "zh": {
+        "title": "沙丘（5）異端",
+        "author": "法蘭克．赫伯特",
+        "translator": "魏晉",
+        "publisher": "大家出版",
+        "pub_date": "2021-09",
+        "isbn13": "9789865562137"
+      },
+      "notes": "",
+      "sources": [
+        "https://sf-encyclopedia.com/entry/herbert_frank",
+        "https://www.bookrep.com.tw/?md=gwindex&cl=book&at=bookcontent&id=15654",
+        "https://www.sanmin.com.tw/product/index/009716550",
+        "https://www.kingstone.com.tw/basic/2018741063077/"
+      ]
+    },
+    {
+      "no": 6,
+      "orig_year": 1985,
+      "orig_title": "Chapterhouse: Dune",
+      "orig_author": "Frank Herbert",
+      "zh_status": "published",
+      "zh": {
+        "title": "沙丘（6）聖殿",
+        "author": "法蘭克．赫伯特",
+        "translator": "老光、甄春雨",
+        "publisher": "大家出版",
+        "pub_date": "2021-09",
+        "isbn13": "9789865562205"
+      },
+      "notes": "同年的英國版書名寫成 Chapter House Dune。",
+      "sources": [
+        "https://sf-encyclopedia.com/entry/herbert_frank",
+        "https://www.bookrep.com.tw/?md=gwindex&cl=book&at=bookcontent&id=15655",
+        "https://www.sanmin.com.tw/product/index/009716553",
+        "https://www.kingstone.com.tw/basic/2018741063237/"
+      ]
+    }
+  ]
+}
