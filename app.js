@@ -951,6 +951,20 @@ function isHiddenKey(key) {
 async function ownActivityDocs(uid) {
   return (await withTimeout(db.collection("activity").where("uid", "==", uid).get({ source: "server" }))).docs;
 }
+// 按隱藏時找「改名前的舊書評」用:十分鐘內沿用同一份,連續隱藏很多本才不會每本都把全部動態讀一遍。
+// 只拿來找候選(書評還在不在,每次都重新問伺服器);漏掉剛寫的,下次登入的檢查會補
+let recentActivity = null;
+async function recentActivityDocs(uid) {
+  if (!recentActivity || recentActivity.uid !== uid || Date.now() - recentActivity.at > 600000)
+    recentActivity = { uid, docs: await ownActivityDocs(uid), at: Date.now() };
+  return recentActivity.docs;
+}
+// 自己關於這幾把鑰匙的動態(兩個相等條件,不必建複合索引)
+async function ownActivityOf(uid, keys) {
+  const snaps = await withTimeout(Promise.all([...keys].map(key =>
+    db.collection("activity").where("uid", "==", uid).where("bookKey", "==", key).get({ source: "server" }))));
+  return snaps.flatMap(s => s.docs);
+}
 // 刪掉一批自己的動態,等伺服器確認;中途換了帳號就停
 async function dropActivity(uid, docs) {
   for (let i = 0; i < docs.length; i += 400) {
@@ -966,13 +980,13 @@ async function dropActivity(uid, docs) {
   }
 }
 // 隱藏的書不留公開動態。「讀完」「正在讀」一律刪;書評那種要 reviewGone(鑰匙) 為真(公開書評確定不在了)才刪。
-// docs = 剛查過的動態(沒給就自己查)。回傳有沒有刪乾淨;失敗不吵,沒寫記號的書下次登入會再試
+// docs = 剛查過的全部動態(沒給就只查這幾本的)。回傳有沒有刪乾淨;失敗不吵,沒寫記號的書下次登入會再試
 async function purgeHiddenActivity(books, reviewGone, docs) {
   if (!currentUser) return false;
   if (!books.length) return true;
   const uid = currentUser.uid, keys = new Set(books.flatMap(b => bookKeys(b)));
   try {
-    docs = docs || await ownActivityDocs(uid);
+    docs = docs || await ownActivityOf(uid, keys);
     await dropActivity(uid, docs.filter(d => hiddenActivityToDrop(d.data(), keys, reviewGone)));
     return true;
   } catch (e) { console.warn("purgeHiddenActivity:", e.code || e); return false; }
@@ -3343,7 +3357,7 @@ document.getElementById("toggleHideBtn").addEventListener("click", async () => {
 // 隱藏之前要不要先問本人:可能是改名前寫的書評 → 問是不是同一本;寫過公開書評 → 問要不要移到筆記。有問就回 true
 async function askBeforeHide(b) {
   const uid = currentUser.uid;
-  const [revs, docs] = await Promise.all([ownPublicReviews(b), ownActivityDocs(uid)]);
+  const [revs, docs] = await Promise.all([ownPublicReviews(b), recentActivityDocs(uid)]);
   const same = [...await oldReviewQuestions(b, revs), ...await legacyCandidates([b], docs)];
   if (currentUser?.uid !== uid) return true;
   const text = revs.some(r => !r.viaOld && hasReviewText(r.data));
