@@ -1563,6 +1563,10 @@ body:has(.modal-overlay.open) .book-grid { overflow: hidden; }
 .privacy-name { font-size: var(--fs-14); font-weight: 600; color: var(--ink); }
 .privacy-desc { font-size: var(--fs-13); color: var(--ink-faint); margin-top: 2px; line-height: 1.6; }
 .privacy-switch { width: 18px; height: 18px; cursor: pointer; flex-shrink: 0; }
+/* 鎖住的選項:名稱變淡、方框半透明、游標不再是手指 */
+.privacy-row.is-locked, .privacy-row.is-locked .privacy-switch { cursor: not-allowed; }
+.privacy-row.is-locked .privacy-name { color: var(--ink-faint); }
+.privacy-row.is-locked .privacy-switch { opacity: .45; }
 .privacy-note {
   display: flex;
   gap: 8px;

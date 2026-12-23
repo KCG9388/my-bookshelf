@@ -711,6 +711,7 @@ async function ensureProfile(user) {
     refreshIdentityUI();
     applySortPref();   // 套用雲端記住的書架排序(跨裝置同步)
     maybeAskVisibility();
+    pruneOwnActivity(user.uid);   // 不等它:早就設成私密、但不會再進設定的舊帳號,登入時順手清乾淨
   } catch (e) { console.warn("ensureProfile failed:", e); }
 }
 
@@ -1862,7 +1863,7 @@ document.getElementById("saveBook").addEventListener("click", async () => {
     if (statusChanged) {
       const ctx = { key: book.catalogKey, title: book.title, cover: book.cover, hidden: !!(existing && existing.hidden) };
       if (book.status === "Finished" && myProfile.shelfPublic)      logActivity("finished", ctx);
-      else if (book.status === "Now Reading" && myProfile.showReading) logActivity("now_reading", ctx);
+      else if (book.status === "Now Reading" && myProfile.shelfPublic && myProfile.showReading) logActivity("now_reading", ctx);
     }
     closeAddModal();
     // 編輯表單把書改成「完成」也邀請評分(已評過的書靠 maybePromptFinishReview 的 snap.exists 守門)
@@ -3596,14 +3597,29 @@ document.getElementById("addToShelfBtn").addEventListener("click", async () => {
 });
 
 // ── 隱私設定 ──
+// 書架私密時「顯示正在閱讀」沒有意義 → 取消勾選並鎖住;同一次開面板裡再改回公開,就還原剛才的勾選
+let readingPrefKept = false;
+function syncReadingPref() {
+  const pub = document.getElementById("prefShelfPublic").checked;
+  const box = document.getElementById("prefShowReading");
+  if (!pub && !box.disabled)     { readingPrefKept = box.checked; box.checked = false; }
+  else if (pub && box.disabled)  { box.checked = readingPrefKept; }
+  box.disabled = !pub;
+  box.closest(".privacy-row").classList.toggle("is-locked", !pub);
+}
+document.getElementById("prefShelfPublic").addEventListener("change", syncReadingPref);
+
 document.getElementById("openPrivacyBtn").addEventListener("click", async () => {
   if (!currentUser) { alert(t("Please sign in first.")); return; }
+  let d = myProfile;   // 讀不到最新的就用手上這份,不能留空:空的 = 私密,按下存檔會把動態刪掉
   try {
     const snap = await db.collection("users").doc(currentUser.uid).get();
-    const d = snap.exists ? snap.data() : {};
-    document.getElementById("prefShelfPublic").checked = !!d.shelfPublic;
-    document.getElementById("prefShowReading").checked = !!d.showReading;
+    d = snap.exists ? snap.data() : {};
   } catch (e) { console.warn(e); }
+  document.getElementById("prefShelfPublic").checked = !!d.shelfPublic;
+  document.getElementById("prefShowReading").checked = !!(d.shelfPublic && d.showReading);
+  document.getElementById("prefShowReading").disabled = false;
+  syncReadingPref();
   renderBlkList();
   document.getElementById("privacyModal").classList.add("open");
 });
@@ -3629,15 +3645,17 @@ document.getElementById("privacyModal").addEventListener("click", e => {
 })();
 document.getElementById("savePrivacyBtn").addEventListener("click", async () => {
   if (!currentUser) return;
+  const uid = currentUser.uid;
   const btn = document.getElementById("savePrivacyBtn");
   btn.disabled = true; btn.textContent = t("Saving...");
   try {
-    myProfile.shelfPublic = document.getElementById("prefShelfPublic").checked;
-    myProfile.showReading = document.getElementById("prefShowReading").checked;
-    await db.collection("users").doc(currentUser.uid).set({
-      shelfPublic: myProfile.shelfPublic,
-      showReading: myProfile.showReading,
-    }, { merge: true });
+    const shelfPublic = document.getElementById("prefShelfPublic").checked;
+    const patch = { shelfPublic, showReading: shelfPublic && document.getElementById("prefShowReading").checked };
+    await db.collection("users").doc(uid).set(patch, { merge: true });
+    if (currentUser && currentUser.uid === uid) {
+      Object.assign(myProfile, patch);   // 存成功才改手上這份
+      pruneOwnActivity(uid, true);       // 不等它:每次存檔都跑,已經是私密的人再按一次也會清
+    }
     closePrivacy();
   } catch (e) { alert(t("Failed to save") + ": " + e.message); }
   btn.disabled = false; btn.textContent = t("Save");
@@ -4459,9 +4477,9 @@ const DICT = {
   "Visible": { "zh-TW": "公開可見" }, "Hidden": { "zh-TW": "已隱藏" },
   "Others can see this book — click to hide": { "zh-TW": "別人看得到這本書,點一下隱藏" },
   "Hidden from others — click to show": { "zh-TW": "別人看不到這本書,點一下公開" },
-  "When on, others can browse the books you've read / are reading / want to read, with status and progress.": { "zh-TW": "開啟後,別人可以瀏覽你讀過/在讀/想讀的書,以及狀態與進度。" },
+  "When on, others can browse the books you've read / are reading / want to read, with status and progress. When off, your \"finished\" and \"now reading\" updates are removed from the activity feed; your reviews stay public.": { "zh-TW": "開啟後,別人可以瀏覽你讀過/在讀/想讀的書,以及狀態與進度。關閉後,你「讀完」和「正在讀」的動態會從動態牆移除;書評仍然公開。" },
   "Show \"Now Reading\"": { "zh-TW": "顯示「正在閱讀」" },
-  "Highlight what you're currently reading on your public library (requires public library).": { "zh-TW": "在你的公開書庫醒目顯示目前正在讀的書(需先公開書庫)。" },
+  "Highlight what you're currently reading on your public library (requires public library). Off and locked while your library is private.": { "zh-TW": "在你的公開書庫醒目顯示目前正在讀的書(需先公開書庫)。書庫私密時會自動關閉並鎖住。" },
   "Your public ratings/reviews are always public regardless of this setting — they only disappear if you delete them.": { "zh-TW": "你的公開評分/評論一律公開,不受此設定影響——刪除才會消失。" },
   // 匯入
   "Importing...": { "zh-TW": "匯入中..." }, "Import Books": { "zh-TW": "匯入書籍" },
@@ -4826,9 +4844,75 @@ async function logActivity(type, book, extra) {
   } catch (e) { console.warn("logActivity:", e); }
 }
 
+// 依自己現在的隱私設定,哪幾類動態不該留著(書評一律保留)
+function ownActivityToDrop() {
+  if (!myProfile.shelfPublic) return ["finished", "now_reading"];   // 沒有這欄 = 私密,跟全站其他地方同一套判斷
+  return myProfile.showReading === false ? ["now_reading"] : [];
+}
+// 刪掉自己不該再公開的舊動態。文件任何人都讀得到,只在畫面上藏起來不夠,要由本人的瀏覽器刪。
+// 這台裝置用同一組設定清過就不重跑(force = 剛按了存檔,一定跑);失敗不記「清過了」,下次登入會再試。
+async function pruneOwnActivity(uid, force) {
+  if (!currentUser || currentUser.uid !== uid) return;
+  const drop = ownActivityToDrop();
+  const mark = "feedPrune:" + uid, sig = drop.join(",") || "none";
+  try {
+    if (!force && localStorage.getItem(mark) === sig) return;
+    localStorage.removeItem(mark);
+  } catch (_) {}
+  try {
+    if (drop.length) {
+      // 只用 uid 一個條件(不必建複合索引);指定向伺服器查:斷線時預設會回空的,會被誤記成清完了
+      const snap = await db.collection("activity").where("uid", "==", uid).get({ source: "server" });
+      const old  = snap.docs.filter(d => drop.includes(d.data().type));
+      for (let i = 0; i < old.length; i += 400) {
+        if (!currentUser || currentUser.uid !== uid) return;
+        const batch = db.batch();
+        old.slice(i, i + 400).forEach(d => batch.delete(d.ref));
+        await batch.commit();
+      }
+      const kept = feedCache.filter(a => a.uid !== uid || !drop.includes(a.type));
+      if (kept.length !== feedCache.length) {
+        feedCache = kept;
+        if (currentView === "feed") renderFeed();
+      }
+    }
+    // 等待期間又改了設定 → 不記,交給後面那一次
+    if (currentUser && currentUser.uid === uid && (ownActivityToDrop().join(",") || "none") === sig) {
+      try { localStorage.setItem(mark, sig); } catch (_) {}
+    }
+  } catch (e) { console.warn("pruneOwnActivity:", e.code || e); }
+}
+
+// 動態牆的第二層:書架已私密、但還沒重新登入過(舊動態還在)的人,這裡先不顯示。
+let feedOwnerPrefs = new Map();   // uid -> { pub, reading };null = 讀失敗(先不顯示,重開動態牆再試)
+function feedOwnerPref(uid) {
+  if (currentUser && uid === currentUser.uid && myProfile.displayName)   // 自己的以手上最新的為準
+    return { pub: !!myProfile.shelfPublic, reading: myProfile.showReading !== false };
+  return feedOwnerPrefs.get(uid);
+}
+function isShelfActivity(a) { return a.type === "finished" || a.type === "now_reading"; }
+async function loadFeedOwnerPrefs(items) {
+  const need = [...new Set(items.filter(a => isShelfActivity(a) && feedOwnerPref(a.uid) === undefined).map(a => a.uid))];
+  for (let i = 0; i < need.length; i += 40) {   // 一輪最多同時讀 40 個;動態牆只載 80 則,最多兩輪
+    await Promise.all(need.slice(i, i + 40).map(async uid => {
+      try {
+        const s = await db.collection("users").doc(uid).get();
+        const d = s.exists ? s.data() : {};
+        feedOwnerPrefs.set(uid, { pub: !!d.shelfPublic, reading: d.showReading !== false });
+      } catch (e) { feedOwnerPrefs.set(uid, null); }
+    }));
+  }
+}
+function feedAllowed(a) {
+  if (!isShelfActivity(a)) return true;
+  const p = feedOwnerPref(a.uid);
+  return !!p && p.pub && (a.type !== "now_reading" || p.reading);
+}
+
 async function loadFeed() {
   const list = document.getElementById("feedList");
   list.innerHTML = `<div class="loading">${t("Loading...")}</div>`;
+  feedOwnerPrefs.forEach((v, uid) => { if (!v) feedOwnerPrefs.delete(uid); });
   try {
     const snap = await db.collection("activity").orderBy("createdAt", "desc").limit(80).get();
     feedCache = snap.docs.map(d => ({ id: d.id, ...d.data() }));
@@ -4858,6 +4942,9 @@ async function renderFeed() {
     items = items.filter(a => set.has(a.uid));
     if (seq !== feedPaintSeq) return;
   }
+  await loadFeedOwnerPrefs(items);
+  if (seq !== feedPaintSeq) return;
+  items = items.filter(feedAllowed);
   if (!items.length) {
     list.innerHTML = `<div class="feed-empty">${t(feedSubtab === "following" ? "No activity from people you follow yet" : "No activity yet")}</div>`;
     return;
