@@ -89,6 +89,7 @@ eq("他回答過不是同一本 → 不再問", same({ notKeys: ["k"] }, { autho
 const keys = new Set(["k", "old"]), drop = (type, key, gone) => ctx.hiddenActivityToDrop({ type, bookKey: key }, keys, gone ? [] : ["k", "old"], new Set(["k"]));
 eq("舊鑰匙還沒確認是同一本 → 三種動態都先不動,確認後才收", [drop("finished", "old", false), drop("now_reading", "old", false), drop("review", "old", false), drop("finished", "old", true), drop("review", "old", true)], [false, false, false, true, true]);
 eq("候選:回答過不是的不佔名額", ctx.legacyKeysToCheck(["a_auth", "b_auth"], [{ author: "Auth", notKeys: ["a_auth"] }]), ["b_auth"]);
+eq("候選:作者對得上的全部都查", ctx.legacyKeysToCheck(Array.from({ length: 70 }, (_, i) => `b${i}_auth`), [{ author: "Auth" }]).length, 70);
 const many = Array.from({ length: 80 }, (_, i) => `b${i}_other`);
 eq("候選:作者對得上的不會被擠掉,其餘最多 20 把", [ctx.legacyKeysToCheck([...many, "old_auth"], [{ author: "Auth" }])[0], ctx.legacyKeysToCheck([...many, "old_auth"], [{ author: "Auth" }]).length, ctx.legacyKeysToCheck(many, [{ author: "" }]).length], ["old_auth", 21, 20]);
 eq("讀完 / 正在讀一律收掉,書評要等公開書評確定不在", [drop("finished", "k", false), drop("now_reading", "k", false), drop("review", "k", false), drop("review", "k", true)], [true, true, false, true]);
