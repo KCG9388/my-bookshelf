@@ -5072,7 +5072,8 @@ document.getElementById("ldLangBtn").addEventListener("click", e => {
   e.preventDefault();
   setLang(currentLang === "en" ? "zh-TW" : "en");
 });
-document.getElementById("ldKeepZh").addEventListener("click", () => setLang("zh-TW"));
+// ?. = 剛部署時,快取裡的舊 index.html 可能配到新 app.js(舊頁沒有這顆),不能讓整支程式停在這裡
+document.getElementById("ldKeepZh")?.addEventListener("click", () => setLang("zh-TW"));
 
 initLang();
 window.__appReady = true;   // 給 index.html <head> 那段看:app.js 有跑起來,收起來的介紹頁由這裡負責解除

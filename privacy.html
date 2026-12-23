@@ -78,7 +78,7 @@
     <p>本服務使用瀏覽器 localStorage 儲存語言偏好與登入狀態(由 Firebase 管理),不使用第三方追蹤 Cookie,也沒有安裝任何第三方流量分析或廣告追蹤工具。</p>
     <p><strong>匿名使用統計。</strong>為了知道網站有沒有人在用、哪些功能有用到,我們自己記錄一組每日計數器:</p>
     <ul>
-      <li><strong>記什麼</strong>:當天的造訪次數、訪客大致從哪一類來源過來(直接輸入、搜尋引擎、社群平台、朋友分享的連結),以及某些動作發生了幾次(例如註冊、新增書籍、完成一次口味比對、隔天以後又回來使用)。我們也會計算各類頁面(系列、書單、說明、工具、英文頁)被打開幾次，以及工具被使用、前往 App 的按鈕被點了幾次。</li>
+      <li><strong>記什麼</strong>:當天的造訪次數、訪客大致從哪一類來源過來(直接輸入、搜尋引擎、社群平台、朋友分享的連結),以及某些動作發生了幾次(例如註冊、新增書籍、完成一次口味比對、隔天以後又回來使用)。我們也會計算各類頁面(系列、書單、說明、工具、英文頁)被打開幾次,以及工具被使用、前往 App 的按鈕被點了幾次。</li>
       <li><strong>不記什麼</strong>:不記你讀了哪些書、搜尋了什麼、看了誰的書架;不記 IP 位址、裝置識別碼或帳號。送到伺服器的內容只有「今天某個計數器加一」,我們無法從中還原出任何一個人的使用紀錄。這些計數不包含你在工具裡選擇的檔案或檔案內容。</li>
       <li><strong>存在你瀏覽器裡的東西</strong>:為了判斷「今天算過了沒」「是不是隔天又回來」,你的瀏覽器會在 localStorage 記下幾個日期(第一次造訪日、最近一次造訪日)。這些日期只留在你的裝置上,不會上傳。</li>
       <li><strong>不想被計入</strong>:瀏覽器開啟「不要追蹤(Do Not Track)」或「全球隱私控制(GPC)」時,我們不會計數。你也可以開一次 <code>https://concento.io/?notrack=1</code>,這個瀏覽器之後都不會被計入。</li>
@@ -183,7 +183,6 @@
     document.getElementById("langBtn").textContent = zh ? "English" : "中文";
     document.getElementById("termsLink").textContent = zh ? "服務條款" : "Terms of Service";
     document.documentElement.lang = zh ? "zh-TW" : "en";
-    document.title = zh ? "隱私權政策 — Concento" : "Privacy Policy — Concento";
   }
   document.getElementById("langBtn").addEventListener("click", () => {
     lang = lang === "zh-TW" ? "en" : "zh-TW";
