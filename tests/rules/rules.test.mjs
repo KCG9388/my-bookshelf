@@ -155,6 +155,25 @@ await check("REST:名單外事件被擋", (async () => {
   if (!denied) throw new Error("名單外事件寫進去了");
 })());
 
+// 靜態頁分類瀏覽 + 工具事件(2026-12 SEO T8)
+const NEW_EVENTS = ["pv_series", "pv_tool", "pv_en", "pv_list", "pv_guide", "tool_run", "tool_cta"];
+for (const ev of NEW_EVENTS) {
+  await check(`${ev}:REST 新建 +1`,          restCommit(`${day}_${ev}`));
+  await check(`${ev}:REST 再 +1`,            restCommit(`${day}_${ev}`));
+  await check(`${ev}:沒登入讀得到,值是 2`, (async () => {
+    const s = await getDoc(S(anon, ev));
+    if (s.data().n !== 2) throw new Error("n=" + s.data().n);
+  })());
+  await deny(`${ev}:不能一次 +2`,            setDoc(S(anon, ev), { n: increment(2) }, { merge: true }));
+  await deny(`${ev}:不能直接改成 100`,       setDoc(S(anon, ev), { n: 100 }));
+  await deny(`${ev}:不能 -1`,                setDoc(S(anon, ev), { n: increment(-1) }, { merge: true }));
+  await deny(`${ev}:不能多塞欄位`,           setDoc(S(anon, ev), { n: increment(1), path: "/series/dune/" }, { merge: true }));
+  await deny(`${ev}:不能寫別天`,             inc(anon, ev, "2020-1-1"));
+  await deny(`${ev}:不能刪`,                 deleteDoc(S(alice, ev)));
+}
+for (const ev of ["pv", "pv_", "pv_other", "pv_series_dune", "xpv_series", "PV_SERIES", "tool", "tool_", "tool_run2", "tool_cta_x"])
+  await deny(`名單外:${ev}`,                 inc(anon, ev));
+
 // ── ④ 其他原有規則(回歸)────────────────────────────────────
 await ok  ("別人可以把粉絲數 +1",              updateDoc(doc(carol, "users/alice"), { followerCount: 4 }));
 await deny("別人不能把粉絲數 +5",              updateDoc(doc(carol, "users/alice"), { followerCount: 9 }));
