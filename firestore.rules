@@ -48,6 +48,18 @@ service cloud.firestore {
         allow read, write: if request.auth != null && request.auth.uid == uid;
       }
 
+      // 私人筆記:跟書分開放,書架公開時別人也讀不到(2026-12 起;id = 書的 id,不管書有沒有隱藏都放這裡)
+      match /bookNotes/{bookId} {
+        allow read, delete: if request.auth != null && request.auth.uid == uid;
+        // replaced = 搬舊資料時兩邊內容不同,被換掉的那份留底;上限要跟 app.js 的 NOTE_MAX 一致
+        allow create, update: if request.auth != null && request.auth.uid == uid
+                              && request.resource.data.keys().hasOnly(['notes', 'replaced', 'updatedAt'])
+                              && request.resource.data.notes is string
+                              && request.resource.data.notes.size() <= 100000
+                              && request.resource.data.get('replaced', '') is string
+                              && request.resource.data.get('replaced', '').size() <= 100000;
+      }
+
       // 追蹤：我管理「我追蹤誰」
       match /following/{targetUid} {
         allow read:  if true;
