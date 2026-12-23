@@ -92,6 +92,6 @@
 <h3>Do we both see the same number?</h3>
 <p>Not always. Your hidden books count in the score you see, but not in the one the other person sees. The score is worked out in your browser each time you open a shelf. It isn't saved, and the other person isn't notified.</p>
 <h3>Do my Goodreads ratings count?</h3>
-<p>Not right away. When you import a Goodreads file, each rating is saved as text in that book's notes. To make it count, rate the book again on its page in Concento. That rating is public.</p>
+<p>Not right away. When you import a Goodreads file, each rating is saved as text in that book's notes. To make it count, rate the book again on its page in Concento. That rating is public unless you've hidden the book.</p>
 
 <p>Concento is not affiliated with Goodreads or Open Library.</p>

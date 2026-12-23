@@ -34,7 +34,7 @@
 </ul>
 
 <h2>Who can see your books</h2>
-<p>A new shelf is private until you make it public. You can switch it back at any time, and you can hide individual books on a public shelf. Ratings, reviews and discussion comments are always public, even if your shelf is private or you've hidden the book.</p>
+<p>A new shelf is private until you make it public. You can switch it back at any time, and you can hide individual books on a public shelf. Reviews and discussion comments are public, even if your shelf is private. Ratings are too, except for books you've hidden: only you can see those.</p>
 
 <h2>Good to know before you sign up</h2>
 <ul>
