@@ -589,11 +589,11 @@ async function getAllBookDocs() {
 }
 
 // 切換單本隱藏:交易內把 doc 搬到另一個子集合(同 id),不會兩邊都有或兩邊都沒有。
-// 隱藏時,本人的公開評分 / 書評在同一筆交易裡收回(見 retirePublicReview);回傳收回了幾則。
+// 隱藏時,本人的公開評分 / 書評在同一筆交易裡收回(見 retirePublicReview);回傳它的結果。
 async function setBookHidden(book, hidden, moveText = false) {
   const id = book.id, from = bookDoc(id), to = (hidden ? hiddenCol : booksCol).doc(id);
-  if (from.path === to.path) { await from.update({ hidden }); return 0; }   // 還留在 books 的舊隱藏書要公開 → 原地改
-  let removed = 0;
+  if (from.path === to.path) { await from.update({ hidden }); return { removed: 0 }; }   // 還留在 books 的舊隱藏書要公開 → 原地改
+  let out = { removed: 0 };   // 回應掉了 SDK 會自動重跑,第二次已經沒有書評可收 → 只記「真的有收回」的那一次
   const mv = { book, hidden, done: false };
   movingBooks.set(id, mv);
   applyShelf();
@@ -608,25 +608,25 @@ async function setBookHidden(book, hidden, moveText = false) {
       if (got.moved)  delete data.notes;     // 舊筆記已經併進 bookNotes
       tx.set(to, data);
       if (src.exists) tx.delete(from);
-      removed = got.removed;
+      if (got.removed > 0) out = got;
     }));
   } catch (e) {
     if (movingBooks.get(id) === mv) movingBooks.delete(id);
     applyShelf();
     if (hidden && e.code === "permission-denied" && !(await ownPublicReviews(book)).length) {   // 規則還沒上線 → 舊做法
       await from.update({ hidden });
-      return 0;
+      return out;
     }
     throw e;
   }
-  if (movingBooks.get(id) !== mv) return removed;   // 期間登出 / 換帳號 / 刪書
+  if (movingBooks.get(id) !== mv) return out;   // 期間登出 / 換帳號 / 刪書
   mv.done = true;
   applyShelf();
   if (!hiddenUnsub) startHiddenListener();   // 之前被拒、現在寫得進去 = 規則剛上線 → 重開監聽
   setTimeout(() => {                         // 保險:snapshot 一直沒對上也不留殘影
     if (movingBooks.get(id) === mv) { movingBooks.delete(id); applyShelf(); }
   }, 10000);
-  return removed;
+  return out;
 }
 
 // ── 隱藏的書不留公開評分 / 書評 ──
@@ -687,12 +687,12 @@ function keepMovedReviews(base, cur, next) {
 function countAfter(me, by) { return Math.max(0, ((me.exists && me.data().reviewCount) || 0) + by); }
 function hasReviewText(r) { return !!String(r.text || "").trim(); }
 
-// 這本書目前自己公開的評分 / 書評(直接問伺服器;斷線會丟錯,不能當成「沒有」)
+// 這本書目前自己公開的評分 / 書評:[{ key, data }](直接問伺服器;斷線會丟錯,不能當成「沒有」)
 async function ownPublicReviews(book) {
-  const uid = currentUser.uid;
-  const snaps = await withTimeout(Promise.all(bookKeys(book).map(key =>
+  const uid = currentUser.uid, keys = bookKeys(book);
+  const snaps = await withTimeout(Promise.all(keys.map(key =>
     db.collection("catalog").doc(key).collection("reviews").doc(uid).get({ source: "server" }))));
-  return snaps.filter(s => s.exists).map(s => s.data());
+  return keys.flatMap((key, i) => snaps[i].exists ? [{ key, data: snaps[i].data() }] : []);
 }
 
 // 交易的一段:收回這本書的公開評分。書評文字接進私人筆記、公開那份刪掉、平均分與 reviewCount 扣回,同一筆交易一起生效,
@@ -720,55 +720,66 @@ async function retirePublicReview(tx, snap, moveText) {
            rating: book.rating > 0 ? 0 : (revs.map(r => r.rating).find(n => n > 0) || 0) };
 }
 
-// 已經隱藏的書(舊資料):收回公開評分,書留在原處。回傳收回幾則
+// 已經隱藏的書(舊資料):收回公開評分,書留在原處。回傳 retirePublicReview 的結果;書已經不是隱藏的 → null
 async function retireHiddenBook(book, moveText) {
   const ref = bookDoc(book.id);
-  const removed = await withTimeout(db.runTransaction(async tx => {
+  let out = { removed: 0 };   // 同 setBookHidden:自動重跑時不要被 0 蓋掉
+  const gone = await withTimeout(db.runTransaction(async tx => {
     const snap = await tx.get(ref);
-    if (!snap.exists || (ref.parent.id === "books" && snap.data().hidden !== true)) return 0;   // 剛刪掉或取消隱藏
+    if (!snap.exists || (ref.parent.id === "books" && snap.data().hidden !== true)) return true;   // 剛刪掉或取消隱藏
     const got = await retirePublicReview(tx, snap, moveText), patch = {};
     if (got.rating) patch.rating = got.rating;
     if (got.moved)  patch.notes = firebase.firestore.FieldValue.delete();
     if (Object.keys(patch).length) tx.update(ref, patch);
-    return got.removed;
+    if (got.removed > 0) out = got;
+    return false;
   }));
-  if (removed) deleteOwnActivity(book);   // 動態牆上的舊書評也一起收掉
-  return removed;
+  return gone ? null : out;
 }
 
-// 每次登入一次:隱藏的書如果還留著公開評分(以前的版本留下的)→ 只有星等的直接收回,有文字的問本人。
-// 查過沒問題的書 7 天內不重查(每本要花 1~2 次讀取);force = 剛發現有漏網的,全部重查。
+// 隱藏書檢查過的記號(這台裝置):書 id -> 時間。只有「伺服器確認沒有公開書評」而且「動態也刪乾淨」才寫
+const HIDDEN_OK_MS = 86400 * 1000;   // 一天內不重查
+function hiddenMarks(uid) { try { return JSON.parse(localStorage.getItem("hiddenRevOk:" + uid)) || {}; } catch (_) { return {}; } }
+function saveHiddenMarks(uid, m) { try { localStorage.setItem("hiddenRevOk:" + uid, JSON.stringify(m)); } catch (_) {} }
+
+// 每次登入一次:隱藏的書如果還留著公開評分(以前的版本留下的)→ 只有星等的直接收回,有文字的問本人;
+// 動態牆上的也一起收掉。查過沒問題的書一天內不重查(每本要花 1~2 次讀取);force = 剛發現有漏網的,全部重查。
 let hiddenSweepTried = false;
 async function sweepHiddenReviewsOnce(force) {
   if (!currentUser || !notesMoveReady || !booksSnapDocs || !hiddenAnswered || !hiddenUnsub || !notesAnswered || hiddenMoveBusy) return;
   if (hiddenSweepTried && !force) return;
   hiddenSweepTried = true;
-  const uid = currentUser.uid, col = hiddenCol, mark = "hiddenRevOk:" + uid;
+  const uid = currentUser.uid, col = hiddenCol, ok = hiddenMarks(uid);
   const still = () => currentUser?.uid === uid && hiddenCol === col;
-  let ok = {};
-  try { ok = JSON.parse(localStorage.getItem(mark)) || {}; } catch (_) {}
-  const fresh = id => !force && Date.now() - (ok[id] || 0) < 7 * 86400 * 1000;
-  const hidden = allBooks.filter(b => b.hidden);
-  const todo   = hidden.filter(b => !fresh(b.id) && !movingBooks.has(b.id));
-  const ask = [], keep = {};
-  hidden.forEach(b => { if (fresh(b.id)) keep[b.id] = ok[b.id]; });
+  const fresh = id => !force && Date.now() - (ok[id] || 0) < HIDDEN_OK_MS;
+  const todo  = allBooks.filter(b => b.hidden && !fresh(b.id) && !movingBooks.has(b.id));
+  const ask = [], clean = [], live = new Set();   // live = 還有公開書評的鑰匙
   let n = 0;
   for (let i = 0; i < todo.length; i += 10) {
     await Promise.all(todo.slice(i, i + 10).map(async b => {
       try {
         const revs = await ownPublicReviews(b);
         if (!still()) return;
-        if (revs.some(hasReviewText)) { ask.push(b); return; }
-        if (revs.length && await retireHiddenBook(b, false)) n++;
-        keep[b.id] = Date.now();
+        if (revs.some(r => hasReviewText(r.data))) { ask.push(b); revs.forEach(r => live.add(r.key)); return; }
+        const got = revs.length ? await retireHiddenBook(b, false) : { removed: 0 };
+        if (!got) return;
+        if (got.removed) n++;
+        clean.push(b);
       } catch (e) {
-        if (e.code === "review-text") ask.push(b);
+        if (e.code === "review-text") { ask.push(b); bookKeys(b).forEach(k => live.add(k)); }
         else console.warn("sweepHidden:", e.code || e);   // 下次登入再試
       }
     }));
     if (!still()) return;
   }
-  try { localStorage.setItem(mark, JSON.stringify(keep)); } catch (_) {}
+  // 等他回答的書:讀完 / 正在讀的動態照刪,書評動態跟還公開著的書評一致,先不動
+  const purged = await purgeHiddenActivity([...clean, ...ask], key => !live.has(key));
+  if (!still()) return;
+  const marks = hiddenMarks(uid), keep = {};   // 重讀一次:等的時候按了隱藏的書,記號會被拿掉
+  allBooks.forEach(b => { if (b.hidden && marks[b.id]) keep[b.id] = marks[b.id]; });
+  todo.forEach(b => delete keep[b.id]);
+  if (purged) clean.forEach(b => { keep[b.id] = Date.now(); });
+  saveHiddenMarks(uid, keep);
   if (n) showNote(t("Public ratings were removed from {n} hidden books. Your own ratings are kept.", { n }));
   if (!ask.length) return;
   maybeShowFirstBookPrivacyNotice();   // 該跳的登入提示先跳,下面再排隊等它關掉
@@ -811,7 +822,6 @@ async function migrateHiddenOnce() {
         batch.delete(src.doc(d.id));
       }
       await batch.commit();
-      live.forEach(d => deleteOwnActivity(d.data()));   // 以前留在動態牆上的也一起收掉(盡力而為)
     }
   } catch (e) { console.warn("migrateHidden:", e.code || e); }
   finally {
@@ -824,18 +834,38 @@ function isHiddenKey(key) {
   return !!key && allBooks.some(b => b.hidden && (b.catalogKey === key || catalogKeyFor(b.title, b.author) === key));
 }
 
-// 書變成隱藏 → 順手刪掉自己以前關於這本書的公開動態(盡力而為,失敗不吵)
-async function deleteOwnActivity(book) {
-  if (!currentUser) return;
-  const uid = currentUser.uid;
-  for (const key of new Set([book.catalogKey, catalogKeyFor(book.title, book.author)])) {
-    if (!key) continue;
-    try {
-      const snap = await db.collection("activity").where("uid", "==", uid).where("bookKey", "==", key).get();
-      snap.docs.forEach(d => d.ref.delete().catch(() => {}));
-    } catch (e) {}
+// 自己全部的公開動態(直接問伺服器:斷線會丟錯,不會被當成「沒有」)。只用 uid 一個條件,不必建複合索引
+async function ownActivityDocs(uid) {
+  return (await withTimeout(db.collection("activity").where("uid", "==", uid).get({ source: "server" }))).docs;
+}
+// 刪掉一批自己的動態,等伺服器確認;中途換了帳號就停
+async function dropActivity(uid, docs) {
+  for (let i = 0; i < docs.length; i += 400) {
+    if (currentUser?.uid !== uid) throw codedError("signed-out");
+    const batch = db.batch();
+    docs.slice(i, i + 400).forEach(d => batch.delete(d.ref));
+    await withTimeout(batch.commit());
+  }
+  const ids = new Set(docs.map(d => d.id)), kept = feedCache.filter(a => !ids.has(a.id));
+  if (kept.length !== feedCache.length) {
+    feedCache = kept;
+    if (currentView === "feed") renderFeed();
   }
 }
+// 隱藏的書不留公開動態。「讀完」「正在讀」一律刪;書評那種要 reviewGone(鑰匙) 為真(公開書評確定不在了)才刪。
+// 回傳有沒有刪乾淨;失敗不吵,沒寫記號的書下次登入會再試
+async function purgeHiddenActivity(books, reviewGone) {
+  if (!currentUser) return false;
+  if (!books.length) return true;
+  const uid = currentUser.uid, keys = new Set(books.flatMap(b => bookKeys(b)));
+  try {
+    const docs = await ownActivityDocs(uid);
+    await dropActivity(uid, docs.filter(d => hiddenActivityToDrop(d.data(), keys, reviewGone)));
+    return true;
+  } catch (e) { console.warn("purgeHiddenActivity:", e.code || e); return false; }
+}
+// 純函式:這則動態該不該跟著隱藏的書收掉
+function hiddenActivityToDrop(a, keys, reviewGone) { return keys.has(a.bookKey) && (a.type !== "review" || reviewGone(a.bookKey)); }
 
 // 匿名計數:手動加一本書(before = 加之前書架本數;書架還沒載完就不判斷第一本/第五本)
 function trackBookAdd(before, loaded) {
@@ -3177,22 +3207,24 @@ document.getElementById("toggleHideBtn").addEventListener("click", async () => {
   hideBusy = true;
   try {
     // 寫過公開書評的書 → 先問本人,同意了才移到筆記並隱藏
-    if (newHidden && (await ownPublicReviews(b)).some(hasReviewText)) { openHidAsk([b], true); return; }
+    if (newHidden && (await ownPublicReviews(b)).some(r => hasReviewText(r.data))) { openHidAsk([b], true); return; }
     if (currentDetailId === b.id) updateHideToggleUI(newHidden);   // 不必問 → 馬上反映,體感順
     if (!newHidden) await setBookHidden(b, false);
-    else if (await hideBook(b, false)) showNote(t("Your public rating for this book was removed. It's still on your shelf."));
+    else if ((await hideBook(b, false)).removed) showNote(t("Your public rating for this book was removed. It's still on your shelf."));
   } catch (e) {
     if (currentDetailId === b.id) updateHideToggleUI(!newHidden);  // 失敗還原
     if (e.code === "review-text") openHidAsk([b], true);           // 查完到寫入之間,別的分頁剛寫了書評
     else alert(t("Failed") + ": " + e.message);
   } finally { hideBusy = false; }
 });
-// 隱藏一本書:公開評分一起收回(回傳幾則),動態牆上的也收掉
+// 隱藏一本書:公開評分一起收回(回傳 retirePublicReview 的結果),動態牆上的也收掉
 async function hideBook(b, moveText) {
-  const removed = await setBookHidden(b, true, moveText);
-  deleteOwnActivity(b);
+  const uid = currentUser.uid, marks = hiddenMarks(uid);
+  if (marks[b.id]) { delete marks[b.id]; saveHiddenMarks(uid, marks); }   // 之前隱藏時的記號作廢 → 下面有哪一步沒做成,下次登入會補
+  const got = await setBookHidden(b, true, moveText);
   if (currentDetailId === b.id) updateHideToggleUI(true);
-  return removed;
+  await purgeHiddenActivity([b], () => true);   // 書評在上面那筆交易裡已經收回;這步失敗不擋隱藏
+  return got;
 }
 
 // ── 詢問:公開書評移到私人筆記 ──
@@ -3230,7 +3262,8 @@ function paintHidAsk() {
     for (const b of ask.books) {
       try {
         if (!notesMoveReady) throw codedError("not-ready");   // 登入後的一次性筆記整理還沒跑完 → 請他再試
-        await (ask.hide ? hideBook(b, true) : retireHiddenBook(b, true));
+        if (ask.hide) await hideBook(b, true);
+        else if (await retireHiddenBook(b, true)) await purgeHiddenActivity([b], () => true);
       } catch (e) {
         console.warn("move review:", e.code || e);
         left.push(b);
@@ -5511,20 +5544,7 @@ async function pruneOwnActivity(uid, force) {
   } catch (_) {}
   try {
     if (drop.length) {
-      // 只用 uid 一個條件(不必建複合索引);指定向伺服器查:斷線時預設會回空的,會被誤記成清完了
-      const snap = await db.collection("activity").where("uid", "==", uid).get({ source: "server" });
-      const old  = snap.docs.filter(d => drop.includes(d.data().type));
-      for (let i = 0; i < old.length; i += 400) {
-        if (!currentUser || currentUser.uid !== uid) return;
-        const batch = db.batch();
-        old.slice(i, i + 400).forEach(d => batch.delete(d.ref));
-        await batch.commit();
-      }
-      const kept = feedCache.filter(a => a.uid !== uid || !drop.includes(a.type));
-      if (kept.length !== feedCache.length) {
-        feedCache = kept;
-        if (currentView === "feed") renderFeed();
-      }
+      await dropActivity(uid, (await ownActivityDocs(uid)).filter(d => drop.includes(d.data().type)));
     }
     // 等待期間又改了設定 → 不記,交給後面那一次
     if (currentUser && currentUser.uid === uid && (ownActivityToDrop().join(",") || "none") === sig) {
