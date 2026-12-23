@@ -1998,6 +1998,7 @@ body:has(.modal-overlay.open) .book-grid { overflow: hidden; }
 .draft-note { display: none; padding: 10px 12px; border-radius: var(--r-12); background: var(--paper); font-size: var(--fs-13); line-height: 1.7; color: var(--ink); }
 .keep-draft .draft-note { display: block; }
 .disc-hidden-note { margin-bottom: 8px; font-size: var(--fs-13); line-height: 1.6; color: var(--ink-soft); }
+#hidRevModal .modal-footer { flex-wrap: wrap; }
 .hid-list { max-height: 30vh; overflow-y: auto; padding-left: 20px; font-size: var(--fs-14); line-height: 1.7; color: var(--ink); }
 
 /* ── 意見回饋:左側欄按鈕 + 置中彈窗 ── */
