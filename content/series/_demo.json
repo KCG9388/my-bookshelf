@@ -1,0 +1,65 @@
+{
+  "kind": "series",
+  "slug": "demo",
+  "title": "示範系列小說有幾本？原作順序與繁體中文版對照",
+  "description": "這是開發用的示範系列，書名、作者、出版社與 ISBN 全部是假的佔位資料，只用來檢查順序表、三種繁體中文版狀態、絕版、特殊形式與補充說明的顯示方式，不會出現在正式網站上。",
+  "order_basis": "日文原作出版順序",
+  "intro": [
+    "這是一份示範系列，內容全部是假資料。"
+  ],
+  "criteria": "示範系列的全部作品，不含外傳（佔位文字）。",
+  "updated": "2026-12-23",
+  "related": ["/lists/honya-taisho/"],
+  "notes": [
+    {
+      "text": "示範補充：某套書只收前三部，少第 4 部（佔位文字）。",
+      "sources": ["https://example.com/set", "https://www.example.org/set"]
+    }
+  ],
+  "sources": [
+    { "label": "示範來源一", "url": "https://example.com/" }
+  ],
+  "items": [
+    {
+      "no": 1,
+      "orig_year": 1986,
+      "orig_title": "示範の本",
+      "orig_author": "示範作者",
+      "zh_status": "published",
+      "zh": { "title": "示範書名一", "author": "示範作者", "translator": "示範譯者一", "publisher": "示範出版社", "pub_date": "2020-01", "isbn13": "9780000000019" },
+      "notes": "",
+      "sources": ["https://example.com/book/1"]
+    },
+    {
+      "no": 2,
+      "orig_year": 1989,
+      "orig_title": "悪意佔位",
+      "orig_author": "示範作者",
+      "zh_status": "published",
+      "zh": { "title": "示範書名二：一個刻意寫得很長的副標題，用來測試順序表在窄螢幕的換行", "author": "示範作者", "translator": "示範譯者二", "publisher": "名字比較長的示範出版社", "pub_date": "2021", "isbn13": "9780000000026", "out_of_print": true },
+      "notes": "示範備註：這一版已絕版（佔位文字）。",
+      "sources": ["https://example.com/book/2"]
+    },
+    {
+      "no": 4,
+      "orig_year": 2001,
+      "orig_title": "音声だけの示範",
+      "orig_author": "示範作者",
+      "form_note": "原作只有有聲書（佔位文字）。",
+      "zh_status": "none",
+      "zh": null,
+      "notes": "",
+      "sources": ["https://example.com/book/4"]
+    },
+    {
+      "no": 3,
+      "orig_year": 1996,
+      "orig_title": "Example Title That Is Long 3",
+      "orig_author": "示範作者",
+      "zh_status": "unknown",
+      "zh": null,
+      "notes": "",
+      "sources": ["https://example.com/book/3"]
+    }
+  ]
+}
