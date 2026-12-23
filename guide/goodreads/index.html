@@ -70,7 +70,7 @@
     <tr><th scope="row">書名</th><td>書名，結尾括號裡的系列名與集數會去掉</td></tr>
     <tr><th scope="row">作者</th><td>作者；中文書的作者欄如果是拼音，會盡量換成檔案裡附的中文名</td></tr>
     <tr><th scope="row">ISBN</th><td>保留，用來認出同一本書</td></tr>
-    <tr><th scope="row">書架狀態</th><td>read：已讀完<br />currently-reading：正在閱讀<br />to-read：想讀</td></tr>
+    <tr><th scope="row">書架狀態</th><td>read：已讀完<br />currently-reading：正在閱讀<br />to-read：想讀<br />自建的棄讀類書架（例如 did-not-finish、dnf）：棄讀<br />自建的暫停類書架（例如 on-hold）：待讀</td></tr>
     <tr><th scope="row">讀完日期、頁數</th><td>讀完日期、總頁數</td></tr>
     <tr><th scope="row">評分、評論</th><td>放進這本書的「筆記」，評分會寫成 ★★★★☆ 這樣的文字</td></tr>
   </tbody>
@@ -81,7 +81,7 @@
 <ul>
   <li><strong>評分不會變成正式評分。</strong>它只是筆記裡的文字，不列入<a href="/guide/similarity/">閱讀相似度</a>。想列入，要在書的詳情頁重新送出星等；送出的評分和評論是公開的。</li>
   <li><strong>類型是空白的。</strong>補上之後，相似度才比得到類型。</li>
-  <li><strong>自己建的書架不會保留。</strong>如果你在 Goodreads 另外建了「棄讀」這種狀態，匯入後會標成「已讀完」，要自己改回來。</li>
+  <li><strong>自己建的書架名稱不會保留。</strong>看得懂的狀態會照上表對應；看不懂的，有讀完日期或評分就標成「已讀完」，沒有就標成「想讀」。匯入後可以自己改。</li>
   <li><strong>私人筆記、重讀次數不會匯入。</strong></li>
   <li><strong>重複的書會跳過。</strong>ISBN 或書名跟架上的書相同，就算重複。兩本不同的書剛好同名，第二本也會被跳過，要自己加。</li>
 </ul>

@@ -2983,6 +2983,18 @@ function parseCSVAll(text, delim = ",") {
 }
 
 const CJK_RE = /[぀-ヿ㐀-䶿一-鿿]/;
+// Goodreads 的 Exclusive Shelf 除了三個內建值,使用者可以自建(例如 did-not-finish、on-hold)。
+// 自建的不能一律當成已讀完:認得的照意思對應,認不得的看有沒有讀完的證據(讀完日期或評分)。
+function goodreadsStatus(shelf, hasReadDate, hasRating) {
+  const s = String(shelf || "").trim().toLowerCase().replace(/[\s_]+/g, "-");
+  if (s === "to-read") return "Want to Read";
+  if (s === "currently-reading") return "Now Reading";
+  if (s === "read") return "Finished";
+  if (/(^|-)(dnf|did-?not-?finish(ed)?|didn-?t-finish|didn['’]t-finish|abandoned|gave-up|given-up|unfinished|not-finished|quit)(-|$)|棄讀|弃读|沒讀完|未讀完/.test(s)) return "DNF";
+  if (/(^|-)(on-hold|paused?|on-pause|hiatus|set-aside|tbr|to-be-read)(-|$)|暫停|待讀/.test(s)) return "TBR";
+  return hasReadDate || hasRating ? "Finished" : "Want to Read";
+}
+
 function parseGoodreadsCSV(text, filename) {
   const rows = parseCSVAll(text);
   if (rows.length < 2) { alert("CSV appears empty."); return; }
@@ -2994,7 +3006,6 @@ function parseGoodreadsCSV(text, filename) {
               review: idx("my review"), isbn13: idx("isbn13"), isbn: idx("isbn") };
   if (I.title === -1 || I.shelf === -1) { alert("Could not recognize this Goodreads CSV."); return; }
 
-  const statusMap = { "to-read": "Want to Read", "currently-reading": "Now Reading", "read": "Finished" };
   parsedBooks = [];
   for (let r = 1; r < rows.length; r++) {
     const cells = rows[r];
@@ -3018,7 +3029,7 @@ function parseGoodreadsCSV(text, filename) {
       author = cjkAddl[0];
     }
 
-    const status     = statusMap[get(I.shelf)] || "Finished";
+    const status     = goodreadsStatus(get(I.shelf), !!get(I.read), (parseInt(get(I.rating)) || 0) > 0);
     const totalPages = parseInt(get(I.pages)) || 0;
     const finishDate = parseNotionDate(get(I.read));
     const addedDate  = parseNotionDate(get(I.added));
