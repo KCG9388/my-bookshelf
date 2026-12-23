@@ -1,0 +1,110 @@
+{
+  "slug": "demo-b",
+  "title": "示範書單乙：只有六筆的佔位書單",
+  "description": "第二份開發用的示範書單，同樣全部是假的佔位資料。用來檢查總覽頁列出兩份書單時的樣子、同一年有好幾本書時的順序，以及欄位大量缺漏時頁面會不會出錯。",
+  "intro": "只有一段文字的開頭說明（佔位）。",
+  "criteria": "示範獎 2024~2026 的決選作品（佔位文字）。",
+  "updated": "2026-12-20",
+  "sources": [
+    {
+      "label": "示範來源一",
+      "url": "https://example.com/"
+    }
+  ],
+  "items": [
+    {
+      "year": 2024,
+      "award_note": "第 1 回 示範獎",
+      "orig_title": "Example Title 1",
+      "orig_author": "Example Author 1",
+      "zh_status": "published",
+      "zh": {
+        "title": "示範書名一",
+        "author": "示範作者一",
+        "translator": "示範譯者一",
+        "publisher": "示範出版社",
+        "pub_date": "2025-01",
+        "isbn13": "9780000000019"
+      },
+      "notes": "",
+      "sources": [
+        "https://example.com/book/1"
+      ]
+    },
+    {
+      "year": 2024,
+      "award_note": "第 2 回 示範獎",
+      "orig_title": "Example Title 2",
+      "orig_author": "Example Author 2",
+      "zh_status": "none",
+      "zh": null,
+      "notes": "",
+      "sources": [
+        "https://example.com/book/2"
+      ]
+    },
+    {
+      "year": 2025,
+      "award_note": "第 3 回 示範獎",
+      "orig_title": "Example Title 3",
+      "orig_author": "Example Author 3",
+      "zh_status": "published",
+      "zh": {
+        "title": "示範書名三",
+        "translator": null
+      },
+      "notes": "",
+      "sources": [
+        "https://example.com/book/3"
+      ]
+    },
+    {
+      "year": 2025,
+      "award_note": null,
+      "orig_title": "Example Title 4",
+      "orig_author": "",
+      "zh_status": "unknown",
+      "zh": null,
+      "notes": "",
+      "sources": []
+    },
+    {
+      "year": 2026,
+      "award_note": "第 5 回 示範獎",
+      "orig_title": "Example Title 5",
+      "orig_author": "Example Author 5",
+      "zh_status": "published",
+      "zh": {
+        "title": "示範書名五",
+        "author": "示範作者五",
+        "translator": "示範譯者五",
+        "publisher": "示範出版社",
+        "pub_date": "2025-05",
+        "isbn13": "9780000000057"
+      },
+      "notes": "",
+      "sources": [
+        "https://example.com/book/5"
+      ]
+    },
+    {
+      "year": 2026,
+      "award_note": "第 6 回 示範獎",
+      "orig_title": "Example Title 6",
+      "orig_author": "Example Author 6",
+      "zh_status": "published",
+      "zh": {
+        "title": "示範書名六",
+        "author": "示範作者六",
+        "translator": "示範譯者六",
+        "publisher": "示範出版社",
+        "pub_date": "2025-06",
+        "isbn13": "9780000000064"
+      },
+      "notes": "",
+      "sources": [
+        "https://example.com/book/6"
+      ]
+    }
+  ]
+}

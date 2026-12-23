@@ -1,0 +1,153 @@
+{
+  "slug": "demo-a",
+  "title": "示範書單甲：佔位資料對照",
+  "description": "這是開發用的示範書單，所有書名、作者、出版社與 ISBN 都是假的佔位資料，只用來檢查版面、缺欄位與三種繁體中文版狀態的顯示方式，不會出現在正式網站上。",
+  "intro": [
+    "這是一份示範書單，內容全部是假資料。",
+    "第二段說明文字，用來檢查段落之間的距離。"
+  ],
+  "criteria": "示範獎 2019~2026 每一屆的得獎作品，全部列出，不挑選（佔位文字）。",
+  "updated": "2026-12-23",
+  "sources": [
+    {
+      "label": "示範來源一",
+      "url": "https://example.com/"
+    },
+    {
+      "label": "示範來源二",
+      "url": "https://example.org/"
+    }
+  ],
+  "items": [
+    {
+      "year": 2019,
+      "award_note": "第 1 回 示範獎",
+      "orig_title": "Example Title 1",
+      "orig_author": "Example Author 1",
+      "zh_status": "published",
+      "zh": {
+        "title": "示範書名一",
+        "author": "示範作者一",
+        "translator": "示範譯者一",
+        "publisher": "示範出版社",
+        "pub_date": "2025-01",
+        "isbn13": "9780000000019"
+      },
+      "notes": "",
+      "sources": [
+        "https://example.com/book/1"
+      ]
+    },
+    {
+      "year": 2020,
+      "award_note": "第 2 回 示範獎",
+      "orig_title": "Example Title 2",
+      "orig_author": "Example Author 2",
+      "zh_status": "published",
+      "zh": {
+        "title": "示範書名二",
+        "author": "示範作者二",
+        "translator": "示範譯者二",
+        "publisher": "示範出版社",
+        "pub_date": "2025-02",
+        "isbn13": "9780000000026"
+      },
+      "notes": "",
+      "sources": [
+        "https://example.com/book/2"
+      ],
+      "cover": "/apple-touch-icon.png"
+    },
+    {
+      "year": 2021,
+      "award_note": "第 3 回 示範獎",
+      "orig_title": "Example Title 3",
+      "orig_author": "Example Author 3",
+      "zh_status": "none",
+      "zh": null,
+      "notes": "",
+      "sources": [
+        "https://example.com/book/3"
+      ]
+    },
+    {
+      "year": 2022,
+      "award_note": "第 4 回 示範獎",
+      "orig_title": "Example Title 4",
+      "orig_author": "Example Author 4",
+      "zh_status": "unknown",
+      "zh": null,
+      "notes": "",
+      "sources": [
+        "https://example.com/book/4"
+      ]
+    },
+    {
+      "year": 2023,
+      "award_note": "第 5 回 示範獎",
+      "orig_title": "Example Title 5",
+      "orig_author": "Example Author 5",
+      "zh_status": "published",
+      "zh": {
+        "title": "示範書名五",
+        "author": "示範作者五",
+        "translator": "示範譯者五",
+        "publisher": "示範出版社",
+        "pub_date": "2025-05",
+        "isbn13": "9780000000057"
+      },
+      "notes": "示範備註：這一筆的封面網址是壞的，用來測試退回文字封面。",
+      "sources": [
+        "https://example.com/book/5"
+      ],
+      "cover": "https://example.invalid/missing.jpg"
+    },
+    {
+      "year": 2024,
+      "award_note": "第 6 回 示範獎",
+      "orig_title": "Example Title 6",
+      "orig_author": "Example Author 6",
+      "zh_status": "published",
+      "zh": {
+        "title": "示範書名六：一個刻意寫得很長的副標題，用來測試標題換行與文字封面",
+        "author": "",
+        "publisher": "示範出版社"
+      },
+      "notes": "",
+      "sources": [
+        "https://example.com/book/6"
+      ]
+    },
+    {
+      "year": 2025,
+      "award_note": "第 7 回 示範獎",
+      "orig_title": "Example Title That Is Deliberately Very Long To Test Wrapping On Narrow Screens 7",
+      "orig_author": "Example Author 7",
+      "zh_status": "none",
+      "zh": null,
+      "notes": "",
+      "sources": [
+        "https://example.com/book/7"
+      ]
+    },
+    {
+      "year": 2026,
+      "award_note": "",
+      "orig_title": "Example Title 8",
+      "orig_author": "Example Author 8",
+      "zh_status": "published",
+      "zh": {
+        "title": "示範書名八",
+        "author": "示範作者八",
+        "translator": "示範譯者八",
+        "publisher": "示範出版社",
+        "pub_date": "2025-08",
+        "isbn13": "9780000000088"
+      },
+      "notes": "",
+      "sources": [
+        "https://example.com/book/8"
+      ]
+    }
+  ]
+}
