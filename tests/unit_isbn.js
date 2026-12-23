@@ -20,7 +20,7 @@ function grabConst(name) {
 }
 
 const fns = ["catalogKeyFor", "normIsbn13", "normTitleKey", "sameTitle", "validISBN13", "validISBN10",
-  "isbn10to13", "rarityWeight", "parseCSVAll", "parseGoodreadsCSV", "parseFlexibleCSV",
+  "isbn10to13", "rarityWeight", "parseCSVAll", "goodreadsStatus", "parseGoodreadsCSV", "parseFlexibleCSV",
   "normalizeShelfStatus", "cleanNotionCell", "parseNotionDate", "cleanDesc"];
 const code = [grabConst("CJK_RE"), ...fns.map(grab)].join("\n");
 
@@ -83,6 +83,14 @@ eq("Goodreads ISBN13 欄", books[0].isbn13, "9780316769488");
 eq("Goodreads 只有 ISBN-10 → 轉 13", books[1].isbn13, "9780316769488");
 eq("Goodreads 無 ISBN → 空", books[2].isbn13, "");
 eq("Goodreads 狀態沒被改壞", books[0].status, "Finished");
+
+// ── Goodreads 書架 → 狀態(自建的專屬書架不能一律當成讀完)──
+for (const [shelf, read, rated, want] of [
+  ["read", false, false, "Finished"], ["to-read", true, true, "Want to Read"], ["currently-reading", false, false, "Now Reading"],
+  ["did-not-finish", true, true, "DNF"], ["DNF", false, false, "DNF"], ["abandoned", false, true, "DNF"], ["棄讀", false, false, "DNF"],
+  ["on-hold", false, false, "TBR"], ["paused", true, false, "TBR"], ["tbr", false, false, "TBR"],
+  ["favorites", true, false, "Finished"], ["favorites", false, true, "Finished"], ["favorites", false, false, "Want to Read"], ["", false, false, "Want to Read"],
+]) eq(`書架 ${shelf || "(空)"} 有日期=${read} 有評分=${rated}`, F("goodreadsStatus")(shelf, read, rated), want);
 
 // ── 通用 CSV:isbn / isbn13 別名 ──
 F("parseFlexibleCSV")("Title,Author,ISBN\nCatcher,Salinger,978-0-316-76948-8\n", "y.csv");
