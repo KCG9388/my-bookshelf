@@ -820,11 +820,12 @@ async function legacyCandidates(books, docs) {
   return books.flatMap(book => rows.filter(r => r && maybeSameBook(book, r.key, r.cat))
     .map(r => ({ book, key: r.key, data: r.data, title: r.cat.title || r.key, viaOld: false })));
 }
-// 純函式:先查哪幾把。鑰匙的後半就是作者 → 作者對得上的排前面(最多 60),其餘只能靠 ISBN,最多再查 20 把
+// 純函式:先查哪幾把。鑰匙的後半就是作者 → 作者對得上的先查,其餘只能靠 ISBN;各最多 20 把(作者對得上的每把都要問本人,太多會問不完)
 function legacyKeysToCheck(keys, books) {
   const ends = [...new Set(books.map(b => catalogKeyFor("", b.author)))].filter(e => e.length > 1);
+  keys = keys.filter(k => !books.every(b => (b.notKeys || []).includes(k)));   // 都回答過「不是」的不佔名額 → 下次輪到後面的
   const likely = keys.filter(k => ends.some(e => k.endsWith(e)));
-  return [...likely.slice(0, 60), ...keys.filter(k => !likely.includes(k)).slice(0, 20)];
+  return [...likely.slice(0, 20), ...keys.filter(k => !likely.includes(k)).slice(0, 20)];
 }
 // 純函式:書目 cat 會不會是 book 改名之前的那一本(只是候選,一定要問本人)
 function maybeSameBook(book, key, cat) {
@@ -2980,12 +2981,14 @@ function renderReviews(reviews) {
   // Bind delete buttons
   reviewsList.querySelectorAll(".btn-delete-review").forEach(btn => {
     btn.addEventListener("click", async () => {
-      if (!confirm(t("Delete your review?"))) return;
+      if (btn.disabled || !confirm(t("Delete your review?"))) return;
+      btn.disabled = true;
       try {
         const key = currentCatalogKey(), uid = currentUser.uid;
         await dropActivity(uid, (await ownActivityOf(uid, [key])).filter(d => d.data().type === "review"));   // 動態牆上的全文也一起刪;放前面 → 失敗時書評還在,再按一次就好
         await removeReviewFromCatalog(key, uid);
       } catch(e) { alert(t("Failed to delete") + ": " + e.message); }
+      btn.disabled = false;
     });
   });
 
@@ -3066,7 +3069,7 @@ document.getElementById("submitReviewBtn").addEventListener("click", async () =>
       reviewerName: name,
       tag:          myTag(),
       rating,
-      text,
+      text:         text || null,   // 這個表單只在沒看到自己書評時出現;其實有寫過(還沒載到)→ 空白不蓋掉原文
       readPercent:  Number.isFinite(pct) ? pct : null,
       photoURL:     myPhoto(),
       createdAt:    firebase.firestore.FieldValue.serverTimestamp(),
@@ -3438,7 +3441,10 @@ function paintHidAsk() {
 }
 (function setupHidAsk() {
   const modal = document.getElementById("hidRevModal"), FV = firebase.firestore.FieldValue;
-  document.getElementById("hidRevCancel").addEventListener("click", () => closeSheet("hidRevModal"));
+  document.getElementById("hidRevCancel").addEventListener("click", () => {
+    if (hidAsk && hidAsk.turned && Date.now() - hidAsk.since < 700) return;   // 換題後按鈕會移位 → 連點的第二下不算取消
+    closeSheet("hidRevModal");
+  });
   document.getElementById("hidRevOk").addEventListener("click", () => answer(true));
   document.getElementById("hidRevNo").addEventListener("click", () => answer(false));
 
@@ -3462,7 +3468,7 @@ function paintHidAsk() {
     delete modal.dataset.busy;
     if (hidAsk !== ask) return;   // 期間登出了
     if (!ask.books.length) { closeSheet("hidRevModal"); return; }
-    ask.since = Date.now();
+    ask.since = Date.now(); ask.turned = true;
     paintHidAsk();
     if (!modal.classList.contains("open")) { if (ask.msg) showNote(t(ask.msg)); }   // 做到一半按了上一頁 → 結果還是要讓他知道
     else document.getElementById("hidRevCancel").focus();   // 還有下一題或沒成功 → 焦點回到最安全的那顆
