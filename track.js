@@ -13,7 +13,8 @@
     "landing_cta signup login_day book_add import_done first_book five_books " +
     "pubshelf_view compat_view review_post follow " +
     "cmp_open cmp_start cmp_done cmp_share cmp_friend_open cmp_friend_done cmp_reply_open cmp_to_signup cmp_want_add " +
-    "page_view page_cta").split(" ");
+    "page_view page_cta " +
+    "pv_series pv_tool pv_en pv_list pv_guide tool_run tool_cta").split(" ");
 
   function today() { return Math.floor(Date.now() / 86400000); }
   function load() {
@@ -138,6 +139,16 @@
     evs.forEach(track);
   }
 
+  // 靜態頁分類瀏覽:<body data-pv="series|tool|en|list|guide"> → pv_<分類>。
+  // 只送分類,不送網址或頁名;沒有這個屬性、或值不在名單內就不送(track 會擋)。
+  // 工具頁自己呼叫 cstat.track("tool_run") / cstat.track("tool_cta"),一樣只有次數、不帶任何檔案內容。
+  function pageKind() {
+    var b = document.body, kind = b && b.getAttribute("data-pv");
+    if (kind) track("pv_" + kind);
+  }
+
   window.cstat = { track: track, action: action, cmpDone: cmpDone, five: five, oncePerDay: oncePerDay, bucket: bucket, init: init };
   init();
+  if (document.body) pageKind();
+  else if (document.addEventListener) document.addEventListener("DOMContentLoaded", pageKind);   // 放在 <head> 載入時
 })();

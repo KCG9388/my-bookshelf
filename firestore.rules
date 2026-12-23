@@ -160,6 +160,6 @@ service cloud.firestore {
     let day = string(request.time.year()) + '-' + string(request.time.month()) + '-' + string(request.time.day());
     return id.size() <= 40
       && id.split('_')[0] == day
-      && id[day.size() + 1 : id.size()].matches('^(visit|visit_new|back_d1_14|back_act|cmp_back_act|src_direct|src_search|src_threads|src_ig|src_fb|src_line|src_share|src_pwa|src_other|landing_cta|signup|login_day|book_add|import_done|first_book|five_books|pubshelf_view|compat_view|review_post|follow|cmp_open|cmp_start|cmp_done|cmp_share|cmp_friend_open|cmp_friend_done|cmp_reply_open|cmp_to_signup|cmp_want_add|page_view|page_cta)$');
+      && id[day.size() + 1 : id.size()].matches('^(visit|visit_new|back_d1_14|back_act|cmp_back_act|src_direct|src_search|src_threads|src_ig|src_fb|src_line|src_share|src_pwa|src_other|landing_cta|signup|login_day|book_add|import_done|first_book|five_books|pubshelf_view|compat_view|review_post|follow|cmp_open|cmp_start|cmp_done|cmp_share|cmp_friend_open|cmp_friend_done|cmp_reply_open|cmp_to_signup|cmp_want_add|page_view|page_cta|pv_series|pv_tool|pv_en|pv_list|pv_guide|tool_run|tool_cta)$');
   }
 }
