@@ -51,7 +51,7 @@
   <link rel="dns-prefetch" href="https://books.googleusercontent.com" />
   <link rel="dns-prefetch" href="https://covers.openlibrary.org" />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..800;1,9..144,400..800&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@500;700;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=20261223d" />
+  <link rel="stylesheet" href="style.css?v=20261223e" />
   <script>
     /* 第一次畫面出來之前先看本機痕跡。介紹頁預設看得到(爬蟲、關 JS、新訪客),只有兩種人先收起來:
        wait-auth = 這台登入過(等 app.js 確認,免得閃一下介紹頁);wait-lang = 要看英文(等 app.js 翻完)。
@@ -843,6 +843,7 @@
 
         <div class="detail-dates detail-shelf-only" id="detailDates"></div>
         <div class="detail-notes detail-shelf-only" id="detailNotes"></div>
+        <div class="detail-shelf-only"><details id="detailOldNotes" class="detail-old-notes" hidden><summary>Earlier note (saved separately)</summary><div class="detail-notes"></div></details></div>
       </div>
     </div>
 
@@ -1419,8 +1420,8 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
 <script src="firebase-config.js"></script>
-<script src="track.js?v=20261223d"></script>
-<script src="app.js?v=20261223d"></script>
+<script src="track.js?v=20261223e"></script>
+<script src="app.js?v=20261223e"></script>
 <script>
   /* 註冊 service worker → 讓 Android 可「安裝 App」、離線殼層兜底(網路優先、不服務舊版) */
   if ("serviceWorker" in navigator) {

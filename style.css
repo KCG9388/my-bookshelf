@@ -1008,6 +1008,7 @@ body:has(.modal-overlay.open) .book-grid { overflow: hidden; }
   overflow-y: auto;
 }
 .detail-notes:empty { display: none; }
+.detail-old-notes summary { font-size: var(--fs-13); color: var(--ink-soft); cursor: pointer; padding: 6px 0; }
 
 .detail-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
 /* 個別書籍「隱藏」眼睛 toggle:推到動作列最右、與編輯/刪除同高對齊 */

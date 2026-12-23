@@ -382,7 +382,7 @@ const lateHides      = new Map();   // 逾時或斷線、不知道有沒有隱�
 function resetShelfState() {
   booksSnapDocs = null; hiddenDocs = []; hiddenAnswered = false; hiddenMigrated = false;
   hiddenIds = new Set(); movingBooks.clear(); lateHides.clear();
-  notesById = new Map(); notesAnswered = false;
+  notesById = new Map(); oldNotesById = new Map(); notesAnswered = false;
   notesMoveReady = false; notesMoveTried = false; hiddenMoveBusy = false;
   hiddenSweepTried = false;
 }
@@ -414,6 +414,7 @@ function startHiddenListener() {
 
 // ── 私人筆記:第三個子集合的監聽 / 存 / 刪 / 舊資料搬移 ──
 let notesById      = new Map();   // 書 id -> 筆記文字(bookNotes 最新內容)
+let oldNotesById   = new Map();   // 書 id -> 搬移時兩邊內容不同、另外留底的那份(bookNotes 的 replaced)
 let notesAnswered  = false;       // bookNotes 有回應了(成功或被拒都算)
 let notesMoveReady = false;       // 登入後的一次性整理都跑完了,可以開始搬
 let notesMoveTried = false;       // 這次登入已試過搬移
@@ -422,6 +423,7 @@ let hiddenMoveBusy = false;       // 隱藏書正在搬(搬書會用到整份舊
 function startNotesListener() {
   notesUnsub = notesCol.onSnapshot(snapshot => {
     notesById = new Map(snapshot.docs.map(d => [d.id, d.data().notes || ""]));
+    oldNotesById = new Map(snapshot.docs.filter(d => d.data().replaced).map(d => [d.id, d.data().replaced]));
     notesAnswered = true;
     applyShelf();
     moveNotesOnce();
@@ -437,9 +439,9 @@ function startNotesListener() {
 function checkNoteLength(notes) {
   if (notes.length > NOTE_MAX) throw new Error(t("Notes are too long (max {n} characters).", { n: NOTE_MAX }));
 }
-// 把一本書的筆記放進批次(或交易);清空 = 刪掉那份
-function putNote(batch, id, notes) {
-  if (notes) batch.set(notesCol.doc(id), { notes, updatedAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true });
+// 把一本書的筆記放進批次(或交易);清空 = 刪掉那份。有另外留底的舊筆記時只清文字,不能連留底一起刪
+function putNote(batch, id, notes, keepDoc = oldNotesById.has(id)) {
+  if (notes || keepDoc) batch.set(notesCol.doc(id), { notes, updatedAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true });
   else batch.delete(notesCol.doc(id));
 }
 // bookNotes 被拒而且監聽也被拒、又從沒搬成功過 = 規則還沒上線 → 才准退回舊做法(筆記寫在書文件裡)
@@ -478,7 +480,7 @@ async function updateBook(id, book, notes, base = "") {
       const next = keepMovedReviews(base, cur.notes || "", notes);
       checkNoteLength(next);
       tx.update(ref, { ...book, notes: firebase.firestore.FieldValue.delete() });
-      putNote(tx, id, next);
+      putNote(tx, id, next, !!cur.replaced);
     });
     reviveNotesListener();
   } catch (e) {
@@ -914,7 +916,7 @@ async function sweepHiddenReviewsOnce(force) {
   if (!still()) return;
   const purged = !!docs && await purgeHiddenActivity([...clean, ...ask], [...live], docs);
   let guessed = !!docs;
-  try { if (docs) same.push(...await legacyCandidates([...clean, ...ask], docs)); } catch (e) { guessed = false; console.warn("sweepHidden old titles:", e.code || e); }
+  try { if (docs) { const more = await legacyCandidates([...clean, ...ask], docs); same.push(...more); guessed = more.length < 20; } } catch (e) { guessed = false; console.warn("sweepHidden old titles:", e.code || e); }
   if (!still()) return;
   const marks = hiddenMarks(uid), keep = {};   // 重讀一次:等的時候按了隱藏的書,記號會被拿掉
   allBooks.forEach(b => { if (b.hidden && marks[b.id]) keep[b.id] = marks[b.id]; });
@@ -2652,6 +2654,9 @@ function openDetail(id) {
   if (b.finishDate) dates.push(t("Finished: {d}", { d: b.finishDate }));
   document.getElementById("detailDates").textContent = dates.join("  ·  ");
   document.getElementById("detailNotes").textContent = b.notes || "";
+  const oldNotes = document.getElementById("detailOldNotes");
+  oldNotes.hidden = !oldNotesById.has(b.id); oldNotes.open = false;
+  oldNotes.querySelector(".detail-notes").textContent = oldNotesById.get(b.id) || "";
 
   detailModal.classList.add("open");
   setSocialTab(false);
@@ -2843,8 +2848,9 @@ function guardBookIds(key) { return allBooks.filter(b => !b.hidden && bookKeys(b
 // guardIds = 書架上的這本書(見 guardBookIds):交易裡先讀它。別的分頁剛把它隱藏 → 丟 now-hidden,整筆不寫;
 // 沒有的話評分同時寫回書架。兩邊都改同一份書文件,所以「隱藏」和「公開書評」不可能同時成功。
 // activity = 要一起寫的書評動態;放在同一筆交易,才不會在書被隱藏、動態清完之後才冒出來。
-// 站長的一次性遷移不傳這兩個(只寫公開評分,不加 reviewCount)
-async function applyReviewToCatalog(catalogKey, uid, reviewData, guardIds = [], activity = null) {
+// seen = 他在畫面上看到的自己原本的文字。伺服器上其實是別的內容(沒載到 / 別台裝置剛寫)→ 空白就沿用原文,有打字就丟 unseen-review 讓他決定
+// 站長的一次性遷移不傳這三個(只寫公開評分,不加 reviewCount)
+async function applyReviewToCatalog(catalogKey, uid, reviewData, guardIds = [], activity = null, seen = null) {
   const catRef = db.collection("catalog").doc(catalogKey);
   const revRef = catRef.collection("reviews").doc(uid);
   const actRef = db.collection("activity").doc();   // 在交易外先建好 → 自動重跑時還是同一則
@@ -2870,7 +2876,11 @@ async function applyReviewToCatalog(catalogKey, uid, reviewData, guardIds = [], 
       sum += newR; count += 1;                            // 新增
     }
     const data = { ...reviewData };
-    if (data.text === null) data.text = (revSnap.exists && revSnap.data().text) || "";   // null = 沿用原本的文字
+    const old = (revSnap.exists && revSnap.data().text) || "";
+    if (seen !== null && old && old !== seen && data.text !== old) {
+      if (data.text) throw Object.assign(new Error("unseen-review"), { code: "unseen-review", text: old });
+      data.text = old;
+    }
     if (revSnap.exists && revSnap.data().createdAt) data.createdAt = revSnap.data().createdAt; // 編輯保留原始時間
     tx.set(revRef, data);
     tx.set(catRef, {
@@ -2884,6 +2894,18 @@ async function applyReviewToCatalog(catalogKey, uid, reviewData, guardIds = [], 
     if (activity) tx.set(actRef, activity);
   });
   return { isNew };
+}
+
+// 送出公開書評;要蓋掉他沒看到的原文時,先把原文給他看、問過才換。回 null = 他不換,什麼都沒寫
+async function postReview(title, seen, catalogKey, uid, ...rest) {
+  for (;;) {
+    try { return await applyReviewToCatalog(catalogKey, uid, ...rest, seen); }
+    catch (e) {
+      if (e.code !== "unseen-review") throw e;
+      if (currentUser?.uid !== uid || !confirm(t("You already reviewed “{title}”:\n\n{text}\n\nReplace it with the new review?", { title, text: e.text }))) return null;
+      seen = e.text;
+    }
+  }
 }
 
 // 交易的寫入段:刪掉一則公開評論,平均分扣回去
@@ -3091,18 +3113,19 @@ document.getElementById("submitReviewBtn").addEventListener("click", async () =>
   try {
     if (await ratingIsPrivate(catalogKey, false) === null) { btn.disabled = false; paintHiddenBook(); return; }
     const guardIds = guardBookIds(catalogKey);
-    const { isNew } = await applyReviewToCatalog(catalogKey, currentUser.uid, {
+    const posted = await postReview(about.title, "", catalogKey, currentUser.uid, {
       uid:          currentUser.uid,
       reviewerName: name,
       tag:          myTag(),
       rating,
-      text:         text || null,   // 這個表單只在沒看到自己書評時出現;其實有寫過(還沒載到)→ 空白不蓋掉原文
+      text,
       readPercent:  Number.isFinite(pct) ? pct : null,
       photoURL:     myPhoto(),
       createdAt:    firebase.firestore.FieldValue.serverTimestamp(),
       updatedAt:    firebase.firestore.FieldValue.serverTimestamp(),
     }, guardIds, activityData("review", about, { rating, text }));
-    if (window.cstat) { if (isNew) cstat.track("review_post"); cstat.action(); }
+    if (!posted) { btn.disabled = false; paintHiddenBook(); return; }   // 他選擇留著原本那則 → 打好的字留在表單
+    if (window.cstat) { if (posted.isNew) cstat.track("review_post"); cstat.action(); }
     if (currentCatalogKey() === catalogKey) {   // 送出途中換到別本書 → 那裡正在打的字不能清
       document.getElementById("reviewText").value = "";
       selectedRating = 0; renderStars(0); updateStarLabel(0, true);
@@ -3196,14 +3219,14 @@ async function maybePromptFinishReview(bookId) {
   if (!b) return;
   const key = b.catalogKey || catalogKeyFor(b.title, b.author);   // 與 openDetail 同一把鑰匙
   if (!key) return;
-  let existing = null, unsure = false;
+  let existing = null;
   const priv = isHiddenKey(key);
   if (priv) existing = { rating: b.rating || shelfRating(key) };   // 隱藏的書:預填書架上的評分,不看共享書庫
   else try {
     const snap = await db.collection("catalog").doc(key).collection("reviews").doc(currentUser.uid).get();
     if (snap.exists) existing = snap.data();
-  } catch (e) { unsure = true; }   // 查不到 → 空白邀請,但送出時不能用空白蓋掉原本寫的
-  finishReviewCtx = { key, title: b.title, cover: b.cover, unsure };
+  } catch (e) {}   // 查不到 → 空白邀請;其實有寫過的話,送出時 postReview 會擋
+  finishReviewCtx = { key, title: b.title, cover: b.cover, seen: (existing && existing.text) || "" };
   finishStarRating = (existing && existing.rating) || 0;          // 已評過 → 預填原星等
   buildFinishStars();                                            // 會依 finishStarRating 畫好星星+標籤
   document.getElementById("finishReviewText").value = (existing && existing.text) || "";
@@ -3249,19 +3272,20 @@ function setFinishPrivate(on) {
         return;
       }
       const ctx = finishReviewCtx, rating = finishStarRating, guardIds = guardBookIds(ctx.key);
-      const { isNew } = await applyReviewToCatalog(ctx.key, currentUser.uid, {
+      const posted = await postReview(ctx.title, ctx.seen, ctx.key, currentUser.uid, {
         uid:          currentUser.uid,
         reviewerName: (currentUser.displayName || (myProfile && myProfile.displayName) || "Reader"),
         tag:          myTag(),
         photoURL:     myPhoto(),
         rating,
-        text:         document.getElementById("finishReviewText").value.trim() || (ctx.unsure ? null : ""),
+        text:         document.getElementById("finishReviewText").value.trim(),
         readPercent:  100,
         // 沒有 createdAt 的評論不會出現在書頁(loadReviews 依 createdAt 排序)→ 這條路之前漏了
         createdAt:    firebase.firestore.FieldValue.serverTimestamp(),
         updatedAt:    firebase.firestore.FieldValue.serverTimestamp(),
       }, guardIds, activityData("review", ctx, { rating }));
-      if (window.cstat) { if (isNew) cstat.track("review_post"); cstat.action(); }
+      if (!posted) return;   // 他選擇留著原本那則 → 視窗和打好的字都留著
+      if (window.cstat) { if (posted.isNew) cstat.track("review_post"); cstat.action(); }
       close();
       recheckAfterPost(ctx.key, guardIds);
     } catch (e) {
@@ -5366,6 +5390,8 @@ const DICT = {
   "Delete this book? Its private notes will be deleted too.": { "zh-TW": "要刪除這本書嗎?這本書的私人筆記也會一起刪除。" },
   "Delete this book? Its private notes include a review you moved there. They will be deleted too and can't be recovered.": { "zh-TW": "要刪除這本書嗎?私人筆記裡有你搬進來的書評,會一起刪除,刪了救不回來。" },
   "This book was your favorite of the year on your public profile. It has been removed from there.": { "zh-TW": "這本書原本是你公開個人檔上的年度最愛,已經從那裡拿掉。" },
+  "You already reviewed “{title}”:\n\n{text}\n\nReplace it with the new review?": { "zh-TW": "你之前評論過《{title}》:\n\n{text}\n\n要換成新的這則嗎?" },
+  "Earlier note (saved separately)": { "zh-TW": "先前的筆記(另外保存的一份)" },
   "Delete your review?": { "zh-TW": "要刪除你的評論嗎?" },
   "Failed to delete": { "zh-TW": "刪除失敗" },
   "Are you sure you want to sign out?": { "zh-TW": "確定要登出嗎？" },
@@ -5706,7 +5732,7 @@ function translateStatic(lang) {
     if (!el.dataset.i18nOrig) el.dataset.i18nOrig = el.innerHTML;
     el.innerHTML = (HTML_DICT[key] && HTML_DICT[key][lang]) || el.dataset.i18nOrig;
   });
-  document.querySelectorAll("button, label, span, option, li, h1, h2, h3, p, div, a").forEach(el => {
+  document.querySelectorAll("button, label, span, option, li, h1, h2, h3, p, div, a, summary").forEach(el => {
     if (el.children.length) return;
     if (el.closest("[data-i18n-html], [data-user-text], #bookGrid, #exploreGrid, #reviewsList, #galleryGrid, #previewTable, #importLog, .filter-chips, #yearFilter, #genreFilter, #formatSelect")) return;
     const key = el.dataset.i18nKey || el.textContent.trim();
@@ -6771,6 +6797,8 @@ const CHANGELOG = [
       "私人筆記改存到只有你自己讀得到的位置",
       "隱藏的書,評分只有你自己看得到;之前公開的評分會收回",
       "用 Google 圖書搜尋時標示資料來源;書籍簡介改成即時讀取",
+      "重寫書評前,如果你先前已經寫過,會先給你看原文再問要不要換掉",
+      "書頁上看得到另外保存的先前筆記;清空筆記時不會一起刪掉",
     ], en: [
       "New pages: how similarity is calculated, how to move from Goodreads, and book lists (in Chinese)",
       "New pages: series reading orders and a guide to Goodreads (in Chinese)",
@@ -6780,6 +6808,8 @@ const CHANGELOG = [
       "Private notes are now stored where only you can read them",
       "Ratings on hidden books are visible only to you; ratings that were public are withdrawn",
       "Google Books results now show their source, and book descriptions are loaded live",
+      "Before replacing a review you already wrote, you now see the original and are asked first",
+      "Earlier notes that were saved separately now show on the book page, and clearing a note no longer deletes them",
     ] },
   { date: "2026-12-23", zh: [
       "整站外觀重新整理:顏色、字體、按鈕與圖示統一成同一套,書牆封面更大、畫面更乾淨",
