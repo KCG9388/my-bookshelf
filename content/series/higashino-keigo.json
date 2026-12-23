@@ -1,0 +1,734 @@
+{
+  "kind": "hub",
+  "slug": "higashino-keigo",
+  "title": "東野圭吾系列作品總覽：各系列順序與台灣版本",
+  "description": "東野圭吾的系列作品總覽，各系列照日文原作出版順序，逐部列出日文書名、初版年，以及台灣繁體中文版的書名、譯者、出版社與 ISBN。單本作品尚未收錄。",
+  "order_basis": "日文原作出版順序",
+  "intro": [
+    "這一頁列出東野圭吾的系列作品。系列之間照第一部的日文初版先後排，系列之內照每一部的日文初版先後排。加賀恭一郎系列和伽利略系列各有自己的頁面。單本作品尚未收錄，這份清單也不保證列完所有系列。",
+    "有繁體中文版的，列的是在出版社或書店查得到商品頁、有 ISBN 的最新繁體中文紙本版；較早的版本、上下冊與套書寫在備註和補充說明裡。",
+    "各系列的中文名稱是本站為了方便辨認寫的，不是出版社的正式系列名；括號內是日本出版社的稱呼。"
+  ],
+  "criteria": "收日本或台灣的出版社在自己的頁面上稱為系列、列進系列作品，或在書名上編了號的作品，不排名。出版社只說出自某個系列、沒有編號的作品會列出，但不計入部數。單本作品尚未收錄；漫畫版和影視周邊書不收。",
+  "updated": "2026-12-23",
+  "notes": [
+    {
+      "text": "東野圭吾於 2026 年 7 月 23 日逝世。伽利略系列《永遠の記憶》由文藝春秋在 2026 年 8 月出版。",
+      "sources": [
+        "https://www.kadokawa.co.jp/topics/17404/",
+        "https://www.oricon.co.jp/news/2470328/full/",
+        "https://www.bunkanews.jp/article/472968/",
+        "https://books.bunshun.jp/ud/book/num/9784163921327"
+      ],
+      "links": [
+        {
+          "text": "伽利略系列",
+          "path": "/series/galileo/"
+        }
+      ]
+    }
+  ],
+  "related": [
+    "/series/",
+    "/series/kaga-kyoichiro/",
+    "/series/galileo/"
+  ],
+  "sources": [
+    {
+      "label": "皇冠：《再見了，忍老師─浪花少年偵探團(2)》",
+      "url": "https://www.crown.com.tw/view.aspx?bc=527011"
+    },
+    {
+      "label": "集英社文庫：〈笑〉シリーズ",
+      "url": "https://bunko.shueisha.co.jp/recommend/tsunako_04.html"
+    },
+    {
+      "label": "集英社：「笑」シリーズ（《歪笑小説》特設頁）",
+      "url": "https://lp.shueisha.co.jp/waisho/"
+    },
+    {
+      "label": "集英社：『マスカレード』シリーズ公式サイト",
+      "url": "https://lp.shueisha.co.jp/masquerade/"
+    },
+    {
+      "label": "實業之日本社公告（2026 年 7 月 27 日）：「雪山シリーズ」",
+      "url": "https://www.j-n.co.jp/news/752/"
+    },
+    {
+      "label": "KADOKAWA：「ラプラスの魔女」シリーズ",
+      "url": "https://www.kadokawa.co.jp/topics/9024/"
+    },
+    {
+      "label": "實業之日本社：「クスノキ」シリーズ",
+      "url": "https://www.j-n.co.jp/columns/732/"
+    },
+    {
+      "label": "光文社：『ブラック・ショーマン』シリーズ",
+      "url": "https://special.kobunsha.com/blackshowman/"
+    },
+    {
+      "label": "幻冬舍：『白鳥とコウモリ』シリーズ",
+      "url": "https://www.gentosha.co.jp/topic/detail/032034/"
+    },
+    {
+      "label": "日本國立國會圖書館檢索系統",
+      "url": "https://ndlsearch.ndl.go.jp/"
+    }
+  ],
+  "groups": [
+    {
+      "id": "kaga-kyoichiro",
+      "name": "加賀恭一郎系列",
+      "path": "/series/kaga-kyoichiro/"
+    },
+    {
+      "id": "naniwa",
+      "name": "浪花少年偵探團系列",
+      "titles": [
+        {
+          "no": 1,
+          "orig_year": 1988,
+          "orig_title": "浪花少年探偵団",
+          "orig_author": "東野圭吾",
+          "zh_status": "published",
+          "zh": {
+            "title": "浪花少年偵探團",
+            "author": "東野圭吾",
+            "translator": "王蘊潔",
+            "publisher": "皇冠",
+            "pub_date": "2023-04",
+            "isbn13": "9789573340034"
+          },
+          "notes": "列的是「35週年青春經典版」。舊版：皇冠 2012 年 8 月「全新書封版」（ISBN 9789573329275），皇冠官網標示絕版。",
+          "sources": [
+            "https://ndlsearch.ndl.go.jp/books/R100000002-I000001959237",
+            "https://www.crown.com.tw/view.aspx?bc=527110",
+            "https://www.crown.com.tw/view.aspx?bc=527010",
+            "https://www.sanmin.com.tw/product/index/011699155",
+            "https://www.kingstone.com.tw/basic/2018612190253/"
+          ]
+        },
+        {
+          "no": 2,
+          "orig_year": 1993,
+          "orig_title": "しのぶセンセにサヨナラ",
+          "orig_author": "東野圭吾",
+          "zh_status": "published",
+          "zh": {
+            "title": "再見了，忍老師─浪花少年偵探團(2)",
+            "author": "東野圭吾",
+            "translator": "王蘊潔",
+            "publisher": "皇冠",
+            "pub_date": "2012-11",
+            "isbn13": "9789573329534"
+          },
+          "notes": "1993 年日文初版的書名是《浪花少年探偵団》，卷次標為 2；1996 年文庫版的書名是《しのぶセンセにサヨナラ　浪花少年探偵団・独立編》。列的是「全新書封版」，出版年月照皇冠官網；城邦讀書花園、三民、金石堂把同一個 ISBN 標為 2016 年 2 月。",
+          "sources": [
+            "https://ndlsearch.ndl.go.jp/books/R100000002-I000002296514",
+            "https://ndlsearch.ndl.go.jp/books/R100000002-I000002543918",
+            "https://ndlsearch.ndl.go.jp/books/R100000002-I023172157",
+            "https://www.crown.com.tw/view.aspx?bc=527011",
+            "https://www.cite.com.tw/book?id=27285",
+            "https://www.sanmin.com.tw/product/index/003515399",
+            "https://www.kingstone.com.tw/basic/2018610956769/"
+          ]
+        }
+      ],
+      "notes": [
+        {
+          "text": "第 2 部的台灣版書名帶有編號「(2)」。",
+          "sources": [
+            "https://www.crown.com.tw/view.aspx?bc=527011"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "warai",
+      "name": "笑小說系列（「笑」シリーズ）",
+      "titles": [
+        {
+          "no": 1,
+          "orig_year": 1995,
+          "orig_title": "怪笑小説",
+          "orig_author": "東野圭吾",
+          "zh_status": "published",
+          "zh": {
+            "title": "怪笑小說",
+            "author": "東野圭吾",
+            "translator": "林佩瑾",
+            "publisher": "獨步文化",
+            "pub_date": "2010-07",
+            "isbn13": "9789866562563"
+          },
+          "notes": "",
+          "sources": [
+            "https://ndlsearch.ndl.go.jp/books/R100000002-I000002454239",
+            "https://www.cite.com.tw/book?id=17336"
+          ]
+        },
+        {
+          "no": 2,
+          "orig_year": 1996,
+          "orig_title": "毒笑小説",
+          "orig_author": "東野圭吾",
+          "zh_status": "published",
+          "zh": {
+            "title": "毒笑小說",
+            "author": "東野圭吾",
+            "translator": "林佩瑾",
+            "publisher": "獨步文化",
+            "pub_date": "2011-01",
+            "isbn13": "9789866562754"
+          },
+          "notes": "出版年月照城邦讀書花園；三民和金石堂標為 2010 年 12 月。",
+          "sources": [
+            "https://ndlsearch.ndl.go.jp/books/R100000002-I000002522019",
+            "https://www.cite.com.tw/book?id=18266",
+            "https://www.sanmin.com.tw/product/index/001499292",
+            "https://www.kingstone.com.tw/basic/2018610787400/"
+          ]
+        },
+        {
+          "no": 3,
+          "orig_year": 2005,
+          "orig_title": "黒笑小説",
+          "orig_author": "東野圭吾",
+          "zh_status": "published",
+          "zh": {
+            "title": "黑笑小說",
+            "author": "東野圭吾",
+            "translator": "阿夜",
+            "publisher": "獨步文化",
+            "pub_date": "2011-02",
+            "isbn13": "9789866562808"
+          },
+          "notes": "",
+          "sources": [
+            "https://ndlsearch.ndl.go.jp/books/R100000002-I000007718841",
+            "https://www.cite.com.tw/book?id=18472",
+            "https://www.sanmin.com.tw/product/index/001632534",
+            "https://www.kingstone.com.tw/basic/2018610796235/"
+          ]
+        },
+        {
+          "no": 4,
+          "orig_year": 2012,
+          "orig_title": "歪笑小説",
+          "orig_author": "東野圭吾",
+          "zh_status": "published",
+          "zh": {
+            "title": "歪笑小說",
+            "author": "東野圭吾",
+            "translator": "陳姿瑄",
+            "publisher": "獨步文化",
+            "pub_date": "2015-01",
+            "isbn13": "9789865651138"
+          },
+          "notes": "",
+          "sources": [
+            "https://ndlsearch.ndl.go.jp/books/R100000002-I023272025",
+            "https://www.cite.com.tw/book?id=53747",
+            "https://www.sanmin.com.tw/product/index/004906058",
+            "https://www.kingstone.com.tw/basic/2018611226519/"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "galileo",
+      "name": "伽利略系列",
+      "path": "/series/galileo/"
+    },
+    {
+      "id": "yukiyama",
+      "name": "雪山系列（「雪山」シリーズ）",
+      "titles": [
+        {
+          "no": 1,
+          "orig_year": 2010,
+          "orig_title": "白銀ジャック",
+          "orig_author": "東野圭吾",
+          "zh_status": "published",
+          "zh": {
+            "title": "白雪之劫",
+            "author": "東野圭吾",
+            "translator": "王蘊潔",
+            "publisher": "皇冠",
+            "pub_date": "2022-12",
+            "isbn13": "9789573339595"
+          },
+          "notes": "舊版：三采文化 2013 年 5 月《劫持白銀》，緋華璃譯（ISBN 9789862298664）。",
+          "sources": [
+            "https://www.j-n.co.jp/books/978-4-408-55004-6/",
+            "https://www.crown.com.tw/view.aspx?bc=527043",
+            "https://www.sanmin.com.tw/product/index/010982427",
+            "https://www.kingstone.com.tw/basic/2018612142672/",
+            "https://www.suncolor.com.tw/BookPage.aspx?bokno=104010101069"
+          ]
+        },
+        {
+          "no": 2,
+          "orig_year": 2013,
+          "orig_title": "疾風ロンド",
+          "orig_author": "東野圭吾",
+          "zh_status": "published",
+          "zh": {
+            "title": "銀雪輪舞曲",
+            "author": "東野圭吾",
+            "translator": "許紋寧",
+            "publisher": "皇冠",
+            "pub_date": "2025-10",
+            "isbn13": "9789573343608"
+          },
+          "notes": "譯者照城邦讀書花園、三民、金石堂的書目；皇冠官網的書目欄寫「許金玉」。舊版：台灣東販 2014 年 4 月《疾風迴旋曲》，王蘊潔譯（ISBN 9789863313519）。",
+          "sources": [
+            "https://www.j-n.co.jp/books/978-4-408-55148-7/",
+            "https://www.crown.com.tw/view.aspx?bc=527049",
+            "https://www.cite.com.tw/book?id=105242",
+            "https://www.sanmin.com.tw/product/index/014933892",
+            "https://www.sanmin.com.tw/product/index/004424370",
+            "https://www.kingstone.com.tw/basic/2018612579591/"
+          ]
+        },
+        {
+          "no": 3,
+          "orig_year": 2016,
+          "orig_title": "恋のゴンドラ",
+          "orig_author": "東野圭吾",
+          "zh_status": "published",
+          "zh": {
+            "title": "戀愛纜車",
+            "author": "東野圭吾",
+            "translator": "王蘊潔",
+            "publisher": "皇冠",
+            "pub_date": "2017-12",
+            "isbn13": "9789573333531"
+          },
+          "notes": "日文單行本 2016 年 11 月 1 日出版，比同月 29 日出版的《雪煙チェイス》早。",
+          "sources": [
+            "https://www.j-n.co.jp/books/978-4-408-53695-8/",
+            "https://www.j-n.co.jp/books/978-4-408-55323-8/",
+            "https://www.crown.com.tw/view.aspx?bc=527025",
+            "https://www.sanmin.com.tw/product/index/006586638",
+            "https://www.kingstone.com.tw/basic/2018611596681/"
+          ]
+        },
+        {
+          "no": 4,
+          "orig_year": 2016,
+          "orig_title": "雪煙チェイス",
+          "orig_author": "東野圭吾",
+          "zh_status": "published",
+          "zh": {
+            "title": "雪煙追逐",
+            "author": "東野圭吾",
+            "translator": "王蘊潔",
+            "publisher": "皇冠",
+            "pub_date": "2017-12",
+            "isbn13": "9789573333524"
+          },
+          "notes": "",
+          "sources": [
+            "https://www.j-n.co.jp/books/978-4-408-55323-8/",
+            "https://www.crown.com.tw/view.aspx?bc=527026",
+            "https://www.sanmin.com.tw/product/index/006586637",
+            "https://www.kingstone.com.tw/basic/2018611596551/"
+          ]
+        }
+      ],
+      "notes": [
+        {
+          "text": "雪山系列的部數，實業之日本社自己有兩種算法。2026 年 7 月的公告先提到《白銀ジャック》，接著列出《疾風ロンド》《雪煙チェイス》《恋のゴンドラ》，說這些作品是「雪山シリーズ」，這一頁照這個算法收 4 部。同社另外兩頁把《雪煙チェイス》稱為系列第 3 彈、第 3 作，所以它在這一頁排第 4，在那兩頁是第 3。皇冠《銀雪輪舞曲》的頁面用的是「雪地三部曲」。",
+          "sources": [
+            "https://www.j-n.co.jp/news/752/",
+            "https://www.j-n.co.jp/columns/725/",
+            "https://www.j-n.co.jp/yukiyamamatsuri/special.html",
+            "https://www.crown.com.tw/view.aspx?bc=527049"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "masquerade",
+      "name": "假面飯店系列（「マスカレード」シリーズ）",
+      "titles": [
+        {
+          "no": 1,
+          "orig_year": 2011,
+          "orig_title": "マスカレード・ホテル",
+          "orig_author": "東野圭吾",
+          "zh_status": "published",
+          "zh": {
+            "title": "假面飯店",
+            "author": "東野圭吾",
+            "translator": "陳系美",
+            "publisher": "三采文化",
+            "pub_date": "2012-12",
+            "isbn13": "9789862297940"
+          },
+          "notes": "",
+          "sources": [
+            "https://ndlsearch.ndl.go.jp/books/R100000002-I000011267131",
+            "https://seidoku.shueisha.co.jp/2508/read01.html",
+            "https://www.suncolor.com.tw/BookPage.aspx?bokno=104010101062",
+            "https://www.kingstone.com.tw/basic/2018610963040/"
+          ]
+        },
+        {
+          "no": 2,
+          "orig_year": 2014,
+          "orig_title": "マスカレード・イブ",
+          "orig_author": "東野圭吾",
+          "zh_status": "published",
+          "zh": {
+            "title": "假面飯店：前夜",
+            "author": "東野圭吾",
+            "translator": "陳系美",
+            "publisher": "三采文化",
+            "pub_date": "2016-02",
+            "isbn13": "9789863425434"
+          },
+          "notes": "",
+          "sources": [
+            "https://ndlsearch.ndl.go.jp/books/R100000002-I025617575",
+            "https://seidoku.shueisha.co.jp/2508/read01.html",
+            "https://www.suncolor.com.tw/BookPage.aspx?bokno=104010101096",
+            "https://www.sanmin.com.tw/product/index/005532020",
+            "https://www.kingstone.com.tw/basic/2018611356391/"
+          ]
+        },
+        {
+          "no": 3,
+          "orig_year": 2017,
+          "orig_title": "マスカレード・ナイト",
+          "orig_author": "東野圭吾",
+          "zh_status": "published",
+          "zh": {
+            "title": "假面飯店：假面之夜",
+            "author": "東野圭吾",
+            "translator": "陳系美",
+            "publisher": "三采文化",
+            "pub_date": "2018-12",
+            "isbn13": "9789576580789"
+          },
+          "notes": "",
+          "sources": [
+            "https://ndlsearch.ndl.go.jp/books/R100000002-I028469520",
+            "https://seidoku.shueisha.co.jp/2508/read01.html",
+            "https://www.suncolor.com.tw/BookPage.aspx?bokno=104010101111",
+            "https://www.sanmin.com.tw/product/index/007020823"
+          ]
+        },
+        {
+          "no": 4,
+          "orig_year": 2022,
+          "orig_title": "マスカレード・ゲーム",
+          "orig_author": "東野圭吾",
+          "zh_status": "published",
+          "zh": {
+            "title": "假面飯店：假面遊戲",
+            "author": "東野圭吾",
+            "translator": "陳系美",
+            "publisher": "三采文化",
+            "pub_date": "2023-12",
+            "isbn13": "9786263582354"
+          },
+          "notes": "",
+          "sources": [
+            "https://ndlsearch.ndl.go.jp/books/R100000002-I032077772",
+            "https://seidoku.shueisha.co.jp/2508/read01.html",
+            "https://www.suncolor.com.tw/BookPage.aspx?bokno=104010101168",
+            "https://www.sanmin.com.tw/product/index/012720128",
+            "https://www.kingstone.com.tw/basic/2018612289605/"
+          ]
+        },
+        {
+          "no": 5,
+          "orig_year": 2025,
+          "orig_title": "マスカレード・ライフ",
+          "orig_author": "東野圭吾",
+          "zh_status": "none",
+          "zh": null,
+          "notes": "在三采文化官網查作者「東野圭吾」，在三民和金石堂查「假面飯店」，另外在三民用日文書名查，也看過城邦讀書花園東野圭吾作者頁最近的書目，截至 2026 年 12 月 23 日沒有找到繁體中文版。博客來和誠品這次沒有查成。",
+          "sources": [
+            "https://seidoku.shueisha.co.jp/2508/read01.html",
+            "https://lp.shueisha.co.jp/masquerade/",
+            "https://www.suncolor.com.tw/Search.aspx?keyword=%E6%9D%B1%E9%87%8E%E5%9C%AD%E5%90%BE",
+            "https://www.sanmin.com.tw/search?ct=K&K=%E5%81%87%E9%9D%A2%E9%A3%AF%E5%BA%97",
+            "https://www.sanmin.com.tw/search?ct=K&K=%E3%83%9E%E3%82%B9%E3%82%AB%E3%83%AC%E3%83%BC%E3%83%89%E3%83%BB%E3%83%A9%E3%82%A4%E3%83%95%20%E6%9D%B1%E9%87%8E%E5%9C%AD%E5%90%BE",
+            "https://www.kingstone.com.tw/search/key/%E5%81%87%E9%9D%A2%E9%A3%AF%E5%BA%97",
+            "https://www.cite.com.tw/publisher/authors/6765"
+          ]
+        }
+      ],
+      "notes": [
+        {
+          "text": "三采文化官網列有假面飯店系列的四冊套書，收第 1 到第 4 部：《假面飯店》《假面飯店：前夜》《假面飯店：假面之夜》《假面飯店：假面遊戲》。第 5 部《マスカレード・ライフ》不在裡面。",
+          "sources": [
+            "https://www.suncolor.com.tw/BookPage.aspx?bokno=104010110018"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "laplace",
+      "name": "拉普拉斯的魔女系列（「ラプラスの魔女」シリーズ）",
+      "titles": [
+        {
+          "no": 1,
+          "orig_year": 2015,
+          "orig_title": "ラプラスの魔女",
+          "orig_author": "東野圭吾",
+          "zh_status": "published",
+          "zh": {
+            "title": "拉普拉斯的魔女",
+            "author": "東野圭吾",
+            "translator": "王蘊潔",
+            "publisher": "台灣角川",
+            "pub_date": "2016-01",
+            "isbn13": "9789863668916"
+          },
+          "notes": "",
+          "sources": [
+            "https://www.kadokawa.co.jp/product/321501000129/",
+            "https://www.kadokawa.com.tw/products/9789863668916",
+            "https://www.sanmin.com.tw/product/index/005467512",
+            "https://www.cite.com.tw/book?id=72860"
+          ]
+        },
+        {
+          "no": 2,
+          "orig_year": 2018,
+          "orig_title": "魔力の胎動",
+          "orig_author": "東野圭吾",
+          "zh_status": "published",
+          "zh": {
+            "title": "魔力的胎動",
+            "author": "東野圭吾",
+            "translator": "王蘊潔",
+            "publisher": "台灣角川",
+            "pub_date": "2018-07",
+            "isbn13": "9789575643454"
+          },
+          "notes": "KADOKAWA 把這本書稱為《ラプラスの魔女》的前日譚，這裡仍照日文出版先後排。",
+          "sources": [
+            "https://www.kadokawa.co.jp/product/321712000375/",
+            "https://www.kadokawa.co.jp/topics/9024/",
+            "https://www.kadokawa.com.tw/products/9789575643454",
+            "https://www.sanmin.com.tw/product/index/006820554"
+          ]
+        },
+        {
+          "no": 3,
+          "orig_year": 2023,
+          "orig_title": "魔女と過ごした七日間",
+          "orig_author": "東野圭吾",
+          "zh_status": "published",
+          "zh": {
+            "title": "和魔女共度的七天",
+            "author": "東野圭吾",
+            "translator": "王蘊潔",
+            "publisher": "台灣角川",
+            "pub_date": "2024-04",
+            "isbn13": "9786263787988"
+          },
+          "notes": "",
+          "sources": [
+            "https://www.kadokawa.co.jp/product/322208000298/",
+            "https://www.kadokawa.com.tw/products/9786263787988",
+            "https://www.sanmin.com.tw/product/index/012943459",
+            "https://www.kingstone.com.tw/basic/2018612326898/"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kusunoki",
+      "name": "祈念之樹系列（「クスノキ」シリーズ）",
+      "titles": [
+        {
+          "no": 1,
+          "orig_year": 2020,
+          "orig_title": "クスノキの番人",
+          "orig_author": "東野圭吾",
+          "zh_status": "published",
+          "zh": {
+            "title": "祈念之樹",
+            "author": "東野圭吾",
+            "translator": "王蘊潔",
+            "publisher": "春天出版",
+            "pub_date": "2026-02",
+            "isbn13": "9786264430258"
+          },
+          "notes": "列的是「動畫電影書衣版」。舊版：春天出版 2020 年 3 月（ISBN 9789577412553）。",
+          "sources": [
+            "https://www.j-n.co.jp/books/978-4-408-53756-6/",
+            "https://www.sanmin.com.tw/product/index/015238263",
+            "https://www.kingstone.com.tw/basic/2018612627483/",
+            "https://www.cite.com.tw/book?id=83762"
+          ]
+        },
+        {
+          "no": 2,
+          "orig_year": 2024,
+          "orig_title": "クスノキの女神",
+          "orig_author": "東野圭吾",
+          "zh_status": "published",
+          "zh": {
+            "title": "祈念之樹：守護之心",
+            "author": "東野圭吾",
+            "translator": "王蘊潔",
+            "publisher": "春天出版",
+            "pub_date": "2024-05",
+            "isbn13": "9789577418623"
+          },
+          "notes": "",
+          "sources": [
+            "https://www.j-n.co.jp/books/978-4-408-53856-3/",
+            "https://www.sanmin.com.tw/product/index/013189768",
+            "https://www.kingstone.com.tw/basic/2018612355287/"
+          ]
+        },
+        {
+          "no": null,
+          "orig_year": 2025,
+          "orig_title": "少年とクスノキ",
+          "orig_author": "東野圭吾",
+          "form_note": "原作是繪本，吉田瑠美（よしだるみ）繪。",
+          "zh_status": "published",
+          "zh": {
+            "title": "少年與祈念之樹",
+            "author": "東野圭吾",
+            "translator": "王蘊潔",
+            "publisher": "春天出版",
+            "pub_date": "2025-11",
+            "isbn13": "9786267735848"
+          },
+          "notes": "",
+          "sources": [
+            "https://www.j-n.co.jp/higashinokeigo/",
+            "https://www.j-n.co.jp/columns/732/",
+            "https://www.cite.com.tw/book?id=105559",
+            "https://www.sanmin.com.tw/product/index/014950417",
+            "https://www.kingstone.com.tw/basic/2018612584458/"
+          ],
+          "counted": false,
+          "extra_kind": "繪本"
+        }
+      ],
+      "notes": [
+        {
+          "text": "《少年とクスノキ》是繪本。實業之日本社介紹它是出自「クスノキ」系列的繪本，沒有給它系列編號；小說是《クスノキの番人》和《クスノキの女神》兩部。所以繪本列在表裡，但不計入部數。",
+          "sources": [
+            "https://www.j-n.co.jp/columns/732/",
+            "https://www.j-n.co.jp/higashinokeigo/"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "black-showman",
+      "name": "迷宮裡的魔術師系列（「ブラック・ショーマン」シリーズ）",
+      "titles": [
+        {
+          "no": 1,
+          "orig_year": 2020,
+          "orig_title": "ブラック・ショーマンと名もなき町の殺人",
+          "orig_author": "東野圭吾",
+          "zh_status": "published",
+          "zh": {
+            "title": "迷宮裡的魔術師",
+            "author": "東野圭吾",
+            "translator": "王蘊潔",
+            "publisher": "皇冠",
+            "pub_date": "2021-01",
+            "isbn13": "9789573336617"
+          },
+          "notes": "出版年月照皇冠官網；三民和金石堂標為 2021 年 2 月。",
+          "sources": [
+            "https://ndlsearch.ndl.go.jp/books/R100000002-I030762894",
+            "https://prtimes.jp/main/html/rd/p/000002155.000021468.html",
+            "https://www.crown.com.tw/view.aspx?bc=527035",
+            "https://www.sanmin.com.tw/product/index/008543080",
+            "https://www.kingstone.com.tw/basic/2018611904028/"
+          ]
+        },
+        {
+          "no": 2,
+          "orig_year": 2024,
+          "orig_title": "ブラック・ショーマンと覚醒する女たち",
+          "orig_author": "東野圭吾",
+          "zh_status": "published",
+          "zh": {
+            "title": "謊言裡的魔術師",
+            "author": "東野圭吾",
+            "translator": "王蘊潔",
+            "publisher": "皇冠",
+            "pub_date": "2024-07",
+            "isbn13": "9789573341802"
+          },
+          "notes": "列的是「幻象版」。",
+          "sources": [
+            "https://ndlsearch.ndl.go.jp/books/R100000002-I033251304",
+            "https://prtimes.jp/main/html/rd/p/000002155.000021468.html",
+            "https://www.crown.com.tw/view.aspx?bc=527046",
+            "https://www.sanmin.com.tw/product/index/013444830",
+            "https://www.kingstone.com.tw/basic/2018612390295/"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hakucho",
+      "name": "天鵝與蝙蝠系列（「白鳥とコウモリ」シリーズ）",
+      "titles": [
+        {
+          "no": 1,
+          "orig_year": 2021,
+          "orig_title": "白鳥とコウモリ",
+          "orig_author": "東野圭吾",
+          "zh_status": "published",
+          "zh": {
+            "title": "天鵝與蝙蝠",
+            "author": "東野圭吾",
+            "translator": "王蘊潔",
+            "publisher": "皇冠",
+            "pub_date": "2026-08",
+            "isbn13": "9789573344612"
+          },
+          "notes": "列的是「日版書衣珍藏版」。舊版：皇冠 2022 年 1 月（ISBN 9789573338413）。",
+          "sources": [
+            "https://www.gentosha.co.jp/book/detail/9784344037731/",
+            "https://www.crown.com.tw/view.aspx?bc=527239",
+            "https://www.crown.com.tw/view.aspx?bc=527038",
+            "https://www.cite.com.tw/book?id=108982",
+            "https://www.sanmin.com.tw/product/index/015761862"
+          ]
+        },
+        {
+          "no": 2,
+          "orig_year": 2024,
+          "orig_title": "架空犯",
+          "orig_author": "東野圭吾",
+          "zh_status": "published",
+          "zh": {
+            "title": "架空犯",
+            "author": "東野圭吾",
+            "translator": "王蘊潔",
+            "publisher": "皇冠",
+            "pub_date": "2025-12",
+            "isbn13": "9789573343769"
+          },
+          "notes": "列的是「在場證明版」。",
+          "sources": [
+            "https://www.gentosha.co.jp/book/detail/9784344043732/",
+            "https://www.crown.com.tw/view.aspx?bc=527050",
+            "https://www.cite.com.tw/book?id=106006",
+            "https://www.sanmin.com.tw/product/index/015105903"
+          ]
+        }
+      ]
+    }
+  ]
+}
