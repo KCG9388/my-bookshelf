@@ -4,8 +4,8 @@
   "description": "國際布克獎 2016 到 2026 年每一屆的得獎作品，共 11 本，逐本列出台灣繁體中文版的書名、譯者、出版社與 ISBN，也標出還沒查到繁體中文版的書。",
   "intro": [
     "國際布克獎（International Booker Prize）頒給翻譯成英文的小說。2016 年起每年選出一本書；在那之前，這個獎是頒給作家的整體作品。這份書單列出 2016 年以來每一屆的得獎作品，以及各自在台灣的繁體中文版。",
-    "每本書列的是查得到 ISBN 的最新繁體中文版，出版年是那個 ISBN 第一次出版的年份。標示「未查到」的書，是用可能的中文書名和作者譯名在三民、金石堂、讀墨搜尋後沒有結果，不代表沒有出版計畫。",
-    "得獎名單逐年對照當年的得獎報導，連結在每本書的出處裡。"
+    "每本書列的是查得到 ISBN 的最新繁體中文版，出版年是那個 ISBN 第一次出版的年份。標示「未查到」的書，是用可能的中文書名和作者譯名在三民、金石堂搜尋後沒有結果，不代表沒有出版計畫。",
+    "得獎名單逐屆對照國際布克獎官方網站，連結在每本書的出處裡。"
   ],
   "criteria": "國際布克獎 2016 年到 2026 年每一屆的得獎作品，全部列出，不挑選、不排名。2016 到 2019 年這個獎的名稱是曼布克國際獎。只列得獎作品，不含入圍作品。",
   "updated": "2026-12-23",
@@ -15,8 +15,8 @@
       "url": "https://global.penguinrandomhouse.com/press-release/han-kangs-the-vegetarian-wins-the-2016-man-booker-international-prize/"
     },
     {
-      "label": "國際布克獎官方網站（參考連結；得獎名單是對照各年的得獎報導核對的）",
-      "url": "https://thebookerprizes.com/"
+      "label": "國際布克獎官方網站（得獎名單逐屆核對）",
+      "url": "https://thebookerprizes.com/the-international-booker-prize"
     }
   ],
   "items": [
@@ -35,7 +35,7 @@
       },
       "notes": "原著就是中文，沒有譯者；得獎的是英譯本。",
       "sources": [
-        "https://www.npr.org/2026/05/19/nx-s1-5823677/2026-booker-prize-winner-taiwan-travelogue",
+        "https://thebookerprizes.com/the-booker-library/prize-years/international/2026",
         "https://www.sanmin.com.tw/product/index/007659406",
         "https://www.kingstone.com.tw/basic/2018630164700/"
       ],
@@ -50,7 +50,7 @@
       "zh": null,
       "notes": "",
       "sources": [
-        "https://www.npr.org/2025/05/20/nx-s1-5399605/international-booker-prize-winner-heart-lamp"
+        "https://thebookerprizes.com/the-booker-library/prize-years/international/2025"
       ]
     },
     {
@@ -69,6 +69,7 @@
       },
       "notes": "",
       "sources": [
+        "https://thebookerprizes.com/the-booker-library/prize-years/international/2024",
         "https://www.irishtimes.com/culture/books/2024/05/21/international-booker-prize-2024-jenny-erpenbeck-becomes-first-german-writer-to-win-50000-award",
         "https://www.euronews.com/culture/2024/05/22/international-booker-prize-2024-kairos-by-jenny-erpenbeck-wins",
         "https://www.sanmin.com.tw/product/index/015611773",
@@ -92,7 +93,7 @@
       "notes": "",
       "sources": [
         "https://www.rferl.org/amp/bulgaria-gospodinov-international-booker/32425226.html",
-        "https://amp.cbc.ca/books/bulgarian-writer-wins-83k-international-booker-prize-for-darkly-comic-memory-novel-1.6855656",
+        "https://thebookerprizes.com/the-booker-library/prize-years/international/2023",
         "https://www.sanmin.com.tw/product/index/014610750",
         "https://www.kingstone.com.tw/basic/2018620179059/"
       ]
@@ -106,7 +107,7 @@
       "zh": null,
       "notes": "",
       "sources": [
-        "https://www.aljazeera.com/news/2022/5/27/geetanjali-shree-first-indian-to-win-international-booker-prize"
+        "https://thebookerprizes.com/the-booker-library/prize-years/international/2022"
       ]
     },
     {
@@ -125,6 +126,7 @@
       },
       "notes": "",
       "sources": [
+        "https://thebookerprizes.com/the-booker-library/prize-years/international/2021",
         "https://www.kirkusreviews.com/news-and-features/articles/david-diop-novel-wins-international-booker-prize",
         "https://www.sanmin.com.tw/product/index/013210431",
         "https://www.kingstone.com.tw/basic/2018760220963/"
@@ -146,11 +148,11 @@
       },
       "notes": "作者得獎時的署名是 Marieke Lucas Rijneveld。城邦讀書花園標示這個版本已絕版，部分書店仍有庫存。",
       "sources": [
+        "https://thebookerprizes.com/the-booker-library/prize-years/international/2020",
         "https://www.irishtimes.com/culture/books/international-booker-prize-2020-dutch-author-marieke-lucas-rijneveld-wins-for-debut-novel-1.4339223",
         "https://www.cite.com.tw/book?id=89708",
         "https://www.taaze.tw/products/11100955014.html",
-        "https://tonsanbookstore.cyberbiz.co/products/9789860669923",
-        "https://readmoo.com/book/210194992000101"
+        "https://tonsanbookstore.cyberbiz.co/products/9789860669923"
       ]
     },
     {
@@ -162,7 +164,7 @@
       "zh": null,
       "notes": "",
       "sources": [
-        "https://www.aljazeera.com/features/2019/5/22/omani-author-jokha-alharthi-wins-man-booker-international-prize"
+        "https://thebookerprizes.com/the-booker-library/prize-years/international/2019"
       ]
     },
     {
@@ -181,8 +183,7 @@
       },
       "notes": "",
       "sources": [
-        "https://news.yahoo.com/poland-apos-olga-tokarczuk-apos-013239413.html",
-        "https://www.wral.com/archive/17758317/",
+        "https://thebookerprizes.com/the-booker-library/prize-years/international/2018",
         "https://www.locuspublishing.com/book/detail/1660",
         "https://www.sanmin.com.tw/product/index/007711186",
         "https://www.kingstone.com.tw/basic/2018820029321/"
@@ -202,8 +203,9 @@
         "pub_date": "2018",
         "isbn13": "9789862138618"
       },
-      "notes": "截至更新日，三民、金石堂、讀墨都查不到這個版本；出版社網站仍列有這本書。",
+      "notes": "截至更新日，三民、金石堂都查不到這個版本；出版社網站仍列有這本書。",
       "sources": [
+        "https://thebookerprizes.com/the-booker-library/prize-years/international/2017",
         "https://www.irishtimes.com/culture/books/david-grossman-wins-man-booker-international-prize-1.3119986",
         "https://global.penguinrandomhouse.com/announcements/david-grossmans-a-horse-walks-into-a-bar-wins-man-booker-international-prize/",
         "https://www.locuspublishing.com/book/detail/1648",
@@ -227,7 +229,7 @@
       },
       "notes": "此為 2023 年的新版（胡椒筒譯）；另有 2016 年的舊版（千日譯），ISBN 不同。",
       "sources": [
-        "https://www.rte.ie/entertainment/2016/0517/788956-south-koreas-han-kang-wins-man-booker-international",
+        "https://thebookerprizes.com/the-booker-library/prize-years/international/2016",
         "https://global.penguinrandomhouse.com/press-release/han-kangs-the-vegetarian-wins-the-2016-man-booker-international-prize/",
         "https://www.azothbooks.com/shop/ef8603",
         "https://www.sanmin.com.tw/product/index/011775001",
