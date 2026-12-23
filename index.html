@@ -64,6 +64,9 @@
         if (seen === null)                            // 這個欄位上線前就登入的人:看登入後才會有的舊紀錄
           for (var i = 0; i < localStorage.length; i++)
             if (localStorage.key(i).indexOf("coverBackfill:") === 0) seen = "1";
+        // 舊會員沒按過語言鈕、瀏覽器又不是中文 → 以前看到的是英文,記下來,別讓介面突然變中文
+        if (localStorage.getItem("signedIn") === null && seen === "1" && !lang && !/^zh/i.test(navigator.language || ""))
+          localStorage.setItem("lang", lang = "en");
       } catch (e) {}
       var q = /[?&]lang=(en|zh-TW)(?:&|$)/.exec(location.search);
       if (q) lang = q[1];
