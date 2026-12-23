@@ -5650,11 +5650,21 @@ function fbWaitSec() { return Math.max(0, Math.ceil((fbLastSent + FB_COOLDOWN_MS
 // ── 更新日誌:資料驅動。新增更新 → 在最上面加一個 { date, zh:[...], en:[...] } 即可 ──
 const CHANGELOG = [
   { date: "2026-12-23", zh: [
+      "整站外觀重新整理:顏色、字體、按鈕與圖示統一成同一套,書牆封面更大、畫面更乾淨",
+      "新帳號註冊後由你自己選擇書架公開或私密,選擇之前一律是私密(已註冊的帳號設定不變)",
+      "可以封鎖使用者:封鎖後你不會再看到對方的書評、留言與動態,對方登入時也看不到你的書架、不能追蹤你或回覆你的書評",
+      "可以檢舉不當的書評、留言或個人檔案",
+      "修正:登入後頁首搜尋框會蓋到書本數量",
       "隱藏的書現在真的只有你自己讀得到:隱藏後會移到私人區,不會出現在公開書架、相似度比對與動態牆",
       "修正:讀完一本書後從彈出視窗寫的評論,之前不會出現在書籍頁",
       "中文介面補上幾處漏翻的英文(閱讀進度、刪除確認)",
       "隱私權政策更新:說明匿名的使用次數統計(只有加總數字,不記你讀了什麼)",
     ], en: [
+      "Refreshed look across the whole site: one consistent set of colours, type, buttons and icons, with larger covers on the shelf",
+      "New accounts now choose whether their shelf is public or private; it stays private until you choose (existing accounts keep their settings)",
+      "You can block a user: you no longer see their reviews, comments or activity, and while signed in they cannot see your shelf, follow you or reply to your reviews",
+      "You can report an inappropriate review, comment or profile",
+      "Fixed: the header search box overlapped the book count when signed in",
       "Hidden books are now truly private: hiding a book moves it to a private area, off your public shelf, compatibility comparisons and the activity feed",
       "Fixed: reviews written from the pop-up after finishing a book did not appear on the book page",
       "Chinese interface: translated a few strings that were still in English",
